@@ -15,7 +15,13 @@ export default defineConfig((env) =>
     test: {
       setupFiles: ['packages/ngx-vest-forms/src/test-setup.direct.ts'],
       // Playwright e2e specs are not unit tests; the `e2e` target runs them.
-      exclude: ['**/examples-e2e/**'],
+      // Nested worktrees are separate checkouts; Vitest scans dot-directories,
+      // so exclude them from discovery here.
+      exclude: [
+        '**/examples-e2e/**',
+        '**/.worktrees/**',
+        '**/.claude/worktrees/**',
+      ],
     },
   })
 );
