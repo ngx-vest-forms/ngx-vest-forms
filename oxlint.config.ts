@@ -105,6 +105,9 @@ export default defineConfig({
     'typescript/no-base-to-string': 'warn',
     'typescript/no-redundant-type-constituents': 'warn',
     'typescript/no-deprecated': 'warn',
+    // Enabled by type-aware tsrs, but tsgolint does not know this rule name
+    // yet, so configuring it hard-errors the lint run.
+    'typescript/no-unsafe-class-instance-assignment': 'off',
   },
   overrides: [
     {
