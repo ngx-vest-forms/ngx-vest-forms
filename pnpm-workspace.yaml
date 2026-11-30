@@ -2,11 +2,15 @@ packages:
   - 'apps/*'
   - 'packages/*'
 
-minimumReleaseAgeExclude:
 minimumReleaseAge: 1440 # minutes (24h)
 minimumReleaseAgeStrict: true
 minimumReleaseAgeIgnoreMissingTime: false
 trustPolicy: no-downgrade
+# tsrs@0.0.0-bootstrap.0 was a staged publish (highest trust rank), so every
+# later tsrs release, all OIDC trusted publishes with provenance, reads as a
+# downgrade. Exclude one exact version at a time.
+trustPolicyExclude:
+  - tsrs@7.1.0-beta.tsrs4
 blockExoticSubdeps: true
 audit:
   level: high
@@ -18,7 +22,7 @@ audit:
 virtualStoreType: global
 overrides:
   '@actions/http-client>undici': 6.29.1
-  '@angular/build>vite': 8.3.5
+  '@angular/build>vite': 8.4.0
   '@jridgewell/sourcemap-codec': 1.6.0
   brace-expansion: 5.0.12
   chokidar: 4.0.1

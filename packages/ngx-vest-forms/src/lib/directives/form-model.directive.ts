@@ -22,12 +22,12 @@ import { runAsyncValidationBridge } from './async-validator-bridge';
 import { registerControlElement } from './field-element-registry';
 import { FormDirective } from './form.directive';
 import {
-  attachMissingValidators,
   type AttachedValidators,
   detachValidators,
   hasValueAccessorProvider,
   isControlSetUp,
   reportNotRegistered,
+  syncControlValidators,
 } from './signal-control-validators';
 import type { ValidationOptions } from './validation-options';
 
@@ -161,8 +161,9 @@ export class FormModelDirective implements AsyncValidator, OnInit, DoCheck {
   }
 
   /**
-   * Attaches `NgModel`'s validators (which include this directive) where
-   * Angular 22.2 does not; see `signal-control-validators.ts`.
+   * Attaches `NgModel`'s validators (which include this directive) exactly
+   * once per control, where Angular does not (22.2) or where Angular's own
+   * re-merge duplicated them (22.3+); see `signal-control-validators.ts`.
    *
    * It must run after Angular's own setup, which a form container performs
    * in a microtask queued from `NgModel.ngOnChanges()` (and the order of the
@@ -194,18 +195,17 @@ export class FormModelDirective implements AsyncValidator, OnInit, DoCheck {
     const control = ngModel.control;
     if (this.#attached && this.#attached.control !== control) {
       // NgModel moved to another, already registered control (a rename
-      // onto a taken name): take ours off the control it left.
+      // onto a taken name): take ours off the control it left, whether this
+      // directive or Angular 22.3+ attached them there.
       this.#detach();
     }
-    const added = attachMissingValidators(ngModel, this.#injector);
-    if (added) {
-      this.#attached = {
-        control,
-        validator: this.#attached?.validator ?? added.validator,
-        asyncValidator: this.#attached?.asyncValidator ?? added.asyncValidator,
-      };
-    }
-    if (added || revalidate) {
+    const synced = syncControlValidators(ngModel, this.#injector);
+    this.#attached = {
+      control: synced.control,
+      validator: synced.validator,
+      asyncValidator: synced.asyncValidator,
+    };
+    if (synced.added || revalidate) {
       this.#revalidateWithoutValueEvent(control);
     }
   }

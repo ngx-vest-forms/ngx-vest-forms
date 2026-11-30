@@ -93,13 +93,12 @@ type ArrayElementPaths<
   ? `${Prefix}${number}` | `${Prefix}${number}.${string}`
   : unknown extends U
     ? `${Prefix}${number}` | `${Prefix}${number}.${string}`
-    :
-        | ([Extract<NonNullable<U>, Primitive>] extends [never]
-            ? Leaves extends true
-              ? never
-              : `${Prefix}${number}`
-            : `${Prefix}${number}`)
-        | FieldPathInternal<U, Leaves, `${Prefix}${number}.`, Depth>;
+    : | ([Extract<NonNullable<U>, Primitive>] extends [never]
+          ? Leaves extends true
+            ? never
+            : `${Prefix}${number}`
+          : `${Prefix}${number}`)
+      | FieldPathInternal<U, Leaves, `${Prefix}${number}.`, Depth>;
 
 /**
  * Recursively generates all valid field paths for a type as string literals.

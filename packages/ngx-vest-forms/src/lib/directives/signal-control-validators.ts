@@ -17,13 +17,14 @@ import {
  * Support for `[ngModel]` on a Signal Forms custom control
  * (`FormValueControl` / `FormCheckboxControl` from `@angular/forms/signals`).
  *
- * Angular 22.2 binds such a control through `NgControl.setupCustomControl()`
- * instead of `setUpControlValueAccessor()`. That path never calls
- * `setUpValidators()`, so the validators collected from `NG_VALIDATORS` /
- * `NG_ASYNC_VALIDATORS` (including ngx-vest-forms' Vest bridge) are never
- * attached to the `FormControl`, and validator directives such as
- * `[required]` never get a change callback. Everything here uses public
- * Angular API only.
+ * Angular binds such a control through `NgControl.setupCustomControl()`
+ * instead of `setUpControlValueAccessor()`. On Angular 22.2 that path never
+ * calls `setUpValidators()`, so the validators collected from
+ * `NG_VALIDATORS` / `NG_ASYNC_VALIDATORS` (including ngx-vest-forms' Vest
+ * bridge) are never attached to the `FormControl`, and validator directives
+ * such as `[required]` never get a change callback. Angular 22.3+ does call
+ * `setUpValidators()`, but re-merges the same functions on every re-setup.
+ * Everything here uses public Angular API only.
  */
 
 /**
@@ -87,7 +88,7 @@ export function reportNotRegistered(ngModel: NgModel): void {
   }
 }
 
-/** What `attachMissingValidators()` added to a control. */
+/** What `syncControlValidators()` left on a control. */
 export type AttachedValidators = {
   control: AbstractControl;
   validator: ValidatorFn | null;
@@ -95,57 +96,68 @@ export type AttachedValidators = {
 };
 
 /**
- * Attaches `NgModel`'s composed sync and async validators to its control
- * when Angular has not, the way `setUpValidators()` does for a CVA control,
- * and registers the revalidation callback on the element's validator
- * directives (such as a bound `[required]`). Angular registered none on this
- * path, so there is no callback to chain.
+ * Ensures `NgModel`'s composed sync and async validators are attached to its
+ * control exactly once, the way `setUpValidators()` does for a CVA control.
  *
- * It compares by the exact function references Angular itself attaches
- * (`NgModel.validator` / `NgModel.asyncValidator`), so it is a no-op when
- * they are already there, including if a future Angular version attaches
- * them on the custom-control path. It does not revalidate.
+ * Angular 22.2 never attaches them on the custom-control path, so this adds
+ * them there. Angular 22.3+ attaches them in `setupCustomControl()` itself,
+ * but re-merges the same function on every re-setup (e.g. a `name` change),
+ * which would run the validator twice; the identity check plus remove/add
+ * normalizes the control back to a single copy. It does not revalidate.
  *
- * Returns what it added, or `null` when it added nothing.
+ * When this call is the one adding the functions (the Angular 22.2 path), it
+ * also registers the revalidation callback on the element's validator
+ * directives (such as a bound `[required]`); on 22.3+ Angular already did.
+ *
+ * Returns what the control now holds, and whether this call added anything.
  */
-export function attachMissingValidators(
+export function syncControlValidators(
   ngModel: NgModel,
   injector: Injector
-): AttachedValidators | null {
+): AttachedValidators & { added: boolean } {
   const control = ngModel.control;
   const validator = ngModel.validator;
   const asyncValidator = ngModel.asyncValidator;
-  const added: AttachedValidators = {
+  const result: AttachedValidators & { added: boolean } = {
     control,
-    validator: null,
-    asyncValidator: null,
+    validator,
+    asyncValidator,
+    added: false,
   };
 
-  if (validator && !control.hasValidator(validator)) {
+  if (validator) {
+    if (control.hasValidator(validator)) {
+      control.removeValidators(validator);
+    } else {
+      result.added = true;
+    }
     control.addValidators(validator);
-    added.validator = validator;
   }
-  if (asyncValidator && !control.hasAsyncValidator(asyncValidator)) {
+  if (asyncValidator) {
+    if (control.hasAsyncValidator(asyncValidator)) {
+      control.removeAsyncValidators(asyncValidator);
+    } else {
+      result.added = true;
+    }
     control.addAsyncValidators(asyncValidator);
-    added.asyncValidator = asyncValidator;
-  }
-  if (!added.validator && !added.asyncValidator) {
-    return null;
   }
 
-  const revalidate = () => {
-    ngModel.control.updateValueAndValidity();
-  };
-  for (const source of validatorChangeSources(injector)) {
-    source.registerOnValidatorChange(revalidate);
+  if (result.added) {
+    const revalidate = () => {
+      ngModel.control.updateValueAndValidity();
+    };
+    for (const source of validatorChangeSources(injector)) {
+      source.registerOnValidatorChange(revalidate);
+    }
   }
-  return added;
+  return result;
 }
 
 /**
- * Removes exactly what `attachMissingValidators()` added, by function
- * identity. Angular never attaches these functions on the custom-control
- * path, so nothing Angular attached is touched.
+ * Removes the given validator functions from the control by identity,
+ * whatever attached them (this library on Angular 22.2, Angular's own
+ * `setUpValidators()` on 22.3+). `removeValidators` drops every copy, so a
+ * 22.3 re-merge duplicate goes away with it.
  */
 export function detachValidators(attached: AttachedValidators): void {
   if (attached.validator) {
