@@ -1,8 +1,7 @@
-import { ApplicationRef, Component, signal } from '@angular/core';
-import { TestBed } from '@angular/core/testing';
-import { render, screen, waitFor } from '@testing-library/angular';
+import { Component, signal } from '@angular/core';
+import { render, screen } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 import { NgxVestForms } from '../exports';
 import { type FormModel, formValidationSuite, selectors } from './simple-form';
 
@@ -95,10 +94,14 @@ describe('simple-form-with-validation-config stories', () => {
   });
 
   it('updates cross-field revalidation when the component swaps validationConfig references', async () => {
-    await render(ValidationConfigStoryTestComponent);
-    const whenStable = () => TestBed.inject(ApplicationRef).whenStable();
+    vi.useFakeTimers();
+    onTestFinished(() => {
+      vi.useRealTimers();
+    });
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
 
-    await whenStable();
+    const { fixture } = await render(ValidationConfigStoryTestComponent);
+    await vi.advanceTimersByTimeAsync(0);
 
     const elements = {
       passwordInput: screen.getByTestId(
@@ -113,34 +116,32 @@ describe('simple-form-with-validation-config stories', () => {
       toggleButton: screen.getByTestId(selectors.btnToggleValidationConfig),
     };
 
-    await userEvent.click(elements.confirmPasswordInput);
-    await userEvent.tab();
-    await whenStable();
+    await user.click(elements.confirmPasswordInput);
+    await user.tab();
+    await vi.advanceTimersByTimeAsync(0);
 
-    await userEvent.click(elements.toggleButton);
-    await whenStable();
-    await userEvent.clear(elements.passwordInput);
-    await userEvent.type(elements.passwordInput, 'f');
+    await user.click(elements.toggleButton);
+    await vi.advanceTimersByTimeAsync(0);
+    await user.clear(elements.passwordInput);
+    await user.type(elements.passwordInput, 'f');
 
-    // The confirm error is absent before and after, so first wait for the
-    // password validation itself to settle (required -> valid).
-    await expect
-      .poll(() => elements.passwordInput.classList.contains('ng-valid'))
-      .toBe(true);
-    await whenStable();
+    // Past the validation-config debounce: confirm error must stay absent while disabled.
+    await vi.advanceTimersByTimeAsync(150);
+    fixture.detectChanges();
+    expect(elements.passwordInput.classList.contains('ng-valid')).toBe(true);
     expect(elements.confirmPasswordWrapper).not.toHaveTextContent(
       'Confirm password is required'
     );
 
-    await userEvent.click(elements.toggleButton);
-    await whenStable();
-    await userEvent.clear(elements.passwordInput);
-    await userEvent.type(elements.passwordInput, 'fg');
+    await user.click(elements.toggleButton);
+    await vi.advanceTimersByTimeAsync(0);
+    await user.clear(elements.passwordInput);
+    await user.type(elements.passwordInput, 'fg');
 
-    await waitFor(() => {
-      expect(elements.confirmPasswordWrapper).toHaveTextContent(
-        'Confirm password is required'
-      );
-    });
+    await vi.advanceTimersByTimeAsync(150);
+    fixture.detectChanges();
+    expect(elements.confirmPasswordWrapper).toHaveTextContent(
+      'Confirm password is required'
+    );
   });
 });

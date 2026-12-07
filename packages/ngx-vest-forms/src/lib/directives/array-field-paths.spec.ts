@@ -9,7 +9,15 @@
 import { ApplicationRef, Component, signal, viewChild } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { create, enforce, test } from 'vest';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  onTestFinished,
+  vi,
+} from 'vitest';
 import { NgxVestForms } from '../exports';
 import type { NgxDeepPartial } from '../utils/deep-partial';
 import { FormDirective, type NgxValidationConfig } from './form.directive';
@@ -68,12 +76,13 @@ async function setup(config: NgxValidationConfig<Model>) {
     imports: [HostComponent],
   }).createComponent(HostComponent);
   fixture.detectChanges();
-  await whenStable();
+  await vi.advanceTimersByTimeAsync(0);
+  fixture.detectChanges();
   return { fixture, nameRuns };
 }
 
 async function typeStreet(
-  fixture: { nativeElement: HTMLElement },
+  fixture: { nativeElement: HTMLElement; detectChanges: () => void },
   value: string
 ) {
   const street = fixture.nativeElement.querySelector<HTMLInputElement>(
@@ -82,12 +91,10 @@ async function typeStreet(
   if (!street) throw new Error('street input not rendered');
   street.value = value;
   street.dispatchEvent(new Event('input'));
-  await whenStable();
+  await vi.advanceTimersByTimeAsync(0);
   // Let the validationConfig pipeline's debounce and cooldown settle.
-  await new Promise<void>((resolve) => {
-    setTimeout(resolve, 700);
-  });
-  await whenStable();
+  await vi.advanceTimersByTimeAsync(700);
+  fixture.detectChanges();
 }
 
 /** How often `name` validates after a street edit under `config`. */
@@ -104,7 +111,12 @@ describe('array field paths at runtime', () => {
   afterEach(() => TestBed.resetTestingModule());
 
   it('registers array element controls under the indexed path only', async () => {
-    const { fixture } = await setup(null);
+    const { HostComponent } = createHost(null);
+    const fixture = TestBed.configureTestingModule({
+      imports: [HostComponent],
+    }).createComponent(HostComponent);
+    fixture.detectChanges();
+    await whenStable();
     const form = fixture.componentInstance.form().ngForm.form;
 
     expect(form.get('addresses.0.street')).not.toBeNull();
@@ -112,6 +124,10 @@ describe('array field paths at runtime', () => {
   });
 
   it('revalidates dependents of an indexed trigger path, never of a flattened one', async () => {
+    vi.useFakeTimers();
+    onTestFinished(() => {
+      vi.useRealTimers();
+    });
     // Without a config, `name` still validates once per edit (form-level
     // value change); a working trigger adds a run on top of that.
     const baseline = await nameRunsAfterStreetEdit(null);

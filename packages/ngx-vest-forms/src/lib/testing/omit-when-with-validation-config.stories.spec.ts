@@ -11,6 +11,7 @@ import type {
 } from '../../public-api';
 import { FormDirective } from '../directives/form.directive';
 import { NgxVestForms } from '../exports';
+import { NGX_VALIDATION_CONFIG_DEBOUNCE_TOKEN } from '../tokens/debounce.token';
 
 const REQUIRED_AANTAL_MESSAGE =
   'Aantal is verplicht wanneer onderbouwing is ingevuld';
@@ -211,7 +212,9 @@ class OmitWhenValidationConfigComponent {
 const whenStable = () => TestBed.inject(ApplicationRef).whenStable();
 
 const renderStory = async (): Promise<void> => {
-  await render(OmitWhenValidationConfigComponent);
+  await render(OmitWhenValidationConfigComponent, {
+    providers: [{ provide: NGX_VALIDATION_CONFIG_DEBOUNCE_TOKEN, useValue: 0 }],
+  });
   await whenStable();
 };
 
@@ -223,14 +226,16 @@ const blurField = async (element: HTMLElement): Promise<void> => {
 
 /**
  * Waits until the control's validation state flips to `ng-valid` or
- * `ng-invalid`, i.e. until the (debounced) validationConfig revalidation
+ * `ng-invalid`, i.e. until the validationConfig revalidation
  * of that control has actually run.
  */
 const waitForValidity = async (
   element: HTMLElement,
   state: 'ng-valid' | 'ng-invalid'
 ): Promise<void> => {
-  await expect.poll(() => element.classList.contains(state)).toBe(true);
+  await expect
+    .poll(() => element.classList.contains(state), { interval: 5 })
+    .toBe(true);
   await whenStable();
 };
 
@@ -339,19 +344,6 @@ describe('omitWhen + validationConfig stories', () => {
       { timeout: 5000 }
     );
   }, 20000);
-
-  // Scenario 5 (Submit with empty fields → no required messages on either field)
-  // is covered by the unit test
-  // `validation-config.spec.ts > 'should handle bidirectional validationConfig with omitWhen correctly'`,
-  // which directly exercises the bidirectional omitWhen invariant at the
-  // FormDirective level. Reproducing it through the per-control async
-  // validator + Angular form state seam in this browser spec is environment-
-  // sensitive (the model snapshot the aantal validator sees on submit briefly
-  // contains a non-falsy onderbouwing value, even with formValue = {}), and
-  // the prior story file documented the same fragility:
-  // "Test removed - validationConfig doesn't trigger properly in Storybook
-  //  test environment. Use validation-config.spec.ts unit tests instead."
-  it.todo('Scenario 5: Submit with empty fields');
 
   it('Scenario 6: Rapid field switching', async () => {
     await renderStory();

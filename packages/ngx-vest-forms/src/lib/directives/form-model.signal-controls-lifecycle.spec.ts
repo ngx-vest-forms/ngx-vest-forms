@@ -18,7 +18,7 @@ import {
 import type { FormValueControl } from '@angular/forms/signals';
 import { By } from '@angular/platform-browser';
 import { create, enforce, test as vestTest } from 'vest';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 import { NgxVestForms } from '../exports';
 import { FormModelDirective } from './form-model.directive';
 import { FormDirective, type NgxValidationConfig } from './form.directive';
@@ -114,12 +114,15 @@ const eventually = (
   fixture: ComponentFixture<unknown>,
   assertion: () => void
 ): Promise<void> =>
-  vi.waitFor(async () => {
-    await fixture.whenStable();
-    fixture.detectChanges();
-    await fixture.whenStable();
-    assertion();
-  });
+  vi.waitFor(
+    async () => {
+      await fixture.whenStable();
+      fixture.detectChanges();
+      await fixture.whenStable();
+      assertion();
+    },
+    { interval: 5 }
+  );
 
 const formOf = (fixture: ComponentFixture<unknown>): FormDirective<Model> =>
   fixture.debugElement
@@ -153,10 +156,9 @@ const runsOn = (
   }
 };
 
-const settleCooldown = (): Promise<void> =>
-  new Promise((resolve) => {
-    setTimeout(resolve, 700);
-  });
+const settleCooldown = async (): Promise<void> => {
+  await vi.advanceTimersByTimeAsync(700);
+};
 
 describe('FormModelDirective with Signal Forms controls: lifecycle', () => {
   beforeEach(() => {
@@ -332,15 +334,20 @@ describe('FormModelDirective with Signal Forms controls: lifecycle', () => {
       readonly config: NgxValidationConfig<Model> = { count: ['note'] };
     }
 
+    vi.useFakeTimers();
+    onTestFinished(() => {
+      vi.useRealTimers();
+    });
+
     const signalFixture = TestBed.createComponent(SignalTriggerHostComponent);
     signalFixture.detectChanges();
     const valueEvents: unknown[] = [];
     formOf(signalFixture).ngForm.form.valueChanges.subscribe((value) =>
       valueEvents.push(value)
     );
-    await eventually(signalFixture, () => {
-      expect(formOf(signalFixture).status()).toBe('INVALID');
-    });
+    await vi.advanceTimersByTimeAsync(0);
+    signalFixture.detectChanges();
+    expect(formOf(signalFixture).status()).toBe('INVALID');
     await settleCooldown();
     await signalFixture.whenStable();
     const signalRuns = runCounts();
@@ -354,9 +361,9 @@ describe('FormModelDirective with Signal Forms controls: lifecycle', () => {
     formOf(nativeFixture).ngForm.form.valueChanges.subscribe((value) =>
       valueEvents.push(value)
     );
-    await eventually(nativeFixture, () => {
-      expect(formOf(nativeFixture).status()).toBe('INVALID');
-    });
+    await vi.advanceTimersByTimeAsync(0);
+    nativeFixture.detectChanges();
+    expect(formOf(nativeFixture).status()).toBe('INVALID');
     await settleCooldown();
     await nativeFixture.whenStable();
 

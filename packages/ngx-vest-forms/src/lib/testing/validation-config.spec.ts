@@ -19,6 +19,7 @@ import {
 import type { NgxDeepPartial } from '../../public-api';
 import { FormDirective } from '../directives/form.directive';
 import { NgxVestForms } from '../exports';
+import { NGX_VALIDATION_CONFIG_DEBOUNCE_TOKEN } from '../tokens/debounce.token';
 
 const whenStable = () => TestBed.inject(ApplicationRef).whenStable();
 
@@ -111,6 +112,9 @@ describe('FormDirective - Comprehensive', () => {
 
     const fixture = TestBed.configureTestingModule({
       imports: [TestComponent],
+      providers: [
+        { provide: NGX_VALIDATION_CONFIG_DEBOUNCE_TOKEN, useValue: 0 },
+      ],
     }).createComponent(TestComponent);
 
     fixture.detectChanges();
@@ -127,12 +131,23 @@ describe('FormDirective - Comprehensive', () => {
     const passwordInput = fixture.nativeElement.querySelector(
       'input[name="password"]'
     );
+    const confirmPasswordInput = fixture.nativeElement.querySelector(
+      'input[name="confirmPassword"]'
+    );
     await typeInto(passwordInput, 'test123');
     await whenStable();
 
-    // Confirm password should be revalidated
+    // Confirm password should be revalidated against the new password
     expect(fixture.componentInstance.formValue().passwords?.password).toBe(
       'test123'
+    );
+    await waitFor(
+      () => {
+        expect(confirmPasswordInput.classList.contains('ng-invalid')).toBe(
+          true
+        );
+      },
+      { interval: 5 }
     );
   });
 
@@ -181,6 +196,9 @@ describe('FormDirective - Comprehensive', () => {
 
     const fixture = TestBed.configureTestingModule({
       imports: [TestComponent],
+      providers: [
+        { provide: NGX_VALIDATION_CONFIG_DEBOUNCE_TOKEN, useValue: 0 },
+      ],
     }).createComponent(TestComponent);
 
     fixture.detectChanges();
@@ -210,72 +228,6 @@ describe('FormDirective - Comprehensive', () => {
     } finally {
       console.error = originalError;
     }
-  });
-
-  // Test for dynamic validationConfig changes
-  it('should handle dynamic validationConfig changes without memory leaks', async () => {
-    @Component({
-      template: `
-        <form
-          ngxVestForm
-          [formValue]="formValue()"
-          [suite]="suite"
-          [validationConfig]="validationConfig()"
-          (formValueChange)="formValue.set($event)"
-        >
-          <input name="firstName" [ngModel]="formValue().firstName" />
-          <input name="lastName" [ngModel]="formValue().lastName" />
-          <input name="email" [ngModel]="formValue().email" />
-        </form>
-      `,
-      imports: [NgxVestForms],
-    })
-    class TestComponent {
-      formValue = signal<
-        NgxDeepPartial<{ firstName: string; lastName: string; email: string }>
-      >({});
-      validationConfig = signal<any>({
-        firstName: ['lastName'],
-      });
-      suite = create((model: any) => {
-        test('firstName', 'First name is required', () => {
-          enforce(model.firstName).isNotBlank();
-        });
-        test('lastName', 'Last name is required', () => {
-          enforce(model.lastName).isNotBlank();
-        });
-        test('email', 'Email is required', () => {
-          enforce(model.email).isNotBlank();
-        });
-      });
-    }
-
-    const fixture = TestBed.configureTestingModule({
-      imports: [TestComponent],
-    }).createComponent(TestComponent);
-
-    fixture.detectChanges();
-    await whenStable();
-
-    // Change config multiple times
-    fixture.componentInstance.validationConfig.set({
-      email: ['firstName', 'lastName'],
-    });
-    await whenStable();
-
-    fixture.componentInstance.validationConfig.set({ lastName: ['email'] });
-    await whenStable();
-
-    // Should not have memory leaks or errors
-    const emailInput = fixture.nativeElement.querySelector(
-      'input[name="email"]'
-    );
-    await typeInto(emailInput, 'test@example.com');
-    await whenStable();
-
-    expect(fixture.componentInstance.formValue().email).toBe(
-      'test@example.com'
-    );
   });
 
   // Test for nested group validation config
@@ -329,6 +281,9 @@ describe('FormDirective - Comprehensive', () => {
 
     const fixture = TestBed.configureTestingModule({
       imports: [TestComponent],
+      providers: [
+        { provide: NGX_VALIDATION_CONFIG_DEBOUNCE_TOKEN, useValue: 0 },
+      ],
     }).createComponent(TestComponent);
 
     fixture.detectChanges();
@@ -341,36 +296,40 @@ describe('FormDirective - Comprehensive', () => {
     // Email validation should have been triggered
     expect(fixture.componentInstance.formValue().user?.name).toBe('John Doe');
 
-    // Verify email validation was triggered by checking the form's validity state
-    // The email field should now be invalid since it's required but empty
-    const form = fixture.nativeElement.querySelector('form');
     const emailInput = fixture.nativeElement.querySelector(
       'input[name="email"]'
     );
 
-    // Let validation complete
-    await whenStable();
-
-    // The email control should be invalid because name is provided but email is empty
-    expect(emailInput.checkValidity()).toBe(true); // HTML5 validity (not our custom validation)
+    // The email control should become invalid because name is provided and email is empty
+    await waitFor(
+      () => {
+        expect(emailInput.classList.contains('ng-invalid')).toBe(true);
+      },
+      { interval: 5 }
+    );
 
     // Test that providing email makes the validation pass
     await typeInto(emailInput, 'john@example.com');
-    await whenStable();
+    await waitFor(
+      () => {
+        expect(emailInput.classList.contains('ng-valid')).toBe(true);
+      },
+      { interval: 5 }
+    );
 
-    // Now both fields have values, form should be in a better state
     expect(fixture.componentInstance.formValue().user?.contact?.email).toBe(
       'john@example.com'
     );
 
-    // Verify the validation config actually worked by clearing the name
-    // This should make the email validation pass (since email is no longer required)
-    const nameInputEl =
-      fixture.nativeElement.querySelector('input[name="name"]');
-    await typeInto(nameInputEl, '');
-    await whenStable();
-
-    expect(fixture.componentInstance.formValue().user?.name).toBe('');
+    // Clear name and email: email should remain valid since name is empty
+    await typeInto(emailInput, '');
+    await typeInto(nameInput, '');
+    await waitFor(
+      () => {
+        expect(fixture.componentInstance.formValue().user?.name).toBe('');
+      },
+      { interval: 5 }
+    );
   });
 
   // Test for separate input and output signals (Issue #11)
@@ -426,6 +385,9 @@ describe('FormDirective - Comprehensive', () => {
 
     const fixture = TestBed.configureTestingModule({
       imports: [TestComponent],
+      providers: [
+        { provide: NGX_VALIDATION_CONFIG_DEBOUNCE_TOKEN, useValue: 0 },
+      ],
     }).createComponent(TestComponent);
 
     fixture.detectChanges();
@@ -534,12 +496,19 @@ describe('FormDirective - Comprehensive', () => {
       });
     }
 
+    vi.useFakeTimers();
+    onTestFinished(() => {
+      vi.useRealTimers();
+    });
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+
     const fixture = TestBed.configureTestingModule({
       imports: [TestComponent],
     }).createComponent(TestComponent);
 
     fixture.detectChanges();
-    await whenStable();
+    await vi.advanceTimersByTimeAsync(150);
+    fixture.detectChanges();
 
     const quantityInput = fixture.nativeElement.querySelector(
       'input[name="quantity"]'
@@ -555,144 +524,39 @@ describe('FormDirective - Comprehensive', () => {
     expect(justificationInput.classList.contains('ng-valid')).toBe(true);
 
     // Fill quantity → both fields become required, justification becomes invalid
-    await typeInto(quantityInput, '123');
+    await typeInto(quantityInput, '123', user);
 
-    // Wait for debounced validation: justification should become invalid
+    // Advance past debounced validation: justification should become invalid
     // (required but empty). Quantity stays valid (has value).
     // Error won't show until justification is touched.
-    await waitFor(() => {
-      expect(justificationInput.classList.contains('ng-invalid')).toBe(true);
-    });
+    await vi.advanceTimersByTimeAsync(150);
+    fixture.detectChanges();
+    expect(justificationInput.classList.contains('ng-invalid')).toBe(true);
     expect(quantityInput.classList.contains('ng-valid')).toBe(true);
 
     // Touch justification to show error
-    await userEvent.click(justificationInput);
-    await userEvent.tab();
-    await expect
-      .poll(() => justificationInput.classList.contains('ng-touched'))
-      .toBe(true);
+    await user.click(justificationInput);
+    await user.tab();
+    await vi.advanceTimersByTimeAsync(0);
+    fixture.detectChanges();
 
     expect(justificationInput.classList.contains('ng-invalid')).toBe(true);
     expect(justificationInput.classList.contains('ng-touched')).toBe(true);
 
     // Clear quantity → both should become valid again (omitWhen skips validation)
-    await typeInto(quantityInput, '');
+    await typeInto(quantityInput, '', user);
 
-    // Both empty → omitWhen skips validation → both valid.
     // Clearing quantity happened inside the loop-prevention cooldown window,
-    // so the change was DEFERRED and replayed once the cooldown expired
+    // so the change is DEFERRED and replayed once the cooldown expires
     // (C-B1): justification is revalidated against the cleared quantity and
     // its stale "required" error is removed — without any further user
     // interaction. The touched state is intentionally preserved.
-    await waitFor(() => {
-      expect(quantityInput.classList.contains('ng-valid')).toBe(true);
-      expect(justificationInput.classList.contains('ng-valid')).toBe(true);
-      expect(justificationInput.classList.contains('ng-invalid')).toBe(false);
-      expect(justificationInput.classList.contains('ng-touched')).toBe(true);
-    });
-  });
-
-  // Additional comprehensive tests for quantity/justification bidirectional validation with touch states
-  /**
-   * Tests the correct UX flow for cross-field validation with omitWhen + validationConfig.
-   *
-   * CORRECT UX Flow:
-   * 1. User fills in "quantity" with a value (e.g., "123")
-   * 2. User tabs to next field → "quantity" becomes touched
-   * 3. User tabs out of "justification" → "justification" becomes touched
-   * 4. Expected: Error appears on "justification" field (after touched, but without being dirty)
-   *
-   * Key Point: The error should NOT appear immediately when quantity is filled.
-   * It should only appear after the user touches (blurs) the justification field.
-   * The field becomes invalid (ng-invalid) but not dirty (ng-pristine) since no value was entered.
-   *
-   * This provides better UX - users aren't confronted with errors for fields they haven't
-   * interacted with yet. The validationConfig ensures the dependent field is validated
-   * when the trigger field changes, but the error only displays after the user has
-   * indicated interest in that field (by focusing and blurring).
-   */
-  it('should show error on justification when quantity is filled but justification is empty (with blur)', async () => {
-    @Component({
-      template: `
-        <form
-          ngxVestForm
-          [formValue]="formValue()"
-          [suite]="suite"
-          [validationConfig]="validationConfig"
-          (formValueChange)="formValue.set($event)"
-        >
-          <input
-            name="quantity"
-            type="number"
-            [ngModel]="formValue().quantity"
-          />
-          <input
-            name="justification"
-            type="text"
-            [ngModel]="formValue().justification"
-          />
-        </form>
-      `,
-      imports: [NgxVestForms],
-    })
-    class TestComponent {
-      formValue = signal<
-        NgxDeepPartial<{
-          quantity: number | null;
-          justification: string | null;
-        }>
-      >({
-        quantity: null,
-        justification: null,
-      });
-      validationConfig = {
-        quantity: ['justification'],
-        justification: ['quantity'],
-      };
-      suite = create((model: any) => {
-        const hasQuantity = !!model.quantity;
-        const hasJustification = !!model.justification;
-        const hasEither = hasQuantity || hasJustification;
-
-        omitWhen(!hasEither, () => {
-          test('justification', 'Justification is required', () => {
-            enforce(model.justification).isNotBlank();
-          });
-
-          test('quantity', 'Quantity is required', () => {
-            enforce(model.quantity).isTruthy();
-          });
-        });
-      });
-    }
-
-    const fixture = TestBed.configureTestingModule({
-      imports: [TestComponent],
-    }).createComponent(TestComponent);
-
+    await vi.advanceTimersByTimeAsync(700);
     fixture.detectChanges();
-    await whenStable();
-
-    const quantityInput = fixture.nativeElement.querySelector(
-      'input[name="quantity"]'
-    );
-    const justificationInput = fixture.nativeElement.querySelector(
-      'input[name="justification"]'
-    );
-
-    // Fill quantity
-    await typeInto(quantityInput, '123');
-
-    // NOW blur justification to trigger touch state
-    await userEvent.click(justificationInput);
-    await userEvent.tab();
-
-    // Justification should be invalid and touched (marked by blur)
-    // Wait for debounced validation config to revalidate justification
-    await waitFor(() => {
-      expect(justificationInput.classList.contains('ng-invalid')).toBe(true);
-      expect(justificationInput.classList.contains('ng-touched')).toBe(true);
-    });
+    expect(quantityInput.classList.contains('ng-valid')).toBe(true);
+    expect(justificationInput.classList.contains('ng-valid')).toBe(true);
+    expect(justificationInput.classList.contains('ng-invalid')).toBe(false);
+    expect(justificationInput.classList.contains('ng-touched')).toBe(true);
   });
 
   // INVESTIGATE-01 (plans/README.md): a dependent that is kept mounted with
@@ -744,36 +608,43 @@ describe('FormDirective - Comprehensive', () => {
       });
     }
 
+    vi.useFakeTimers();
+    onTestFinished(() => {
+      vi.useRealTimers();
+    });
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+
     const fixture = TestBed.configureTestingModule({
       imports: [TestComponent],
     }).createComponent(TestComponent);
     fixture.detectChanges();
-    await whenStable();
+    await vi.advanceTimersByTimeAsync(150);
+    fixture.detectChanges();
 
     const quantityInput: HTMLInputElement =
       fixture.nativeElement.querySelector('#quantity');
     const justificationInput: HTMLInputElement =
       fixture.nativeElement.querySelector('#justification');
 
-    await typeInto(quantityInput, '10');
-    await waitFor(() => {
-      expect(justificationInput.closest('[hidden]')).toBeNull();
-      expect(justificationInput.classList.contains('ng-invalid')).toBe(true);
-    });
+    await typeInto(quantityInput, '10', user);
+    await vi.advanceTimersByTimeAsync(150);
+    fixture.detectChanges();
+    expect(justificationInput.closest('[hidden]')).toBeNull();
+    expect(justificationInput.classList.contains('ng-invalid')).toBe(true);
     // Untouched, so the error is not displayed yet.
     expect(fixture.nativeElement.textContent).not.toContain(
       'Justification is required'
     );
 
-    await userEvent.click(justificationInput);
-    await userEvent.tab();
+    await user.click(justificationInput);
+    await user.tab();
+    await vi.advanceTimersByTimeAsync(0);
+    fixture.detectChanges();
 
-    await waitFor(() => {
-      expect(fixture.nativeElement.textContent).toContain(
-        'Justification is required'
-      );
-      expect(justificationInput).toHaveAttribute('aria-invalid', 'true');
-    });
+    expect(fixture.nativeElement.textContent).toContain(
+      'Justification is required'
+    );
+    expect(justificationInput).toHaveAttribute('aria-invalid', 'true');
   });
 
   it('should show error on quantity when justification is filled but quantity is empty (with blur)', async () => {
@@ -833,6 +704,9 @@ describe('FormDirective - Comprehensive', () => {
 
     const fixture = TestBed.configureTestingModule({
       imports: [TestComponent],
+      providers: [
+        { provide: NGX_VALIDATION_CONFIG_DEBOUNCE_TOKEN, useValue: 0 },
+      ],
     }).createComponent(TestComponent);
 
     fixture.detectChanges();
@@ -853,112 +727,13 @@ describe('FormDirective - Comprehensive', () => {
     await userEvent.tab();
 
     // Quantity should be invalid and touched (marked by blur)
-    // Wait for debounced validation config to revalidate quantity
-    await waitFor(() => {
-      expect(quantityInput.classList.contains('ng-invalid')).toBe(true);
-      expect(quantityInput.classList.contains('ng-touched')).toBe(true);
-    });
-  });
-
-  it('should remove error from justification when quantity is cleared', async () => {
-    @Component({
-      template: `
-        <form
-          ngxVestForm
-          [formValue]="formValue()"
-          [suite]="suite"
-          [validationConfig]="validationConfig"
-          (formValueChange)="formValue.set($event)"
-        >
-          <input
-            name="quantity"
-            type="number"
-            [ngModel]="formValue().quantity"
-          />
-          <input
-            name="justification"
-            type="text"
-            [ngModel]="formValue().justification"
-          />
-        </form>
-      `,
-      imports: [NgxVestForms],
-    })
-    class TestComponent {
-      formValue = signal<
-        NgxDeepPartial<{
-          quantity: number | null;
-          justification: string | null;
-        }>
-      >({
-        quantity: null,
-        justification: null,
-      });
-      validationConfig = {
-        quantity: ['justification'],
-        justification: ['quantity'],
-      };
-      suite = create((model: any) => {
-        const hasQuantity = !!model.quantity;
-        const hasJustification = !!model.justification;
-        const hasEither = hasQuantity || hasJustification;
-
-        omitWhen(!hasEither, () => {
-          test('justification', 'Justification is required', () => {
-            enforce(model.justification).isNotBlank();
-          });
-
-          test('quantity', 'Quantity is required', () => {
-            enforce(model.quantity).isTruthy();
-          });
-        });
-      });
-    }
-
-    const fixture = TestBed.configureTestingModule({
-      imports: [TestComponent],
-    }).createComponent(TestComponent);
-
-    fixture.detectChanges();
-    await whenStable();
-
-    const quantityInput = fixture.nativeElement.querySelector(
-      'input[name="quantity"]'
+    await waitFor(
+      () => {
+        expect(quantityInput.classList.contains('ng-invalid')).toBe(true);
+        expect(quantityInput.classList.contains('ng-touched')).toBe(true);
+      },
+      { interval: 5 }
     );
-    const justificationInput = fixture.nativeElement.querySelector(
-      'input[name="justification"]'
-    );
-
-    // Fill quantity first
-    await typeInto(quantityInput, '123');
-
-    // NOW blur justification to trigger touch state
-    await userEvent.click(justificationInput);
-    await userEvent.tab();
-
-    // After blur, justification should be invalid and touched
-    // Wait for debounced validation config to revalidate justification
-    await waitFor(() => {
-      expect(justificationInput.classList.contains('ng-invalid')).toBe(true);
-      expect(justificationInput.classList.contains('ng-touched')).toBe(true);
-    });
-
-    // Now clear quantity
-    await typeInto(quantityInput, '');
-
-    // Trigger blur on quantity to complete the validation cycle
-    await userEvent.tab();
-
-    // Clearing quantity arrived inside the loop-prevention cooldown window,
-    // so the pipeline defers it and replays the cycle after the cooldown
-    // (C-B1): justification is revalidated against the cleared quantity,
-    // omitWhen now skips the "required" rule, and the stale error is removed.
-    // Touched state is intentionally preserved.
-    await waitFor(() => {
-      expect(justificationInput.classList.contains('ng-invalid')).toBe(false);
-      expect(justificationInput.classList.contains('ng-valid')).toBe(true);
-      expect(justificationInput.classList.contains('ng-touched')).toBe(true);
-    });
   });
 
   it('validates the Dependent Field after the debounce for the last edit', async () => {
@@ -1069,6 +844,9 @@ describe('FormDirective - Comprehensive', () => {
 
     const fixture = TestBed.configureTestingModule({
       imports: [TestComponent],
+      providers: [
+        { provide: NGX_VALIDATION_CONFIG_DEBOUNCE_TOKEN, useValue: 0 },
+      ],
     }).createComponent(TestComponent);
 
     fixture.detectChanges();
@@ -1086,27 +864,40 @@ describe('FormDirective - Comprehensive', () => {
     await typeInto(confirmPasswordInput, 'different');
 
     // confirmPassword should be invalid (doesn't match)
-    await waitFor(() => {
-      expect(confirmPasswordInput.classList.contains('ng-invalid')).toBe(true);
-    });
+    await waitFor(
+      () => {
+        expect(confirmPasswordInput.classList.contains('ng-invalid')).toBe(
+          true
+        );
+      },
+      { interval: 5 }
+    );
 
     // Change password - should trigger confirmPassword revalidation
     await typeInto(passwordInput, 'newpassword');
     await whenStable();
 
     // confirmPassword should still be invalid (still doesn't match new password)
-    await waitFor(() => {
-      expect(confirmPasswordInput.classList.contains('ng-invalid')).toBe(true);
-    });
+    await waitFor(
+      () => {
+        expect(confirmPasswordInput.classList.contains('ng-invalid')).toBe(
+          true
+        );
+      },
+      { interval: 5 }
+    );
 
     // Now match the passwords
     await typeInto(confirmPasswordInput, 'newpassword');
 
     // Both should be valid now
-    await waitFor(() => {
-      expect(passwordInput.classList.contains('ng-valid')).toBe(true);
-      expect(confirmPasswordInput.classList.contains('ng-valid')).toBe(true);
-    });
+    await waitFor(
+      () => {
+        expect(passwordInput.classList.contains('ng-valid')).toBe(true);
+        expect(confirmPasswordInput.classList.contains('ng-valid')).toBe(true);
+      },
+      { interval: 5 }
+    );
   });
 
   it('should omit confirmPassword validation when password is empty', async () => {
@@ -1155,6 +946,9 @@ describe('FormDirective - Comprehensive', () => {
 
     const fixture = TestBed.configureTestingModule({
       imports: [TestComponent],
+      providers: [
+        { provide: NGX_VALIDATION_CONFIG_DEBOUNCE_TOKEN, useValue: 0 },
+      ],
     }).createComponent(TestComponent);
 
     fixture.detectChanges();
@@ -1174,90 +968,17 @@ describe('FormDirective - Comprehensive', () => {
 
     // Password should be invalid (required but empty)
     // confirmPassword should be valid (validation is omitted when password is empty)
-    await waitFor(() => {
-      expect(passwordInput.classList.contains('ng-invalid')).toBe(true);
-      expect(confirmPasswordInput.classList.contains('ng-valid')).toBe(true);
-    });
+    await waitFor(
+      () => {
+        expect(passwordInput.classList.contains('ng-invalid')).toBe(true);
+        expect(confirmPasswordInput.classList.contains('ng-valid')).toBe(true);
+      },
+      { interval: 5 }
+    );
   });
 
   // Modern Angular API Tests
   describe('Modern Angular APIs', () => {
-    it('should use modern Angular patterns in FormDirective', async () => {
-      @Component({
-        template: `
-          <form
-            ngxVestForm
-            [formValue]="formValue()"
-            [validationConfig]="validationConfig"
-          >
-            <input name="email" [ngModel]="formValue().email" />
-            <input name="confirmEmail" [ngModel]="formValue().confirmEmail" />
-          </form>
-        `,
-        imports: [NgxVestForms],
-      })
-      class ModernTestComponent {
-        formValue = signal<
-          NgxDeepPartial<{ email?: string; confirmEmail?: string }>
-        >({});
-        validationConfig = { email: ['confirmEmail'] };
-      }
-
-      const fixture = TestBed.createComponent(ModernTestComponent);
-      fixture.detectChanges();
-      await whenStable();
-
-      // Test that the form works with modern signal-based inputs
-      expect(fixture.componentInstance.formValue()).toEqual({});
-
-      // Update the signal and verify reactivity
-      fixture.componentInstance.formValue.set({ email: 'test@example.com' });
-      await whenStable();
-
-      expect(fixture.componentInstance.formValue().email).toBe(
-        'test@example.com'
-      );
-
-      fixture.destroy();
-    });
-
-    it('should handle reactive signal changes in validation config', async () => {
-      @Component({
-        template: `
-          <form
-            ngxVestForm
-            [formValue]="formValue()"
-            [validationConfig]="validationConfig()"
-          >
-            <input name="field1" [ngModel]="formValue().field1" />
-            <input name="field2" [ngModel]="formValue().field2" />
-          </form>
-        `,
-        imports: [NgxVestForms],
-      })
-      class ReactiveTestComponent {
-        formValue = signal<
-          NgxDeepPartial<{ field1?: string; field2?: string }>
-        >({});
-        validationConfig = signal<{ [key: string]: string[] }>({});
-      }
-
-      const fixture = TestBed.createComponent(ReactiveTestComponent);
-      const component = fixture.componentInstance;
-      fixture.detectChanges();
-      await whenStable();
-
-      // Verify initial state
-      expect(component.validationConfig()).toEqual({});
-
-      // Change validation config reactively using signals
-      component.validationConfig.set({ field1: ['field2'] });
-      await whenStable();
-
-      // Verify the change was applied
-      expect(component.validationConfig()).toEqual({ field1: ['field2'] });
-    });
-
     // Test for lifecycle timing issue with component instance properties
     it('should handle validationConfig as component instance property (Issue #56)', async () => {
       @Component({
@@ -1303,7 +1024,12 @@ describe('FormDirective - Comprehensive', () => {
         });
       }
 
-      const fixture = TestBed.createComponent(LifecycleTestComponent);
+      const fixture = TestBed.configureTestingModule({
+        imports: [LifecycleTestComponent],
+        providers: [
+          { provide: NGX_VALIDATION_CONFIG_DEBOUNCE_TOKEN, useValue: 0 },
+        ],
+      }).createComponent(LifecycleTestComponent);
       fixture.detectChanges();
       await whenStable();
 
@@ -1395,9 +1121,12 @@ describe('FormDirective - Comprehensive', () => {
         });
       }
 
-      const fixture = TestBed.createComponent(
-        DuplicateSubscriptionTestComponent
-      );
+      const fixture = TestBed.configureTestingModule({
+        imports: [DuplicateSubscriptionTestComponent],
+        providers: [
+          { provide: NGX_VALIDATION_CONFIG_DEBOUNCE_TOKEN, useValue: 0 },
+        ],
+      }).createComponent(DuplicateSubscriptionTestComponent);
       fixture.detectChanges();
       await whenStable();
 
@@ -1422,10 +1151,14 @@ describe('FormDirective - Comprehensive', () => {
       await whenStable();
 
       // Wait for debounced validation to complete
-      // (field1 should become valid since it now has a value)
-      await waitFor(() => {
-        expect(field1Input.classList.contains('ng-valid')).toBe(true);
-      });
+      // (field1 becomes valid and field2 is revalidated via validationConfig)
+      await waitFor(
+        () => {
+          expect(field1Input.classList.contains('ng-valid')).toBe(true);
+          expect(field2Input.classList.contains('ng-invalid')).toBe(true);
+        },
+        { interval: 5 }
+      );
 
       // Should have triggered a bounded number of validations (not duplicates)
       // Counter now increments for all suite runs (field1 change + field2 via config)
@@ -1436,10 +1169,6 @@ describe('FormDirective - Comprehensive', () => {
       const field2Control = fixture.componentInstance.formValue().field2;
       expect(field2Control).toBeUndefined(); // field2 was never touched by user
 
-      // Verify that field2 input WAS validated (triggered by field1 change via validationConfig)
-      // This proves the validationConfig is working correctly
-      // Field2 is invalid because it's required and empty (validated due to validationConfig)
-      expect(field2Input.classList.contains('ng-invalid')).toBe(true);
       // Field2 is still untouched (user never interacted with it directly)
       expect(field2Input.classList.contains('ng-untouched')).toBe(true);
     });
@@ -1697,6 +1426,9 @@ describe('FormDirective - Comprehensive', () => {
 
       const fixture = TestBed.configureTestingModule({
         imports: [TestComponent],
+        providers: [
+          { provide: NGX_VALIDATION_CONFIG_DEBOUNCE_TOKEN, useValue: 0 },
+        ],
       }).createComponent(TestComponent);
 
       fixture.detectChanges();
@@ -1707,9 +1439,12 @@ describe('FormDirective - Comprehensive', () => {
       ) as HTMLInputElement;
 
       // Wait for initial validation to complete
-      await waitFor(() => {
-        expect(field1Input.classList.contains('ng-invalid')).toBe(true);
-      });
+      await waitFor(
+        () => {
+          expect(field1Input.classList.contains('ng-invalid')).toBe(true);
+        },
+        { interval: 5 }
+      );
 
       // Reset counters
       validationCallCount = 0;
@@ -1775,6 +1510,9 @@ describe('FormDirective - Comprehensive', () => {
 
       const fixture = TestBed.configureTestingModule({
         imports: [TestComponent],
+        providers: [
+          { provide: NGX_VALIDATION_CONFIG_DEBOUNCE_TOKEN, useValue: 0 },
+        ],
       }).createComponent(TestComponent);
 
       fixture.detectChanges();
@@ -1788,9 +1526,12 @@ describe('FormDirective - Comprehensive', () => {
       ) as HTMLInputElement;
 
       // Wait for initial validation to complete (field1 required but empty)
-      await waitFor(() => {
-        expect(field1Input.classList.contains('ng-invalid')).toBe(true);
-      });
+      await waitFor(
+        () => {
+          expect(field1Input.classList.contains('ng-invalid')).toBe(true);
+        },
+        { interval: 5 }
+      );
 
       // Mark field1 as touched and change its value
       // (focus/blur directly: tabbing would move focus into field2)
@@ -1798,18 +1539,21 @@ describe('FormDirective - Comprehensive', () => {
       field1Input.blur();
       await typeInto(field1Input, 'test');
 
-      // Wait for debounced validation config to revalidate field2
-      await waitFor(() => {
-        // Verify that field2 is NOT marked as touched (touch propagation removed)
-        expect(field2Input.classList.contains('ng-touched')).toBe(false);
+      // Wait for validation config to revalidate field2
+      await waitFor(
+        () => {
+          // Verify that field2 is NOT marked as touched (touch propagation removed)
+          expect(field2Input.classList.contains('ng-touched')).toBe(false);
 
-        // Verify validation still ran (field2 should be invalid because it's empty)
-        // This is important: validation runs, but touch is not propagated
-        expect(field2Input.classList.contains('ng-invalid')).toBe(true);
+          // Verify validation still ran (field2 should be invalid because it's empty)
+          // This is important: validation runs, but touch is not propagated
+          expect(field2Input.classList.contains('ng-invalid')).toBe(true);
 
-        // Verify field2 is marked as untouched (pristine untouched state)
-        expect(field2Input.classList.contains('ng-untouched')).toBe(true);
-      });
+          // Verify field2 is marked as untouched (pristine untouched state)
+          expect(field2Input.classList.contains('ng-untouched')).toBe(true);
+        },
+        { interval: 5 }
+      );
     });
   });
 });

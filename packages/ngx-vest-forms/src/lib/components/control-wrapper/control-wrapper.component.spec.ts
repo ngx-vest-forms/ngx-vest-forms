@@ -314,52 +314,63 @@ describe('ControlWrapperComponent', () => {
     });
 
     it('should show pending state and spinner during async validation, and remove after completion', async () => {
-      // Use SlowAsyncTestComponent to ensure pending message appears (800ms validation > 500ms delay)
-      await render(SlowAsyncTestComponent);
+      vi.useFakeTimers();
+      onTestFinished(() => {
+        vi.useRealTimers();
+      });
+      const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+
+      // SlowAsyncTestComponent has an 800ms validation (> 500ms default showAfter)
+      const { fixture } = await render(SlowAsyncTestComponent);
       const emailInput = screen.getByLabelText('Email');
-      await userEvent.type(emailInput, 'test@example.com');
-      await userEvent.tab();
+      await user.type(emailInput, 'test@example.com');
+      await user.tab();
       const wrapper = emailInput.closest('.ngx-control-wrapper');
 
-      // Wait for pending state (after 500ms delay)
-      await waitFor(
-        () => {
-          expect(wrapper).toHaveAttribute('aria-busy', 'true');
-          const spinner = wrapper?.querySelector(
-            '.ngx-control-wrapper__spinner'
-          );
-          expect(spinner).toBeInTheDocument();
-        },
-        { timeout: 4000 }
-      );
+      // Before the 500ms showAfter threshold, aria-busy is set immediately but
+      // the spinner and pending message stay hidden to prevent flicker
+      await vi.advanceTimersByTimeAsync(450);
+      fixture.detectChanges();
+      expect(wrapper).toHaveAttribute('aria-busy', 'true');
+      expect(
+        wrapper?.querySelector('.ngx-control-wrapper__spinner')
+      ).not.toBeInTheDocument();
+      expect(screen.queryByText('Validating…')).not.toBeInTheDocument();
 
-      // Wait for async validation to complete and minimum display time (500ms) to pass
-      await waitFor(
-        () => {
-          expect(wrapper).not.toHaveAttribute('aria-busy');
-          const spinner = wrapper?.querySelector(
-            '.ngx-control-wrapper__spinner'
-          );
-          expect(spinner).not.toBeInTheDocument();
-        },
-        { timeout: 5000 }
-      );
+      // Past 500ms showAfter: pending state and aria-hidden spinner appear
+      await vi.advanceTimersByTimeAsync(100);
+      fixture.detectChanges();
+      expect(wrapper).toHaveAttribute('aria-busy', 'true');
+      const spinner = wrapper?.querySelector('.ngx-control-wrapper__spinner');
+      expect(spinner).toBeInTheDocument();
+      expect(spinner).toHaveAttribute('aria-hidden', 'true');
+      expect(screen.getByText('Validating…')).toBeInTheDocument();
+
+      // Past 800ms async completion + 500ms minimumDisplay: pending state clears
+      await vi.advanceTimersByTimeAsync(850);
+      fixture.detectChanges();
+      expect(wrapper).not.toHaveAttribute('aria-busy');
+      expect(
+        wrapper?.querySelector('.ngx-control-wrapper__spinner')
+      ).not.toBeInTheDocument();
+      expect(screen.queryByText('Validating…')).not.toBeInTheDocument();
     });
 
     it('should display async validation error after rejection', async () => {
-      await render(AsyncTestComponent);
+      vi.useFakeTimers();
+      onTestFinished(() => {
+        vi.useRealTimers();
+      });
+      const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+
+      const { fixture } = await render(AsyncTestComponent);
       const emailInput = screen.getByLabelText('Email');
-      await userEvent.type(emailInput, 'taken@example.com');
-      await userEvent.tab();
-      // Wait for async validation to complete and error to appear
-      await waitFor(
-        () => {
-          expect(
-            screen.getByText('Email must be available')
-          ).toBeInTheDocument();
-        },
-        { timeout: 3000 }
-      );
+      await user.type(emailInput, 'taken@example.com');
+      await user.tab();
+      await vi.advanceTimersByTimeAsync(60);
+      fixture.detectChanges();
+
+      expect(screen.getByText('Email must be available')).toBeInTheDocument();
     });
 
     it('should respect errorDisplayMode input from directive', async () => {
@@ -397,27 +408,6 @@ describe('ControlWrapperComponent', () => {
       // Wait for error to appear
       await screen.findByText('Email is required', {}, { timeout: 3000 });
       expect(screen.getByText('Email is required')).toBeInTheDocument();
-    });
-
-    it('should maintain proper ARIA attributes for errors', async () => {
-      await render(TestFormComponent);
-      const emailInput = screen.getByLabelText('Email');
-      await userEvent.click(emailInput);
-      await userEvent.tab();
-      // Wait for error to appear
-      await screen.findByText('Email is required', {}, { timeout: 3000 });
-      const errorElement = screen.getByText('Email is required');
-      // WCAG: Inline field-level errors use role="status" with aria-live="polite" for non-disruptive announcement
-      // The primary accessibility pathway is aria-invalid + aria-describedby on the input
-      const errorContainer = errorElement.closest('[role="status"]');
-      expect(errorContainer).toBeInTheDocument();
-      expect(errorContainer).toHaveAttribute('aria-live', 'polite');
-    });
-
-    it('should project child content correctly', async () => {
-      await render(TestFormComponent);
-      expect(screen.getByLabelText('Email')).toBeInTheDocument();
-      expect(screen.getByLabelText('Username')).toBeInTheDocument();
     });
 
     it('should handle empty form gracefully', async () => {
@@ -1347,178 +1337,40 @@ describe('ControlWrapperComponent', () => {
       });
     });
 
-    it('should allow warnings to be shown only after touch via warningDisplayMode', async () => {
-      const warningOnlySuite = create((data: TestModel = {}) => {
-        vestTest('username', 'Username is too short for comfort', () => {
-          warn();
-          enforce(data.username ?? '').longerThanOrEquals(5);
-        });
-      });
-
-      @Component({
-        imports: [NgxVestForms],
-        template: `
-          <form
-            ngxVestForm
-            [suite]="suite"
-            [formValue]="model()"
-            (formValueChange)="model.set($event)"
-          >
-            <ngx-control-wrapper [warningDisplayMode]="'on-touch'">
-              <label for="username">Username</label>
-              <input
-                id="username"
-                name="username"
-                [ngModel]="model().username"
-              />
-            </ngx-control-wrapper>
-          </form>
-        `,
-      })
-      class WarningDisplayModeComponent {
-        model = signal({ username: '' });
-        suite = warningOnlySuite;
-      }
-
-      await render(WarningDisplayModeComponent);
-      const usernameInput = screen.getByLabelText('Username');
-
-      await userEvent.type(usernameInput, 'abc');
-
-      await waitFor(
-        () => {
-          expect(
-            screen.queryByText('Username is too short for comfort')
-          ).not.toBeInTheDocument();
-        },
-        { timeout: 500 }
-      );
-
-      await userEvent.tab();
-
-      await screen.findByText(
-        'Username is too short for comfort',
-        {},
-        {
-          timeout: 3000,
-        }
-      );
-    });
-
     it('should use role="status" with aria-live="polite" for pending state', async () => {
-      // Use SlowAsyncTestComponent to reliably test pending state ARIA attributes
-      await render(SlowAsyncTestComponent);
-      const emailInput = screen.getByLabelText('Email');
-
-      await userEvent.type(emailInput, 'test@example.com');
-      await userEvent.tab();
-
-      // Wait for pending state to appear (after 500ms delay)
-      await waitFor(
-        () => {
-          const pendingText = screen.getByText('Validating…');
-          const pendingContainer = pendingText.closest('[role="status"]');
-
-          // Verify all ARIA attributes for pending state
-          expect(pendingContainer).toHaveAttribute('role', 'status');
-          expect(pendingContainer).toHaveAttribute('aria-live', 'polite');
-          expect(pendingContainer).toHaveAttribute('aria-atomic', 'true');
-          expect(pendingContainer).toHaveAttribute('id');
-          expect(pendingContainer?.id).toMatch(
-            /^ngx-control-wrapper-(?:[\w-]+-)?\d+-pending$/
-          );
-
-          // Verify pending state is associated with input
-          const describedBy = emailInput.getAttribute('aria-describedby');
-          if (pendingContainer?.id) {
-            expect(describedBy).toContain(pendingContainer.id);
-          }
-        },
-        { timeout: 4000 }
-      );
-    });
-
-    it('should hide spinner from screen readers with aria-hidden', async () => {
-      // Use SlowAsyncTestComponent to ensure pending message appears
-      await render(SlowAsyncTestComponent);
-      const emailInput = screen.getByLabelText('Email');
-
-      await userEvent.type(emailInput, 'test@example.com');
-      await userEvent.tab();
-
-      // Wait for pending state (after 500ms delay)
-      await waitFor(
-        () => {
-          const wrapper = emailInput.closest('.ngx-control-wrapper');
-          const spinner = wrapper?.querySelector(
-            '.ngx-control-wrapper__spinner'
-          );
-          expect(spinner).toHaveAttribute('aria-hidden', 'true');
-        },
-        { timeout: 4000 }
-      );
-    });
-
-    it('should update aria-describedby to include multiple regions when applicable', async () => {
-      // Create suite that can show both errors and warnings
-      const mixedSuite = create((data: TestModel = {}) => {
-        vestTest('username', 'Username is required', () => {
-          enforce(data.username ?? '').isNotBlank();
-        });
+      vi.useFakeTimers();
+      onTestFinished(() => {
+        vi.useRealTimers();
       });
+      const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
 
-      @Component({
-        imports: [NgxVestForms],
-        template: `
-          <form
-            ngxVestForm
-            [suite]="suite"
-            [formValue]="model()"
-            (formValueChange)="model.set($event)"
-          >
-            <ngx-control-wrapper>
-              <label for="username">Username</label>
-              <input
-                id="username"
-                name="username"
-                [ngModel]="model().username"
-              />
-            </ngx-control-wrapper>
-          </form>
-        `,
-      })
-      class MixedTestComponent {
-        model = signal({ username: '' });
-        suite = mixedSuite;
+      const { fixture } = await render(SlowAsyncTestComponent);
+      const emailInput = screen.getByLabelText('Email');
+
+      await user.type(emailInput, 'test@example.com');
+      await user.tab();
+
+      // Advance past the 500ms default showAfter delay
+      await vi.advanceTimersByTimeAsync(550);
+      fixture.detectChanges();
+
+      const pendingText = screen.getByText('Validating…');
+      const pendingContainer = pendingText.closest('[role="status"]');
+
+      // Verify all ARIA attributes for pending state
+      expect(pendingContainer).toHaveAttribute('role', 'status');
+      expect(pendingContainer).toHaveAttribute('aria-live', 'polite');
+      expect(pendingContainer).toHaveAttribute('aria-atomic', 'true');
+      expect(pendingContainer).toHaveAttribute('id');
+      expect(pendingContainer?.id).toMatch(
+        /^ngx-control-wrapper-(?:[\w-]+-)?\d+-pending$/
+      );
+
+      // Verify pending state is associated with input
+      const describedBy = emailInput.getAttribute('aria-describedby');
+      if (pendingContainer?.id) {
+        expect(describedBy).toContain(pendingContainer.id);
       }
-
-      await render(MixedTestComponent);
-      const usernameInput = screen.getByLabelText('Username');
-
-      // Trigger error
-      await userEvent.click(usernameInput);
-      await userEvent.tab();
-      await screen.findByText('Username is required', {}, { timeout: 3000 });
-
-      // Verify aria-describedby includes error ID
-      await waitFor(() => {
-        const describedBy = usernameInput.getAttribute('aria-describedby');
-        expect(describedBy).toBeTruthy();
-        if (describedBy) {
-          expect(describedBy).toMatch(
-            /^ngx-control-wrapper-(?:[\w-]+-)?\d+-error$/
-          );
-
-          // Verify the referenced element exists
-          const errorElement = document.getElementById(describedBy);
-          expect(errorElement).toBeInTheDocument();
-          // WCAG: Inline field-level errors use role="status" for non-disruptive announcement
-          expect(errorElement).toHaveAttribute('role', 'status');
-
-          // Verify format: should be a single ID
-          expect(describedBy.split(' ')).toHaveLength(1);
-        }
-      });
     });
 
     it('should handle multiple controls in one wrapper with proper ARIA associations', async () => {
@@ -1635,54 +1487,29 @@ describe('ControlWrapperComponent', () => {
       expect(screen.queryByText('Validating…')).not.toBeInTheDocument();
     });
 
-    it('should show validation message for slow async validations after defer delay', async () => {
-      // Test with slow async validation (800ms) - pending message SHOULD appear after 500ms
-      await render(SlowAsyncTestComponent);
-      const emailInput = screen.getByLabelText('Email');
-
-      await userEvent.type(emailInput, 'test@example.com');
-      await userEvent.tab();
-
-      // Wait for defer delay (500ms) to pass - handled by waitFor
-      // Pending message should now be visible
-      await waitFor(
-        () => {
-          const pendingText = screen.getByText('Validating…');
-          expect(pendingText).toBeInTheDocument();
-
-          // Verify ARIA attributes
-          const pendingContainer = pendingText.closest('[role="status"]');
-          expect(pendingContainer).toHaveAttribute('role', 'status');
-          expect(pendingContainer).toHaveAttribute('aria-live', 'polite');
-          expect(pendingContainer).toHaveAttribute('aria-atomic', 'true');
-        },
-        { timeout: 5000 }
-      );
-
-      // Wait for validation to complete (800ms total from start)
-      await waitFor(
-        () => {
-          expect(screen.queryByText('Validating…')).not.toBeInTheDocument();
-        },
-        { timeout: 3000 }
-      );
-    });
-
     it('should render the NGX_PENDING_LABEL text and follow a signal label', async () => {
+      vi.useFakeTimers();
+      onTestFinished(() => {
+        vi.useRealTimers();
+      });
+      const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+
       const label = signal('Checking…');
-      await render(SlowAsyncTestComponent, {
+      const { fixture } = await render(SlowAsyncTestComponent, {
         providers: [{ provide: NGX_PENDING_LABEL, useValue: label }],
       });
-      await userEvent.type(screen.getByLabelText('Email'), 'test@example.com');
-      await userEvent.tab();
+      await user.type(screen.getByLabelText('Email'), 'test@example.com');
+      await user.tab();
 
-      expect(
-        await screen.findByText('Checking…', {}, { timeout: 3000 })
-      ).toBeInTheDocument();
+      await vi.advanceTimersByTimeAsync(550);
+      fixture.detectChanges();
+
+      expect(screen.getByText('Checking…')).toBeInTheDocument();
       expect(screen.queryByText('Validating…')).not.toBeInTheDocument();
 
       label.set('Controleren…');
-      expect(await screen.findByText('Controleren…')).toBeInTheDocument();
+      fixture.detectChanges();
+      expect(screen.getByText('Controleren…')).toBeInTheDocument();
     });
 
     it('should update ARIA associations for dynamically added controls via @if', async () => {

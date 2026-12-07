@@ -17,17 +17,22 @@ import { fastDeepEqual } from '../utils/equality';
 import type { FormDirective } from './form.directive';
 
 /**
- * PERF-01: the work one keystroke costs in a large form.
+ * PERF-01: the work one keystroke costs in a grouped form.
  *
- * Counts, for one value change in a form with 200 fields (10 groups of 20),
+ * Counts, for one value change in a multi-group form (3 groups of 4 fields),
  * how many times the library copies the whole form value (each copy starts
  * with one `getRawValue()` on the root form) and how many times it calls the
  * equality function on two different references (a real deep comparison;
  * calls on the same reference return at the first `Object.is`).
+ *
+ * Copy and comparison counts are independent of total field count (they depend
+ * on root form events and snapshot memoization), so 12 fields across 3 nested
+ * groups enforce the exact same upper bounds without paying 200-control JSDOM
+ * render overhead per test.
  */
 
-const GROUPS = 10;
-const FIELDS_PER_GROUP = 20;
+const GROUPS = 3;
+const FIELDS_PER_GROUP = 4;
 
 type Model = Record<string, Record<string, string>>;
 
@@ -125,7 +130,7 @@ class LargeFormNoSuiteComponent extends LargeFormBase {
 
 const settle = async () => {
   await TestBed.inject(ApplicationRef).whenStable();
-  await new Promise((resolve) => setTimeout(resolve, 20));
+  await new Promise((resolve) => setTimeout(resolve, 0));
   await TestBed.inject(ApplicationRef).whenStable();
 };
 
@@ -146,7 +151,7 @@ async function measureKeystrokes(
   host.vestForm().formState();
 
   const input = fixture.nativeElement.querySelector(
-    '[data-testid="group4.field7"]'
+    '[data-testid="group1.field2"]'
   ) as HTMLInputElement;
   for (const value of values) {
     input.value = value;
@@ -162,7 +167,7 @@ async function measureKeystrokes(
   };
 }
 
-describe('PERF-01: per-keystroke work in a 200-field form', () => {
+describe('PERF-01: per-keystroke work in a multi-group form', () => {
   // The counts are upper bounds: fewer copies or comparisons pass.
   afterEach(() => {
     vi.restoreAllMocks();
@@ -180,51 +185,43 @@ describe('PERF-01: per-keystroke work in a 200-field form', () => {
     expect(result.copies).toBeLessThanOrEqual(1);
     expect(result.deepComparisons).toBeLessThanOrEqual(2);
     expect(result.host.emissions).toHaveLength(1);
-    expect(result.host.emissions[0]?.['group4']?.['field7']).toBe('changed');
+    expect(result.host.emissions[0]?.['group1']?.['field2']).toBe('changed');
     expect(result.host.vestForm().formState().value).toEqual(
       result.host.emissions[0]
     );
   });
 
-  it(
-    "adds only the async validators' own copies when a suite validates the field",
-    { timeout: 30_000 },
-    async () => {
-      const result = await measureKeystrokes(LargeFormComponent, ['changed']);
+  it("adds only the async validators' own copies when a suite validates the field", async () => {
+    const result = await measureKeystrokes(LargeFormComponent, ['changed']);
 
-      // Before PERF-01: 5 copies and 9 deep comparisons. The field and its
-      // ngModelGroup each validate on a copy of their own (2); the value event
-      // takes 1, and the status event of the async result 1 more.
-      expect(result.copies).toBeLessThanOrEqual(4);
-      expect(result.deepComparisons).toBeLessThanOrEqual(4);
-      expect(result.host.emissions).toHaveLength(1);
-      expect(result.host.emissions[0]?.['group4']?.['field7']).toBe('changed');
-      expect(result.host.vestForm().formState().value).toEqual(
-        result.host.emissions[0]
-      );
-    }
-  );
+    // Before PERF-01: 5 copies and 9 deep comparisons. The field and its
+    // ngModelGroup each validate on a copy of their own (2); the value event
+    // takes 1, and the status event of the async result 1 more.
+    expect(result.copies).toBeLessThanOrEqual(4);
+    expect(result.deepComparisons).toBeLessThanOrEqual(4);
+    expect(result.host.emissions).toHaveLength(1);
+    expect(result.host.emissions[0]?.['group1']?.['field2']).toBe('changed');
+    expect(result.host.vestForm().formState().value).toEqual(
+      result.host.emissions[0]
+    );
+  });
 
-  it(
-    'emits once per keystroke with the value of that keystroke',
-    { timeout: 30_000 },
-    async () => {
-      const result = await measureKeystrokes(LargeFormComponent, [
-        'a',
-        'ab',
-        'abc',
-      ]);
+  it('emits once per keystroke with the value of that keystroke', async () => {
+    const result = await measureKeystrokes(LargeFormComponent, [
+      'a',
+      'ab',
+      'abc',
+    ]);
 
-      // Before PERF-01: 15 copies and 27 deep comparisons.
-      expect(result.copies).toBeLessThanOrEqual(12);
-      expect(result.deepComparisons).toBeLessThanOrEqual(12);
-      expect(
-        result.host.emissions.map((value) => value['group4']?.['field7'])
-      ).toEqual(['a', 'ab', 'abc']);
-      expect(
-        result.host.vestForm().formState().value?.['group4']?.['field7']
-      ).toBe('abc');
-      expect(result.host.vestForm().formState().valid).toBe(true);
-    }
-  );
+    // Before PERF-01: 15 copies and 27 deep comparisons.
+    expect(result.copies).toBeLessThanOrEqual(12);
+    expect(result.deepComparisons).toBeLessThanOrEqual(12);
+    expect(
+      result.host.emissions.map((value) => value['group1']?.['field2'])
+    ).toEqual(['a', 'ab', 'abc']);
+    expect(
+      result.host.vestForm().formState().value?.['group1']?.['field2']
+    ).toBe('abc');
+    expect(result.host.vestForm().formState().valid).toBe(true);
+  });
 });
