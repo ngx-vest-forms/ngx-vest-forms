@@ -279,57 +279,55 @@ describe('FormDirective - Comprehensive', () => {
       });
     }
 
+    vi.useFakeTimers();
+    onTestFinished(() => {
+      vi.useRealTimers();
+    });
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+
     const fixture = TestBed.configureTestingModule({
       imports: [TestComponent],
-      providers: [
-        { provide: NGX_VALIDATION_CONFIG_DEBOUNCE_TOKEN, useValue: 0 },
-      ],
     }).createComponent(TestComponent);
 
     fixture.detectChanges();
-    await whenStable();
+    await vi.advanceTimersByTimeAsync(150);
+    fixture.detectChanges();
 
     const nameInput = fixture.nativeElement.querySelector('input[name="name"]');
-    await typeInto(nameInput, 'John Doe');
-    await whenStable();
-
-    // Email validation should have been triggered
-    expect(fixture.componentInstance.formValue().user?.name).toBe('John Doe');
-
     const emailInput = fixture.nativeElement.querySelector(
       'input[name="email"]'
     );
 
-    // The email control should become invalid because name is provided and email is empty
-    await waitFor(
-      () => {
-        expect(emailInput.classList.contains('ng-invalid')).toBe(true);
-      },
-      { interval: 5 }
-    );
+    await typeInto(nameInput, 'John Doe', user);
+    await vi.advanceTimersByTimeAsync(150);
+    fixture.detectChanges();
 
-    // Test that providing email makes the validation pass
-    await typeInto(emailInput, 'john@example.com');
-    await waitFor(
-      () => {
-        expect(emailInput.classList.contains('ng-valid')).toBe(true);
-      },
-      { interval: 5 }
-    );
+    // Email validation should have been triggered: invalid while name is provided and email is empty
+    expect(fixture.componentInstance.formValue().user?.name).toBe('John Doe');
+    expect(emailInput.classList.contains('ng-invalid')).toBe(true);
 
+    // Providing email makes the validation pass
+    await typeInto(emailInput, 'john@example.com', user);
+    await vi.advanceTimersByTimeAsync(0);
+    fixture.detectChanges();
+    expect(emailInput.classList.contains('ng-valid')).toBe(true);
     expect(fixture.componentInstance.formValue().user?.contact?.email).toBe(
       'john@example.com'
     );
 
-    // Clear name and email: email should remain valid since name is empty
-    await typeInto(emailInput, '');
-    await typeInto(nameInput, '');
-    await waitFor(
-      () => {
-        expect(fixture.componentInstance.formValue().user?.name).toBe('');
-      },
-      { interval: 5 }
-    );
+    // Clear email while name is still set -> invalid again
+    await typeInto(emailInput, '', user);
+    await vi.advanceTimersByTimeAsync(0);
+    fixture.detectChanges();
+    expect(emailInput.classList.contains('ng-invalid')).toBe(true);
+
+    // Clear name -> nested email dependent revalidates and becomes valid again
+    await typeInto(nameInput, '', user);
+    await vi.advanceTimersByTimeAsync(700);
+    fixture.detectChanges();
+    expect(fixture.componentInstance.formValue().user?.name).toBe('');
+    expect(emailInput.classList.contains('ng-valid')).toBe(true);
+    expect(emailInput.classList.contains('ng-invalid')).toBe(false);
   });
 
   // Test for separate input and output signals (Issue #11)
