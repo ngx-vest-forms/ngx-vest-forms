@@ -5,6 +5,7 @@ import userEvent from '@testing-library/user-event';
 import { create, enforce, omitWhen, test } from 'vest';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { NgxVestForms } from '../exports';
+import { NGX_VALIDATION_CONFIG_DEBOUNCE_TOKEN } from '../tokens/debounce.token';
 import type { NgxDeepPartial } from '../utils/deep-partial';
 
 type TestModel = NgxDeepPartial<{ flag: boolean; reason: string }>;
@@ -235,6 +236,9 @@ describe('ValidationConfig Error Display', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [TestComponent],
+      providers: [
+        { provide: NGX_VALIDATION_CONFIG_DEBOUNCE_TOKEN, useValue: 0 },
+      ],
     }).compileComponents();
   });
 
@@ -274,7 +278,7 @@ describe('ValidationConfig Error Display', () => {
           ) as HTMLTextAreaElement;
           return reasonTextarea;
         },
-        { timeout: 2000, interval: 100 }
+        { timeout: 2000, interval: 5 }
       )
       .not.toBeNull();
 
@@ -287,7 +291,7 @@ describe('ValidationConfig Error Display', () => {
     await expect
       .poll(() => visibleReasonTextarea.classList.contains('ng-invalid'), {
         timeout: 2000,
-        interval: 100,
+        interval: 5,
       })
       .toBe(true);
     await TestBed.inject(ApplicationRef).whenStable();
@@ -321,13 +325,16 @@ describe('ValidationConfig Error Display', () => {
     // NOW errors should appear because field was blurred by user
     await expect
       .poll(
-        () => errorContainer?.querySelector('ul')?.textContent?.trim() || ''
+        () => errorContainer?.querySelector('ul')?.textContent?.trim() || '',
+        { interval: 5 }
       )
       .toContain('Reason is required');
 
     // Verify reason field is now touched
     await expect
-      .poll(() => visibleReasonTextarea.classList.contains('ng-touched'))
+      .poll(() => visibleReasonTextarea.classList.contains('ng-touched'), {
+        interval: 5,
+      })
       .toBe(true);
   });
 
@@ -352,7 +359,7 @@ describe('ValidationConfig Error Display', () => {
           ) as HTMLTextAreaElement;
           return reasonTextarea;
         },
-        { timeout: 2000, interval: 100 }
+        { timeout: 2000, interval: 5 }
       )
       .not.toBeNull();
 
@@ -364,7 +371,7 @@ describe('ValidationConfig Error Display', () => {
     await expect
       .poll(() => visibleReasonTextarea.classList.contains('ng-invalid'), {
         timeout: 2000,
-        interval: 100,
+        interval: 5,
       })
       .toBe(true);
     await TestBed.inject(ApplicationRef).whenStable();
@@ -390,7 +397,7 @@ describe('ValidationConfig Error Display', () => {
           errorUl = errorContainer?.querySelector('ul');
           return errorUl?.textContent?.includes('Reason is required') ?? false;
         },
-        { timeout: 2000, interval: 100 }
+        { timeout: 2000, interval: 5 }
       )
       .toBe(true);
   });
@@ -399,6 +406,9 @@ describe('ValidationConfig Error Display', () => {
     await TestBed.resetTestingModule()
       .configureTestingModule({
         imports: [DependentBlurDisplayModeComponent],
+        providers: [
+          { provide: NGX_VALIDATION_CONFIG_DEBOUNCE_TOKEN, useValue: 0 },
+        ],
       })
       .compileComponents();
 
@@ -418,7 +428,7 @@ describe('ValidationConfig Error Display', () => {
     await expect
       .poll(() => justificationTextarea.classList.contains('ng-invalid'), {
         timeout: 2000,
-        interval: 100,
+        interval: 5,
       })
       .toBe(true);
 
@@ -442,7 +452,7 @@ describe('ValidationConfig Error Display', () => {
           justificationWrapper?.textContent?.includes(
             'Justification is required'
           ) ?? false,
-        { timeout: 2000, interval: 100 }
+        { timeout: 2000, interval: 5 }
       )
       .toBe(true);
   });
@@ -470,7 +480,7 @@ describe('ValidationConfig Error Display', () => {
     await userEvent.tab();
     await userEvent.tab();
     await expect
-      .poll(() => zipCode.classList.contains('ng-touched'))
+      .poll(() => zipCode.classList.contains('ng-touched'), { interval: 5 })
       .toBe(true);
     await TestBed.inject(ApplicationRef).whenStable();
 
@@ -495,7 +505,7 @@ describe('ValidationConfig Error Display', () => {
           false,
         {
           timeout: 2000,
-          interval: 100,
+          interval: 5,
         }
       )
       .toBe(true);
@@ -506,7 +516,7 @@ describe('ValidationConfig Error Display', () => {
           zipWrapper?.textContent?.includes('Postal code is required') ?? false,
         {
           timeout: 2000,
-          interval: 100,
+          interval: 5,
         }
       )
       .toBe(true);
@@ -532,13 +542,17 @@ describe('ValidationConfig Error Display', () => {
     await userEvent.tab();
 
     await expect
-      .poll(() => {
-        const wrapper = endDate.closest('ngx-control-wrapper');
-        return (
-          wrapper?.textContent?.includes('End date must be after start date') ??
-          false
-        );
-      })
+      .poll(
+        () => {
+          const wrapper = endDate.closest('ngx-control-wrapper');
+          return (
+            wrapper?.textContent?.includes(
+              'End date must be after start date'
+            ) ?? false
+          );
+        },
+        { interval: 5 }
+      )
       .toBe(true);
 
     // Clear start date, then blur both dates: relevant required error should be shown
@@ -547,12 +561,15 @@ describe('ValidationConfig Error Display', () => {
     await userEvent.tab();
 
     await expect
-      .poll(() => {
-        const wrapper = startDate.closest('ngx-control-wrapper');
-        return (
-          wrapper?.textContent?.includes('Start date is required') ?? false
-        );
-      })
+      .poll(
+        () => {
+          const wrapper = startDate.closest('ngx-control-wrapper');
+          return (
+            wrapper?.textContent?.includes('Start date is required') ?? false
+          );
+        },
+        { interval: 5 }
+      )
       .toBe(true);
   });
 });

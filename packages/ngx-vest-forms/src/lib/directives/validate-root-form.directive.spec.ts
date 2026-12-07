@@ -12,7 +12,15 @@ import { render, screen, waitFor } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { filter, firstValueFrom, from } from 'rxjs';
 import { create, enforce, test } from 'vest';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  onTestFinished,
+  vi,
+} from 'vitest';
 import { ROOT_FORM } from '../constants';
 import { NgxVestForms } from '../exports';
 import { getAllFormErrors } from '../utils/form-utils';
@@ -962,24 +970,41 @@ describe('ValidateRootFormDirective', () => {
         resume: vi.fn(),
       };
 
+      vi.useFakeTimers();
+      onTestFinished(() => {
+        vi.useRealTimers();
+      });
+
       const { fixture } = await render(TestDebounceHost);
       const instance = fixture.componentInstance;
       instance.suite.set(
         suiteMock as unknown as NgxVestSuite<Record<string, unknown>>
       );
-      await whenStable();
+      fixture.detectChanges();
+      await vi.advanceTimersByTimeAsync(10);
+      mockRun.mockClear();
 
       const validator = instance.rootValidator.createAsyncValidator(ROOT_FORM, {
         debounceTime: 500,
       });
 
-      const start = Date.now();
-      const result = await firstValueFrom(from(validator({} as never)));
-      const elapsed = Date.now() - start;
+      let settled: unknown;
+      const resultPromise = firstValueFrom(from(validator({} as never))).then(
+        (res) => {
+          settled = res;
+          return res;
+        }
+      );
+
+      await vi.advanceTimersByTimeAsync(499);
+      expect(mockRun).not.toHaveBeenCalled();
+      expect(settled).toBeUndefined();
+
+      await vi.advanceTimersByTimeAsync(1);
+      const result = await resultPromise;
 
       expect(mockRun).toHaveBeenCalled();
       expect(result).toEqual({ errors: ['debounced root error'] });
-      expect(elapsed).toBeGreaterThanOrEqual(450);
     });
   });
 

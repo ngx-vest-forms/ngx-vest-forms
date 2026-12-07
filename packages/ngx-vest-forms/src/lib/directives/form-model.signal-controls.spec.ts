@@ -177,38 +177,50 @@ describe('FormModelDirective with Signal Forms custom controls', () => {
 
     countInput.value = '9';
     countInput.dispatchEvent(new Event('input'));
-    await vi.waitFor(async () => {
-      await settle();
-      expect(errorsOf(ngModel)).toEqual(['Count must be between 1 and 5']);
-    });
+    await vi.waitFor(
+      async () => {
+        await settle();
+        expect(errorsOf(ngModel)).toEqual(['Count must be between 1 and 5']);
+      },
+      { interval: 5 }
+    );
     expect(ngModel.control.invalid).toBe(true);
 
     countInput.value = '3';
     countInput.dispatchEvent(new Event('input'));
-    await vi.waitFor(async () => {
-      await settle();
-      expect(ngModel.control.errors).toBeNull();
-    });
+    await vi.waitFor(
+      async () => {
+        await settle();
+        expect(ngModel.control.errors).toBeNull();
+      },
+      { interval: 5 }
+    );
     expect(fixture.componentInstance.model().count).toBe(3);
   });
 
   it('shows Vest errors for an invalid FormCheckboxControl value and clears them for a valid one', async () => {
     const ngModel = ngModelOf(ConsentControlComponent);
 
-    await vi.waitFor(async () => {
-      await settle();
-      expect(errorsOf(ngModel)).toEqual(['Consent is required']);
-    });
+    await vi.waitFor(
+      async () => {
+        await settle();
+        expect(errorsOf(ngModel)).toEqual(['Consent is required']);
+      },
+      { interval: 5 }
+    );
 
     (
       fixture.nativeElement.querySelector(
         '[data-testid="consent"]'
       ) as HTMLButtonElement
     ).click();
-    await vi.waitFor(async () => {
-      await settle();
-      expect(ngModel.control.errors).toBeNull();
-    });
+    await vi.waitFor(
+      async () => {
+        await settle();
+        expect(ngModel.control.errors).toBeNull();
+      },
+      { interval: 5 }
+    );
     expect(fixture.componentInstance.model().consent).toBe(true);
   });
 
@@ -222,10 +234,13 @@ describe('FormModelDirective with Signal Forms custom controls', () => {
     expect(ngModel.valueAccessor).not.toBeNull();
     expect(vestRunsPerRevalidation(noteElement())).toBe(1);
 
-    await vi.waitFor(async () => {
-      await settle();
-      expect(errorsOf(ngModel)).toEqual(['Note is required']);
-    });
+    await vi.waitFor(
+      async () => {
+        await settle();
+        expect(errorsOf(ngModel)).toEqual(['Note is required']);
+      },
+      { interval: 5 }
+    );
   });
 
   it('leaves a component that sets ngControl.valueAccessor itself with the validator attached once', async () => {
@@ -274,12 +289,15 @@ describe('FormModelDirective with Signal Forms custom controls', () => {
     const element = selfFixture.debugElement.query(
       By.directive(SelfAccessorComponent)
     );
-    await vi.waitFor(async () => {
-      await selfFixture.whenStable();
-      expect(errorsOf(element.injector.get(NgModel))).toEqual([
-        'Note is required',
-      ]);
-    });
+    await vi.waitFor(
+      async () => {
+        await selfFixture.whenStable();
+        expect(errorsOf(element.injector.get(NgModel))).toEqual([
+          'Note is required',
+        ]);
+      },
+      { interval: 5 }
+    );
     expect(vestRunsPerRevalidation(element)).toBe(1);
   });
 
@@ -307,15 +325,18 @@ describe('FormModelDirective with Signal Forms custom controls', () => {
     const ngModel = requiredFixture.debugElement
       .query(By.directive(CountControlComponent))
       .injector.get(NgModel);
-    await vi.waitFor(async () => {
-      await requiredFixture.whenStable();
-      const validator = ngModel.validator;
-      expect(validator).not.toBeNull();
-      if (validator) {
-        expect(ngModel.control.hasValidator(validator)).toBe(true);
-      }
-      expect(ngModel.control.errors?.['required']).toBe(true);
-    });
+    await vi.waitFor(
+      async () => {
+        await requiredFixture.whenStable();
+        const validator = ngModel.validator;
+        expect(validator).not.toBeNull();
+        if (validator) {
+          expect(ngModel.control.hasValidator(validator)).toBe(true);
+        }
+        expect(ngModel.control.errors?.['required']).toBe(true);
+      },
+      { interval: 5 }
+    );
   });
 });
 
@@ -324,12 +345,15 @@ const eventually = (
   fixture: ComponentFixture<unknown>,
   assertion: () => void
 ): Promise<void> =>
-  vi.waitFor(async () => {
-    await fixture.whenStable();
-    fixture.detectChanges();
-    await fixture.whenStable();
-    assertion();
-  });
+  vi.waitFor(
+    async () => {
+      await fixture.whenStable();
+      fixture.detectChanges();
+      await fixture.whenStable();
+      assertion();
+    },
+    { interval: 5 }
+  );
 
 const formDirectiveOf = (
   fixture: ComponentFixture<unknown>
@@ -464,6 +488,8 @@ describe('FormModelDirective with Signal Forms controls: status propagation', ()
   });
 
   it('settles a submit made while the first Signal Forms validation runs', async () => {
+    const pendingChecks: Array<() => void> = [];
+
     @Component({
       imports: [NgxVestForms, CountControlComponent],
       template: `
@@ -478,12 +504,12 @@ describe('FormModelDirective with Signal Forms controls: status propagation', ()
       `,
     })
     class SubmitHostComponent {
-      // An async Vest test keeps the first run pending long enough to submit
-      // in the middle of it.
+      // An async Vest test keeps the first run pending until the test settles
+      // it, so submit arrives deterministically mid-run.
       readonly suite = create((data: Model = {}) => {
         vestTest('count', 'Count is required', async () => {
-          await new Promise((resolve) => {
-            setTimeout(resolve, 50);
+          await new Promise<void>((resolve) => {
+            pendingChecks.push(resolve);
           });
           if (data.count === undefined || data.count === null) {
             throw new Error('missing');
@@ -499,12 +525,21 @@ describe('FormModelDirective with Signal Forms controls: status propagation', ()
     const form = formDirectiveOf(fixture);
     // Let NgForm register the control and the validator attach, then submit
     // while the first (async) Vest run is still pending.
-    await vi.waitFor(() => {
-      expect(form.ngForm.form.status).toBe('PENDING');
-    });
+    await vi.waitFor(
+      () => {
+        expect(form.ngForm.form.status).toBe('PENDING');
+        expect(pendingChecks.length).toBeGreaterThan(0);
+      },
+      { interval: 5 }
+    );
     (fixture.nativeElement as HTMLElement)
       .querySelector('form')
       ?.dispatchEvent(new Event('submit', { cancelable: true }));
+
+    expect(fixture.componentInstance.settled).toEqual([]);
+    while (pendingChecks.length > 0) {
+      pendingChecks.shift()?.();
+    }
 
     await eventually(fixture, () => {
       expect(fixture.componentInstance.settled).toHaveLength(1);

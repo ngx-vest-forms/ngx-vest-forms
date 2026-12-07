@@ -989,9 +989,12 @@ describe('FormDirective - Reset Functionality', () => {
   describe('one-way [formValue] binding (no formValueChange echo)', () => {
     // An async test makes validation emit a later status change, which runs
     // the sync effect again after the reset or the edit.
+    const pendingChecks: Array<() => void> = [];
     const asyncSuite = create((model: { firstName?: string | null }) => {
       test('firstName', 'Checked later', async () => {
-        await new Promise((resolve) => setTimeout(resolve, 20));
+        await new Promise<void>((resolve) => {
+          pendingChecks.push(resolve);
+        });
         enforce(model.firstName ?? 'ok').isString();
       });
     });
@@ -1020,7 +1023,12 @@ describe('FormDirective - Reset Functionality', () => {
     }
 
     const settle = async () => {
-      await new Promise((resolve) => setTimeout(resolve, 60));
+      await TestBed.inject(ApplicationRef).whenStable();
+      while (pendingChecks.length > 0) {
+        pendingChecks.shift()?.();
+        await Promise.resolve();
+      }
+      await new Promise((resolve) => setTimeout(resolve, 0));
       await TestBed.inject(ApplicationRef).whenStable();
     };
 

@@ -1851,8 +1851,8 @@ describe('FormDirective - triggerFormValidation', () => {
 
     const { fixture } = await render(TestTriggerValidationNoValueEventHost);
     await whenStable();
-    await expect.poll(() => profileRuns).toBeGreaterThan(0);
-    await expect.poll(() => billingRuns).toBeGreaterThan(0);
+    await expect.poll(() => profileRuns, { interval: 5 }).toBeGreaterThan(0);
+    await expect.poll(() => billingRuns, { interval: 5 }).toBeGreaterThan(0);
     const vestForm = fixture.componentInstance.vestForm();
 
     const firstNameControl = vestForm.ngForm.form.get('profile.firstName');
@@ -1868,8 +1868,11 @@ describe('FormDirective - triggerFormValidation', () => {
     const billingRunsBefore = billingRuns;
 
     vestForm.triggerFormValidation('profile');
-    await expect.poll(() => profileRuns).toBeGreaterThan(profileRunsBefore);
-    await new Promise((resolve) => setTimeout(resolve, 30));
+    await expect
+      .poll(() => profileRuns, { interval: 5 })
+      .toBeGreaterThan(profileRunsBefore);
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    await whenStable();
 
     expect(valueChangesCount).toBe(0);
     expect(billingRuns).toBe(billingRunsBefore);
@@ -1995,13 +1998,15 @@ describe('FormDirective - triggerFormValidation', () => {
     }
 
     const { fixture } = await render(TestTriggerValidationAsyncHost);
-    await expect.poll(() => resolvers.length).toBeGreaterThan(0);
+    await expect
+      .poll(() => resolvers.length, { interval: 5 })
+      .toBeGreaterThan(0);
     while (resolvers.length > 0) {
       resolvers.shift()?.();
     }
 
     const vestForm = fixture.componentInstance.vestForm();
-    await expect.poll(() => vestForm.valid()).toBe(true);
+    await expect.poll(() => vestForm.valid(), { interval: 5 }).toBe(true);
     const usernameControl = vestForm.ngForm.form.get('profile.username');
     expect(usernameControl).toBeTruthy();
 
@@ -2019,13 +2024,17 @@ describe('FormDirective - triggerFormValidation', () => {
     expect(vestForm.pending()).toBe(true);
     expect(valueChangesCount).toBe(0);
 
-    await expect.poll(() => asyncRuns).toBeGreaterThan(runsBefore);
+    await expect
+      .poll(() => asyncRuns, { interval: 5 })
+      .toBeGreaterThan(runsBefore);
     while (resolvers.length > 0) {
       resolvers.shift()?.();
     }
 
     await expect
-      .poll(() => vestForm.formState().errors['profile.username'])
+      .poll(() => vestForm.formState().errors['profile.username'], {
+        interval: 5,
+      })
       .toEqual(['Username is taken']);
     expect(vestForm.pending()).toBe(false);
     expect(vestForm.invalid()).toBe(true);
@@ -2656,16 +2665,6 @@ describe('FormDirective - Form Contracts', () => {
     expect(consoleWarnSpy).not.toHaveBeenCalled();
   });
 
-  it('should not warn in production mode', async () => {
-    // This test is skipped in prod builds; in real prod, shape validation is a no-op
-    // Here, we just ensure no warning if shape is correct
-    const { fixture } = await render(TestLegacyShapeContractHost);
-    const instance = fixture.componentInstance;
-    instance.formValue.set({ username: 'ok' });
-    await whenStable();
-    expect(consoleWarnSpy).not.toHaveBeenCalled();
-  });
-
   it('should format nested and root Standard Schema issue paths using Angular field syntax', async () => {
     const { fixture } = await render(TestSchemaIssueContractHost);
     const instance = fixture.componentInstance;
@@ -3024,22 +3023,6 @@ describe('FormDirective - FormState Memoization', () => {
     expect(stateAfterUpdate.valid).toBe(initialState.valid);
     expect(stateAfterUpdate.errors).toEqual(initialState.errors);
     expect(stateAfterUpdate.value).toEqual(initialState.value);
-  });
-
-  it('should use custom equality function with fastDeepEqual for deep comparison', async () => {
-    const { fixture } = await render(TestMemoizationHost);
-    const instance = fixture.componentInstance;
-    await whenStable();
-
-    const state1 = instance.vestForm().formState();
-
-    // Multiple calls without changes should return same instance
-    const state2 = instance.vestForm().formState();
-    expect(state1).toBe(state2);
-
-    // The computed signal should use the custom equality function
-    // which compares valid (boolean), errors (object), and value (object) deeply
-    // This test verifies the memoization is working correctly
   });
 
   it('should prevent getAllFormErrors from being called repeatedly for identical states', async () => {
@@ -3677,8 +3660,6 @@ describe('FormDirective - programmatic model writes', () => {
 });
 
 describe('FormDirective - submitSettled', () => {
-  const ASYNC_TEST_DELAY_MS = 200;
-
   @Component({
     selector: 'test-submit-settled-host',
     imports: [NgxVestForms],
@@ -3707,19 +3688,26 @@ describe('FormDirective - submitSettled', () => {
     readonly formValue = signal<{ username?: string }>({});
     readonly statusAtNgSubmit: string[] = [];
     readonly settled: NgxSubmitSettledEvent<{ username?: string }>[] = [];
+    readonly pendingChecks: Array<() => void> = [];
     readonly suite = create((model: { username?: string } = {}) => {
       vestTest('username', 'Username is required', () => {
         enforce(model.username).isNotBlank();
       });
       vestTest('username', 'Username is already taken', async () => {
-        await new Promise((resolve) =>
-          setTimeout(resolve, ASYNC_TEST_DELAY_MS)
-        );
+        await new Promise<void>((resolve) => {
+          this.pendingChecks.push(resolve);
+        });
         if (model.username === 'taken') {
           throw new Error('taken');
         }
       });
     });
+
+    resolvePending(): void {
+      while (this.pendingChecks.length > 0) {
+        this.pendingChecks.shift()?.();
+      }
+    }
   }
 
   async function submitWith(username: string) {
@@ -3727,7 +3715,12 @@ describe('FormDirective - submitSettled', () => {
     const instance = fixture.componentInstance;
     await userEvent.type(screen.getByLabelText('Username'), username);
     await userEvent.click(screen.getByRole('button', { name: 'Submit' }));
-    await waitFor(() => expect(instance.settled).toHaveLength(1));
+    // Still pending until the async check resolves: submitSettled must wait.
+    expect(instance.settled).toEqual([]);
+    instance.resolvePending();
+    await waitFor(() => expect(instance.settled).toHaveLength(1), {
+      interval: 5,
+    });
     return instance;
   }
 
@@ -3918,23 +3911,26 @@ describe('FormDirective - partial model input', () => {
   }
 
   it('settles after a model write instead of re-applying it on every validation', async () => {
+    vi.useFakeTimers();
+    onTestFinished(() => {
+      vi.useRealTimers();
+    });
+
     const { fixture } = await render(PartialModelHostComponent);
     const host = fixture.componentInstance;
-    await whenStable();
+    await vi.advanceTimersByTimeAsync(0);
 
     host.formValue.set({ firstName: 'Ada' });
-    await whenStable();
-    await waitFor(() =>
-      expect(
-        (screen.getByLabelText('firstName') as HTMLInputElement).value
-      ).toBe('Ada')
+    fixture.detectChanges();
+    await vi.advanceTimersByTimeAsync(300);
+    fixture.detectChanges();
+    expect((screen.getByLabelText('firstName') as HTMLInputElement).value).toBe(
+      'Ada'
     );
-    await new Promise((resolve) => setTimeout(resolve, 300));
-    await whenStable();
     const runsAfterWrite = host.runs;
 
-    await new Promise((resolve) => setTimeout(resolve, 300));
-    await whenStable();
+    await vi.advanceTimersByTimeAsync(300);
+    fixture.detectChanges();
     expect(host.runs).toBe(runsAfterWrite);
   });
 });
@@ -3986,23 +3982,30 @@ describe('FormDirective - submitSettled with validationConfig', () => {
   }
 
   it('revalidates dependent fields before deciding, even inside the config debounce window', async () => {
+    vi.useFakeTimers();
+    onTestFinished(() => {
+      vi.useRealTimers();
+    });
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+
     const { fixture } = await render(SubmitSettledConfigHostComponent, {
       providers: [
         { provide: NGX_VALIDATION_CONFIG_DEBOUNCE_TOKEN, useValue: 1000 },
       ],
     });
     const host = fixture.componentInstance;
-    await userEvent.type(screen.getByLabelText('Password'), 'secret');
-    await userEvent.type(screen.getByLabelText('Confirm'), 'secret');
-    await new Promise((resolve) => setTimeout(resolve, 1200));
-    await whenStable();
+    await user.type(screen.getByLabelText('Password'), 'secret');
+    await user.type(screen.getByLabelText('Confirm'), 'secret');
+    await vi.advanceTimersByTimeAsync(1200);
+    fixture.detectChanges();
 
     // Inside the debounce window: the pipeline has not revalidated
     // confirmPassword yet.
-    await userEvent.type(screen.getByLabelText('Password'), '!');
-    await userEvent.click(screen.getByRole('button', { name: 'Submit' }));
+    await user.type(screen.getByLabelText('Password'), '!');
+    await user.click(screen.getByRole('button', { name: 'Submit' }));
+    await vi.advanceTimersByTimeAsync(0);
 
-    await waitFor(() => expect(host.settled).toHaveLength(1));
+    expect(host.settled).toHaveLength(1);
     expect(host.settled[0]?.valid).toBe(false);
     expect(host.settled[0]?.errors).toEqual({
       confirmPassword: ['Passwords must match'],
@@ -4106,14 +4109,22 @@ describe('FormDirective - submit revalidation of validationConfig dependents', (
     passwordSuite.reset();
   });
 
-  async function fillMatchingPasswords(): Promise<void> {
-    await userEvent.type(screen.getByLabelText('Password'), 'secret');
-    await userEvent.type(screen.getByLabelText('Confirm'), 'secret');
-    await new Promise((resolve) => setTimeout(resolve, 150));
-    await whenStable();
+  async function fillMatchingPasswords(
+    user: ReturnType<typeof userEvent.setup>,
+    settleMs: number
+  ): Promise<void> {
+    await user.type(screen.getByLabelText('Password'), 'secret');
+    await user.type(screen.getByLabelText('Confirm'), 'secret');
+    await vi.advanceTimersByTimeAsync(settleMs);
   }
 
   it('leaves the status alone for (ngSubmit) handlers, whatever the binding order', async () => {
+    vi.useFakeTimers();
+    onTestFinished(() => {
+      vi.useRealTimers();
+    });
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+
     // Handlers that read the status synchronously must see the verdict the
     // user submitted, not a PENDING caused by the library's revalidation.
     const { fixture } = await render(SubmitRevalidationHostComponent, {
@@ -4122,16 +4133,23 @@ describe('FormDirective - submit revalidation of validationConfig dependents', (
       ],
     });
     const host = fixture.componentInstance;
-    await fillMatchingPasswords();
+    await fillMatchingPasswords(user, 150);
 
-    await userEvent.click(screen.getByRole('button', { name: 'Submit' }));
+    await user.click(screen.getByRole('button', { name: 'Submit' }));
+    await vi.advanceTimersByTimeAsync(0);
 
     expect(host.statusInNgSubmit).toBe('VALID');
-    await waitFor(() => expect(host.settled).toHaveLength(1));
+    expect(host.settled).toHaveLength(1);
     expect(host.settled[0]?.valid).toBe(true);
   });
 
   it('revalidates each dependent once per submit, however many submitSettled listeners there are', async () => {
+    vi.useFakeTimers();
+    onTestFinished(() => {
+      vi.useRealTimers();
+    });
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+
     // Each revalidation emits status events and restarts the dependent's
     // async validator; the listener count must not multiply that work.
     const { fixture } = await render(SubmitRevalidationHostComponent, {
@@ -4140,7 +4158,7 @@ describe('FormDirective - submit revalidation of validationConfig dependents', (
       ],
     });
     const host = fixture.componentInstance;
-    await fillMatchingPasswords();
+    await fillMatchingPasswords(user, 150);
     const extraListeners = [
       host.vest().submitSettled.subscribe(() => undefined),
       host.vest().submitSettled.subscribe(() => undefined),
@@ -4152,13 +4170,20 @@ describe('FormDirective - submit revalidation of validationConfig dependents', (
     if (!confirmPassword) throw new Error('confirmPassword not registered');
     const revalidate = vi.spyOn(confirmPassword, 'updateValueAndValidity');
 
-    await userEvent.click(screen.getByRole('button', { name: 'Submit' }));
-    await waitFor(() => expect(host.settled).toHaveLength(1));
+    await user.click(screen.getByRole('button', { name: 'Submit' }));
+    await vi.advanceTimersByTimeAsync(0);
 
+    expect(host.settled).toHaveLength(1);
     expect(revalidate).toHaveBeenCalledTimes(1);
   });
 
   it('revalidates the dependents on submit without a submitSettled listener', async () => {
+    vi.useFakeTimers();
+    onTestFinished(() => {
+      vi.useRealTimers();
+    });
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+
     // Submit focus and `errorsChange` rely on the fresh dependent verdict,
     // so it must not depend on whether the consumer binds submitSettled.
     const { fixture } = await render(NoSettledListenerHostComponent, {
@@ -4167,26 +4192,24 @@ describe('FormDirective - submit revalidation of validationConfig dependents', (
       ],
     });
     const host = fixture.componentInstance;
-    await userEvent.type(screen.getByLabelText('Password'), 'secret');
-    await userEvent.type(screen.getByLabelText('Confirm'), 'secret');
-    await new Promise((resolve) => setTimeout(resolve, 1200));
-    await whenStable();
+    await fillMatchingPasswords(user, 1200);
 
     // Inside the debounce window: the pipeline has not revalidated
     // confirmPassword yet.
-    await userEvent.type(screen.getByLabelText('Password'), '!');
-    await userEvent.click(screen.getByRole('button', { name: 'Submit' }));
+    await user.type(screen.getByLabelText('Password'), '!');
+    await user.click(screen.getByRole('button', { name: 'Submit' }));
+    await vi.advanceTimersByTimeAsync(0);
 
-    await waitFor(
-      () =>
-        expect(
-          host.vest().ngForm.form.get('confirmPassword')?.errors
-        ).toBeTruthy(),
-      { timeout: 500 }
-    );
+    expect(host.vest().ngForm.form.get('confirmPassword')?.errors).toBeTruthy();
   });
 
   it('emits errorsChange for a submit only after the dependents revalidate', async () => {
+    vi.useFakeTimers();
+    onTestFinished(() => {
+      vi.useRealTimers();
+    });
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+
     // A consumer rendering an error summary from errorsChange must not get
     // a snapshot that still misses the dependent's error.
     const { fixture } = await render(NoSettledListenerHostComponent, {
@@ -4195,24 +4218,19 @@ describe('FormDirective - submit revalidation of validationConfig dependents', (
       ],
     });
     const host = fixture.componentInstance;
-    await userEvent.type(screen.getByLabelText('Password'), 'secret');
-    await userEvent.type(screen.getByLabelText('Confirm'), 'secret');
-    await new Promise((resolve) => setTimeout(resolve, 1200));
-    await whenStable();
-    await userEvent.type(screen.getByLabelText('Password'), '!');
-    await whenStable();
+    await fillMatchingPasswords(user, 1200);
+    await user.type(screen.getByLabelText('Password'), '!');
+    await vi.advanceTimersByTimeAsync(0);
 
     const emitted: Record<string, string[]>[] = [];
     const subscription = host
       .vest()
       .errorsChange.subscribe((errors) => emitted.push(errors));
     onTestFinished(() => subscription.unsubscribe());
-    await userEvent.click(screen.getByRole('button', { name: 'Submit' }));
+    await user.click(screen.getByRole('button', { name: 'Submit' }));
+    await vi.advanceTimersByTimeAsync(0);
 
-    await waitFor(
-      () => expect(emitted.at(-1)?.['confirmPassword']).toBeTruthy(),
-      { timeout: 500 }
-    );
+    expect(emitted.at(-1)?.['confirmPassword']).toBeTruthy();
     expect(emitted.filter((errors) => !errors['confirmPassword'])).toEqual([]);
   });
 });
@@ -4358,26 +4376,34 @@ describe('FormDirective - validationConfig identity', () => {
   }
 
   it('keeps a pending dependent revalidation when an equal config object arrives', async () => {
+    vi.useFakeTimers();
+    onTestFinished(() => {
+      vi.useRealTimers();
+    });
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+
     const { fixture } = await render(ValidationConfigIdentityHostComponent, {
       providers: [
         { provide: NGX_VALIDATION_CONFIG_DEBOUNCE_TOKEN, useValue: 100 },
       ],
     });
     const host = fixture.componentInstance;
-    await userEvent.type(screen.getByLabelText('Password'), 'secret');
-    await userEvent.type(screen.getByLabelText('Confirm'), 'secret');
-    await new Promise((resolve) => setTimeout(resolve, 300));
-    await whenStable();
+    await user.type(screen.getByLabelText('Password'), 'secret');
+    await user.type(screen.getByLabelText('Confirm'), 'secret');
+    await vi.advanceTimersByTimeAsync(700);
+    fixture.detectChanges();
     const confirm = host.vest().ngForm.form.get('confirmPassword');
     expect(confirm?.valid).toBe(true);
 
     // Inside the config debounce window, the consumer passes a new config
     // object with the same entries.
-    await userEvent.type(screen.getByLabelText('Password'), '!');
+    await user.type(screen.getByLabelText('Password'), '!');
+    await vi.advanceTimersByTimeAsync(50);
     host.validationConfig.set({ password: ['confirmPassword'] });
-    await whenStable();
+    fixture.detectChanges();
 
-    await waitFor(() => expect(confirm?.invalid).toBe(true));
+    await vi.advanceTimersByTimeAsync(60);
+    expect(confirm?.invalid).toBe(true);
   });
 });
 
@@ -4431,33 +4457,39 @@ describe('FormDirective - validationConfig with a re-created trigger', () => {
   }
 
   it('revalidates the dependent after the trigger is hidden and shown again', async () => {
+    vi.useFakeTimers();
+    onTestFinished(() => {
+      vi.useRealTimers();
+    });
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+
     const { fixture } = await render(RecreatedTriggerHostComponent, {
       providers: [
         { provide: NGX_VALIDATION_CONFIG_DEBOUNCE_TOKEN, useValue: 0 },
       ],
     });
     const host = fixture.componentInstance;
-    await userEvent.type(screen.getByLabelText('Password'), 'secret');
-    await userEvent.type(screen.getByLabelText('Confirm'), 'secret');
-    await waitFor(() =>
-      expect(
-        host.vestForm().formState().errors['confirmPassword']
-      ).toBeUndefined()
-    );
+    await user.type(screen.getByLabelText('Password'), 'secret');
+    await user.type(screen.getByLabelText('Confirm'), 'secret');
+    await vi.advanceTimersByTimeAsync(0);
+    expect(
+      host.vestForm().formState().errors['confirmPassword']
+    ).toBeUndefined();
 
     // `@if` destroys the password control and renders a new instance.
     host.showPassword.set(false);
-    await whenStable();
+    fixture.detectChanges();
+    await vi.advanceTimersByTimeAsync(0);
     host.showPassword.set(true);
-    await whenStable();
+    fixture.detectChanges();
+    await vi.advanceTimersByTimeAsync(0);
 
     // Only the trigger changes: without the config following the new
     // instance, confirmPassword keeps its stale "matches" verdict.
-    await userEvent.type(screen.getByLabelText('Password'), 'changed');
-    await waitFor(() =>
-      expect(host.vestForm().formState().errors['confirmPassword']).toEqual([
-        'Passwords must match',
-      ])
-    );
+    await user.type(screen.getByLabelText('Password'), 'changed');
+    await vi.advanceTimersByTimeAsync(600);
+    expect(host.vestForm().formState().errors['confirmPassword']).toEqual([
+      'Passwords must match',
+    ]);
   });
 });

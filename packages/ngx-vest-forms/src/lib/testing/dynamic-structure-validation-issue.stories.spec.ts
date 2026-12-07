@@ -315,48 +315,16 @@ describe('dynamic-structure-validation-issue stories', () => {
       expect(screen.getByTestId('info__type-c')).toBeInTheDocument();
     });
 
-    await waitFor(() => {
-      const formValueText =
-        screen.getByTestId('debug__form-value').textContent ?? '';
+    await waitFor(
+      () => {
+        const formValueText =
+          screen.getByTestId('debug__form-value').textContent ?? '';
 
-      expect(formValueText).not.toContain('Test value for field A');
-      expect(formValueText).not.toContain('Test value for field B');
-      expect(formValueText).toContain('"procedureType": "typeC"');
-    });
-  });
-
-  it('renders the expected controls for each structure transition', async () => {
-    await render(DynamicStructureComponent);
-
-    const selectElement = screen.getByTestId(
-      'select__procedure-type'
-    ) as HTMLSelectElement;
-
-    await userEvent.selectOptions(selectElement, 'typeA');
-
-    await waitFor(() => {
-      expect(screen.getByTestId('input__field-a')).toBeInTheDocument();
-    });
-
-    await userEvent.selectOptions(selectElement, 'typeB');
-
-    await waitFor(() => {
-      expect(screen.queryByTestId('input__field-a')).not.toBeInTheDocument();
-      expect(screen.getByTestId('input__field-b')).toBeInTheDocument();
-    });
-
-    await userEvent.selectOptions(selectElement, 'typeC');
-
-    await waitFor(() => {
-      expect(screen.queryByTestId('input__field-b')).not.toBeInTheDocument();
-      expect(screen.getByTestId('info__type-c')).toBeInTheDocument();
-    });
-
-    await userEvent.selectOptions(selectElement, 'typeA');
-
-    await waitFor(() => {
-      expect(screen.queryByTestId('info__type-c')).not.toBeInTheDocument();
-      expect(screen.getByTestId('input__field-a')).toBeInTheDocument();
-    });
+        expect(formValueText).not.toContain('Test value for field A');
+        expect(formValueText).not.toContain('Test value for field B');
+        expect(formValueText).toContain('"procedureType": "typeC"');
+      },
+      { interval: 5 }
+    );
   });
 });

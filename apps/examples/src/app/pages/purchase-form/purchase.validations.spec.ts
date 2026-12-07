@@ -1,4 +1,4 @@
-import { delay, of } from 'rxjs';
+import { Subject } from 'rxjs';
 import { beforeEach, describe, expect, it, vi, type Mocked } from 'vitest';
 import { waitForSuiteResult } from '../../shared/testing/wait-for-suite-result';
 import { createPurchaseValidationSuite } from './purchase.validations';
@@ -13,63 +13,50 @@ describe('Purchase Validations', () => {
     };
   });
 
-  it('should fail validation when userId exists (async)', async () => {
-    // Mock service to return true (user exists) with small delay for async behavior
-    mockSwapiService.userIdExists.mockReturnValue(of(true).pipe(delay(10)));
+  function deferredExists() {
+    const subject = new Subject<boolean>();
+    mockSwapiService.userIdExists.mockReturnValue(subject.asObservable());
+    return {
+      resolve(exists: boolean) {
+        subject.next(exists);
+        subject.complete();
+      },
+    };
+  }
 
+  it('should fail validation when userId exists (async)', async () => {
+    const check = deferredExists();
     const suite = createPurchaseValidationSuite(mockSwapiService);
 
-    // Vest 6: use suite.only(field).run() for focused validation
-    // SuiteResult is thenable at runtime, so await resolves after async tests complete
-    const { result } = await waitForSuiteResult(
-      suite.only('userId').run({ userId: '1' })
-    );
-    // Should fail because user exists ("userId is already taken")
+    const run = suite.only('userId').run({ userId: '1' });
+    check.resolve(true);
+
+    const { result } = await waitForSuiteResult(run);
     expect(result.hasErrors('userId')).toBe(true);
     expect(result.getErrors('userId')).toContain('userId is already taken');
   });
 
   it('should pass validation when userId does not exist (async)', async () => {
-    // Mock service to return false (user not found) with small delay for async behavior
-    mockSwapiService.userIdExists.mockReturnValue(of(false).pipe(delay(10)));
-
+    const check = deferredExists();
     const suite = createPurchaseValidationSuite(mockSwapiService);
 
-    // Vest 6: use suite.only(field).run() for focused validation
-    const syncResult = suite.only('userId').run({ userId: '999' });
-    // In browser mode, sync observables complete immediately, so check pending only with delay
-    expect(syncResult.isPending('userId')).toBe(true);
+    const run = suite.only('userId').run({ userId: '999' });
+    expect(run.isPending('userId')).toBe(true);
+    expect(run.isValid('userId')).toBe(false);
 
-    // SuiteResult is thenable — await resolves after async tests complete
-    const { result: finalResult } = await waitForSuiteResult(syncResult);
-    // Should pass because user does not exist
+    check.resolve(false);
+    const { result: finalResult } = await waitForSuiteResult(run);
     expect(finalResult.hasErrors('userId')).toBe(false);
-  });
-
-  it('should be pending while async validation is running', async () => {
-    // Mock with longer delay to ensure we catch the pending state
-    mockSwapiService.userIdExists.mockReturnValue(of(true).pipe(delay(200)));
-
-    const suite = createPurchaseValidationSuite(mockSwapiService);
-    // Vest 6: use suite.only(field).run() for focused validation
-    const result = suite.only('userId').run({ userId: '1' });
-
-    // With proper delay, we should catch the pending state
-    expect(result.isPending('userId')).toBe(true);
-    expect(result.isValid('userId')).toBe(false); // Not valid yet
-
-    // Wait for completion — SuiteResult is thenable in Vest 6
-    await waitForSuiteResult(result);
+    expect(finalResult.isPending('userId')).toBe(false);
   });
 
   it('should memoize userId validation across repeated suite.only() runs', async () => {
-    mockSwapiService.userIdExists.mockReturnValue(of(false).pipe(delay(10)));
-
+    const check = deferredExists();
     const suite = createPurchaseValidationSuite(mockSwapiService);
 
-    const { result: firstResult } = await waitForSuiteResult(
-      suite.only('userId').run({ userId: '42' })
-    );
+    const firstRun = suite.only('userId').run({ userId: '42' });
+    check.resolve(false);
+    const { result: firstResult } = await waitForSuiteResult(firstRun);
     expect(firstResult.hasErrors('userId')).toBe(false);
 
     const { result: secondResult } = await waitForSuiteResult(

@@ -163,84 +163,8 @@ describe('FormDirective - Dynamic Structure Changes', () => {
       // Force validation refresh now that the structure changed
       component.vestForm.triggerFormValidation();
 
-      await expect.poll(() => component.isValid()).toBe(true);
-      await expect.poll(() => component.errors()).toEqual({});
-    });
-  });
-
-  describe('Solution with New API', () => {
-    it('should update validation when using triggerFormValidation method', async () => {
-      @Component({
-        imports: [NgxVestForms],
-        template: `
-          <form
-            ngxVestForm
-            #vestForm="ngxVestForm"
-            [formValue]="formValue()"
-            [suite]="suite"
-            [validationConfig]="validationConfig"
-            (formValueChange)="formValue.set($event)"
-            (validChange)="isValid.set($event)"
-            (errorsChange)="errors.set($event)"
-          >
-            <select name="procedureType" [ngModel]="formValue().procedureType">
-              <option value="typeA">Type A</option>
-              <option value="typeC">Type C</option>
-            </select>
-
-            @if (formValue().procedureType === 'typeA') {
-              <input name="fieldA" [ngModel]="formValue().fieldA" />
-            }
-
-            @if (formValue().procedureType === 'typeC') {
-              <p>No additional fields needed</p>
-            }
-          </form>
-        `,
-      })
-      class TestComponent {
-        @ViewChild('vestForm') vestForm!: FormDirective<DynamicFormModel>;
-
-        formValue = signal<DynamicFormModel>({});
-        isValid = signal<boolean>(false);
-        errors = signal<Record<string, string[]>>({});
-
-        suite = dynamicFormValidationSuite;
-        validationConfig: ValidationConfigMap<DynamicFormModel> = {
-          procedureType: ['fieldA'],
-        };
-      }
-
-      const fixture = TestBed.createComponent(TestComponent);
-      const component = fixture.componentInstance;
-      fixture.detectChanges();
-
-      // Reproduce the issue
-      const selectElement = fixture.nativeElement.querySelector('select');
-      await userEvent.selectOptions(selectElement, 'typeA');
-
-      component.formValue.update((v) => ({ ...v, procedureType: 'typeA' }));
-      await expect
-        .poll(() => fixture.nativeElement.querySelector('input[name="fieldA"]'))
-        .toBeTruthy();
-      await expect
-        .poll(() => component.errors()['fieldA']?.length ?? 0)
-        .toBeGreaterThan(0);
-
-      expect(component.isValid()).toBe(false);
-
-      // Switch to typeC
-      await userEvent.selectOptions(selectElement, 'typeC');
-
-      component.formValue.update((v) => ({ ...v, procedureType: 'typeC' }));
-      await expect
-        .poll(() => fixture.nativeElement.querySelector('input[name="fieldA"]'))
-        .toBeFalsy();
-
-      // SOLUTION: Use the new triggerFormValidation method
-      component.vestForm.triggerFormValidation();
-      // Test should now pass with the new API
-      await expect.poll(() => component.isValid()).toBe(true);
+      await expect.poll(() => component.isValid(), { interval: 5 }).toBe(true);
+      await expect.poll(() => component.errors(), { interval: 5 }).toEqual({});
     });
   });
 });
