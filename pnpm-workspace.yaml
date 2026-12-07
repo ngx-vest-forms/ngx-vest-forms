@@ -26,13 +26,14 @@ overrides:
   '@jridgewell/sourcemap-codec': 1.6.0
   brace-expansion: 5.0.12
   chokidar: 4.0.1
+  cross-spawn: 7.1.2
   detect-port: 1.6.0
   fast-uri: 3.1.9
   follow-redirects: 1.16.2
   handlebars: 4.7.10
   js-yaml: 4.3.2
   'jsdom>undici': 8.12.2
-  minimatch: 11.0.4
+  minimatch: 11.0.10
   probe-image-size: 7.4.0
   qs: 6.16.0
   semver: 7.7.1
