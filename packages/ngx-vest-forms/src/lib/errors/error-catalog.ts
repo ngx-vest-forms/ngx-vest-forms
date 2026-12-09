@@ -110,9 +110,9 @@ export const NGX_VEST_FORMS_DIAGNOSTICS = {
   },
 } as const;
 
-// The `typeof ngDevMode !== 'undefined' && ngDevMode` guards below stay
-// inline, as in `validation-config-builder.ts`: Angular's build replaces
-// `ngDevMode` with `false` and drops the guarded code on that exact pattern.
+// The guards below use the rule of Angular's `isDevMode()`: an undefined
+// `ngDevMode` means development. They stay inline, because Angular's build
+// replaces `ngDevMode` with `false` and then drops the guarded code.
 
 /**
  * Logs a form-contract warning through the shared catalog and appends the
@@ -122,7 +122,7 @@ export function logWarning<T extends unknown[]>(
   error: { code: string; message: (...args: T) => string },
   ...args: T
 ): void {
-  if (typeof ngDevMode !== 'undefined' && ngDevMode) {
+  if (typeof ngDevMode === 'undefined' || ngDevMode) {
     console.warn(
       `[${error.code}] ${error.message(...args)}\nCheck your [formContract] input, provideFormContract(...) provider, and the initial [formValue].`
     );
@@ -141,7 +141,7 @@ export function logDiagnostic<T extends unknown[]>(
   diagnostic: { code: string; message: (...args: T) => string },
   ...args: T
 ): void {
-  if (typeof ngDevMode !== 'undefined' && ngDevMode) {
+  if (typeof ngDevMode === 'undefined' || ngDevMode) {
     console.warn(`[${diagnostic.code}] ${diagnostic.message(...args)}`);
   }
 }
