@@ -3111,7 +3111,7 @@ describe('FormDirective - Destroy-aware async scheduling', () => {
     vi.useRealTimers();
   });
 
-  it('destroying directive mid-async-validation leaves no timer and runs no further validation', async () => {
+  it('destroying the directive during the validation debounce cancels the timer and runs no validation', async () => {
     const suiteRuns = vi.fn();
 
     @Component({
@@ -3152,7 +3152,7 @@ describe('FormDirective - Destroy-aware async scheduling', () => {
     // Flush the zoneless scheduler's render timer without reaching the debounce
     await vi.advanceTimersByTimeAsync(0);
 
-    // Precondition: the debounce timer is waiting, so destroy lands mid-validation.
+    // Precondition: the debounce timer is waiting, so destroy lands before the Suite runs.
     expect(vi.getTimerCount()).toBeGreaterThan(0);
     const runsBeforeDestroy = suiteRuns.mock.calls.length;
 

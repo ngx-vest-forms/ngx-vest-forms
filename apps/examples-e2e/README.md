@@ -77,7 +77,7 @@ block or a file:
 ```ts
 test.use({
   allowedNgxDiagnostics: [
-    { code: 'NGX-103', reason: 'The demo shows a missing Dependent Field.' },
+    { code: 'NGX-107', reason: 'The demo shows a missing Dependent Field.' },
   ],
 });
 ```
