@@ -5,6 +5,11 @@
   "sourceRoot": "apps/examples-e2e",
   "implicitDependencies": ["examples"],
   "targets": {
+    "lint": {
+      "options": {
+        "args": ["--max-warnings=25"]
+      }
+    },
     "e2e": {
       "configurations": {
         "ci": {
