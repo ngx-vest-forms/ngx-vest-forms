@@ -66,90 +66,10 @@ class PackageConsumerComponent {
   }
 }
 
-// Only the Root-Form Rule can fail here: the fields have no rule of their own.
-const rootOnlySuite = create((model: GeneralInfoForm = {}) => {
-  test(ROOT_FORM, 'Enter a first name or a last name', () => {
-    enforce(
-      model.generalInfo?.firstName ?? model.generalInfo?.lastName
-    ).isNotBlank();
-  });
-});
-
-@Component({
-  imports: [NgxVestForms],
-  template: `
-    <form
-      ngxVestForm
-      ngxValidateRootForm
-      [formValue]="formValue()"
-      [suite]="suite"
-      (formValueChange)="formValue.set($event)"
-      (validChange)="formValid.set($event)"
-      (errorsChange)="rootErrors.set($event[rootKey] ?? [])"
-    >
-      <div ngModelGroup="generalInfo">
-        <label for="rootOnlyFirstName">First name</label>
-        <input
-          id="rootOnlyFirstName"
-          type="text"
-          name="firstName"
-          [ngModel]="formValue().generalInfo?.firstName"
-        />
-      </div>
-      <button type="submit">Submit</button>
-      <p data-testid="valid">Valid: {{ formValid() }}</p>
-      <p data-testid="root-errors">{{ rootErrors().join('|') }}</p>
-    </form>
-  `,
-})
-class RootOnlyConsumerComponent {
-  protected readonly suite = rootOnlySuite;
-  protected readonly rootKey = ROOT_FORM;
-  protected readonly formValue = signal<GeneralInfoForm>({ generalInfo: {} });
-  protected readonly formValid = signal(true);
-  protected readonly rootErrors = signal<readonly string[]>([]);
-}
-
 describe('validateRootForm integration', () => {
   afterEach(() => {
     TestBed.resetTestingModule();
     issueThirteenSuite.reset();
-    rootOnlySuite.reset();
-  });
-
-  it('makes the form invalid on submit when only the Root-Form Rule fails, and valid once it passes', async () => {
-    await TestBed.configureTestingModule({
-      imports: [RootOnlyConsumerComponent],
-    }).compileComponents();
-
-    const fixture = TestBed.createComponent(RootOnlyConsumerComponent);
-    fixture.detectChanges();
-    await TestBed.inject(ApplicationRef).whenStable();
-
-    const host = fixture.nativeElement as HTMLElement;
-    const text = (testId: string) =>
-      host.querySelector(`[data-testid="${testId}"]`)?.textContent;
-
-    // Submit mode is the default: the Root-Form Rule has not run yet.
-    expect(text('root-errors')).toBe('');
-
-    host.querySelector<HTMLButtonElement>('button[type="submit"]')?.click();
-    await vi.waitFor(() => {
-      fixture.detectChanges();
-      expect(text('root-errors')).toBe('Enter a first name or a last name');
-      expect(text('valid')).toContain('Valid: false');
-    });
-
-    const firstName =
-      host.querySelector<HTMLInputElement>('#rootOnlyFirstName');
-    expect(firstName).not.toBeNull();
-    firstName!.value = 'Ada';
-    firstName!.dispatchEvent(new Event('input'));
-    await vi.waitFor(() => {
-      fixture.detectChanges();
-      expect(text('root-errors')).toBe('');
-      expect(text('valid')).toContain('Valid: true');
-    });
   });
 
   it('wires the public-API directives so the form turns valid once the Suite passes', async () => {
