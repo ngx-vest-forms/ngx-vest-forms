@@ -64,20 +64,20 @@ v3 removes every `@deprecated` helper, constant, type alias, and `sc-` selector 
 
 ### `[formShape]` to `[formContract]`
 
-`[formContract]` and `provideFormContract(...)` accept any [Standard Schema v1](https://standardschema.dev) schema (Zod v4, Valibot, etc.) or a legacy `NgxDeepRequired<T>` shape object:
+`[formContract]` and `provideFormContract(...)` accept any [Standard Schema v1](https://standardschema.dev) schema (Zod v4, Valibot, etc.) or an `NgxDeepRequired<T>` object contract. Both are supported; the object contract needs no schema library:
 
 ```html
 <!-- v2 -->
 <form ngxVestForm [suite]="suite" [formShape]="myContract"></form>
 
-<!-- v3: legacy shape fallback still works -->
+<!-- v3: the same object, now an object contract -->
 <form ngxVestForm [suite]="suite" [formContract]="myContract"></form>
 
-<!-- v3: Standard Schema (recommended for new code, or via provideFormContract(zodSchema)) -->
+<!-- v3: a Standard Schema the app already has (or via provideFormContract(zodSchema)) -->
 <form ngxVestForm [suite]="suite" [formContract]="zodSchema"></form>
 ```
 
-Dev-mode contract diagnostics consume synchronous schema results only; unknown-key warnings follow your schema's strictness (legacy shapes keep extra-key warnings).
+Dev-mode contract diagnostics consume synchronous schema results only; unknown-key warnings follow your schema's strictness (object contracts keep extra-key warnings).
 
 ### Fallback snippet for `NgxFormCompatibleDeepRequired`
 
@@ -171,6 +171,7 @@ Six `@internal` helpers moved from `'ngx-vest-forms'` to `'ngx-vest-forms/intern
 - **`objectToArray(obj, keys)` converts only listed keys:** Unlisted numeric-keyed objects stay objects unless they sit inside or contain a converted key. Add any missing keys to `keys`.
 - **`NgxDeepPartial<T>` allows explicit `undefined`:** Properties are typed `prop?: X | undefined`, which aligns with `exactOptionalPropertyTypes`. Type helpers that accept partial slices as `NgxDeepPartial<X>` instead of `Partial<X>`.
 - **`NgxVestSuite<T>` removes `any`:** `subscribe` returns `() => void`, `dump()` returns `unknown`, and `resume()` accepts `unknown`.
+- **A Suite that throws during Root Form validation blocks submit:** v2 kept the Root Form valid when the Suite threw for `ROOT_FORM`. v3 makes the Root Form invalid with `'Validation failed'` under `ROOT_FORM` in `formState().errors`, as a field already did, and still reports the error to `ErrorHandler`. Fix the rule that throws, usually a nested read such as `model.address.street`; see [ADR 0014](../adr/0014-root-form-rule-errors-fail-closed.md).
 
 ## 8. Key v3 additions and v4 deprecations
 

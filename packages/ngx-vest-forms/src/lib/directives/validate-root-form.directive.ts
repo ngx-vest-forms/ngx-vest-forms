@@ -46,6 +46,18 @@ import { announceOnSilentRevalidation } from './revalidation-triggers';
 import type { ValidationOptions } from './validation-options';
 
 /**
+ * The Root Form errors when the Suite throws. `vestInternalError` is the key
+ * a field validator sets in the same case; `errors` is the key that
+ * `getAllFormErrors` reads for the ROOT_FORM entry.
+ */
+function rootFormInternalError(): ValidationErrors {
+  return {
+    vestInternalError: 'Validation failed',
+    errors: ['Validation failed'],
+  };
+}
+
+/**
  * Validates the root form (cross-field validation) using a Vest suite.
  *
  * Use this directive for form-wide validations that span multiple fields, such as:
@@ -72,6 +84,12 @@ import type { ValidationOptions } from './validation-options';
  * ```html
  * <form ngxVestForm ngxValidateRootForm [ngxValidateRootFormMode]="'live'">
  * ```
+ *
+ * ### When the Suite throws
+ * The Root Form fails closed: it becomes invalid with the message
+ * `'Validation failed'` under `ROOT_FORM`, and the thrown error goes to
+ * Angular's `ErrorHandler`. A field validator does the same for its field.
+ * The next validation run clears the error when the Suite no longer throws.
  *
  * ### Vest Suite Pattern
  * ```typescript
@@ -353,9 +371,11 @@ export class ValidateRootFormDirective<T>
         map((result) => extractFieldErrors(result, field)),
         // `runFieldValidation` already applies `take(1)` and `takeUntilDestroyed`,
         // so no additional terminal operators are needed here.
-        // A suite that throws fails open here (the root form stays valid,
-        // field-level validators still gate submit), but the original error
-        // always goes to Angular's ErrorHandler so it is never silent.
+        // A suite that throws fails closed, as a field validator does: data
+        // that was not validated must not submit (ADR 0014). The `errors`
+        // entry puts the message under ROOT_FORM in `formState().errors`, so
+        // the blocked submit has a visible reason. The original error goes
+        // to Angular's ErrorHandler with its stack.
         catchError((err: unknown) => {
           reportToErrorHandler(this.#errorHandler, err);
           if (isDevMode()) {
@@ -364,7 +384,7 @@ export class ValidateRootFormDirective<T>
               err instanceof Error ? err.message : String(err)
             );
           }
-          return of(null);
+          return of(rootFormInternalError());
         })
       );
     };

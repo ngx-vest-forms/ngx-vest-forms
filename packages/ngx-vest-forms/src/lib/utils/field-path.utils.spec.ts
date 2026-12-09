@@ -1,5 +1,9 @@
 import { vi } from 'vitest';
-import { parseFieldPath, stringifyFieldPath } from './field-path.utils';
+import {
+  parseFieldPath,
+  stringifyFieldPath,
+  toFieldPath,
+} from './field-path.utils';
 
 describe('field-path.utils', () => {
   describe('parseFieldPath', () => {
@@ -209,6 +213,43 @@ describe('field-path.utils', () => {
 
     it('should add dot after array index when followed by property', () => {
       expect(stringifyFieldPath(['items', 0, 'name'])).toBe('items[0].name');
+    });
+  });
+
+  describe('toFieldPath', () => {
+    it('builds the dot-notation Field Path the library uses as a key', () => {
+      expect(toFieldPath([])).toBe('');
+      expect(toFieldPath(['email'])).toBe('email');
+      expect(toFieldPath(['user', 'profile', 'name'])).toBe(
+        'user.profile.name'
+      );
+      expect(toFieldPath(['users', 0, 'name'])).toBe('users.0.name');
+      expect(toFieldPath(['matrix', 0, 1])).toBe('matrix.0.1');
+    });
+
+    it('round-trips through parseFieldPath', () => {
+      const paths: Array<Array<string | number>> = [
+        ['email'],
+        ['user', 'profile', 'name'],
+        ['users', 0, 'addresses', 1, 'street'],
+        ['matrix', 0, 1, 2],
+        [0, 'name'],
+      ];
+
+      for (const path of paths) {
+        expect(parseFieldPath(toFieldPath(path))).toEqual(path);
+      }
+    });
+
+    // Known limits of the string format today. A change to either result is
+    // a behavior change for consumers who key by Field Path.
+    it('does not round-trip numeric-string or dotted segments', () => {
+      expect(parseFieldPath(toFieldPath(['codes', '0']))).toEqual(['codes', 0]);
+      expect(parseFieldPath(toFieldPath(['meta', 'a.b']))).toEqual([
+        'meta',
+        'a',
+        'b',
+      ]);
     });
   });
 

@@ -170,6 +170,7 @@ describe('logWarning / logDiagnostic', () => {
   });
 
   afterEach(() => {
+    vi.unstubAllGlobals();
     warnSpy.mockRestore();
   });
 
@@ -194,4 +195,21 @@ describe('logWarning / logDiagnostic', () => {
     );
     expect(String(warnSpy.mock.calls[0][0])).not.toContain('[formContract]');
   });
+
+  it.each([false, undefined])(
+    'stays silent when ngDevMode is %s (production)',
+    (ngDevMode) => {
+      vi.stubGlobal('ngDevMode', ngDevMode);
+
+      logWarning(
+        NGX_VEST_FORMS_ERRORS.TYPE_MISMATCH,
+        'age',
+        'number',
+        'string'
+      );
+      logDiagnostic(NGX_VEST_FORMS_DIAGNOSTICS.ROOT_FORM_VALIDATION_ERROR, 'x');
+
+      expect(warnSpy).not.toHaveBeenCalled();
+    }
+  );
 });

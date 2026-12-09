@@ -22,7 +22,7 @@ The public surface is exactly what `packages/ngx-vest-forms/src/public-api.ts` r
    - **Additive**: new export, new optional parameter, narrowed return type.
    - **Internal-only**: changes behind non-exported or `@internal` symbols.
 3. For each Breaking change, check the commits in the range (`git log --format='%s%n%b' <base>..HEAD`). It is acceptable only when a commit carries a `BREAKING CHANGE:` footer. A conventional-commit `!` alone is not enough here: `.releaserc` uses the default angular preset, which ignores `!`, so the break is missing from the release notes and, without another footer in the release, ships as a non-major bump.
-4. Confirm each changed exported symbol has matching spec changes (`*.spec.ts` beside the source, or `public-api-aria.spec.ts`).
+4. Confirm each changed exported symbol has matching spec changes (`*.spec.ts` beside the source). An added or removed runtime export also changes the export list in `packages/ngx-vest-forms/src/public-api.spec.ts`; type-only exports are not in that list.
 
 Done when every public-surface change is classified and steps 3–4 are checked for each Breaking one.
 

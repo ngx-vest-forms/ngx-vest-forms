@@ -2687,7 +2687,7 @@ describe('FormDirective - Form Contracts', () => {
     expect(consoleWarnSpy).toHaveBeenCalledTimes(2);
     expect(consoleWarnSpy).toHaveBeenNthCalledWith(
       1,
-      expect.stringContaining('users[0].email')
+      expect.stringContaining('users.0.email')
     );
     expect(consoleWarnSpy).toHaveBeenNthCalledWith(
       2,

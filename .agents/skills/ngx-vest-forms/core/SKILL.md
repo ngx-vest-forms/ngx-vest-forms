@@ -139,7 +139,7 @@ Get the directive with `#vestForm="ngxVestForm"` plus `viewChild.required('vestF
 | own focus handling after a failed submit              | `[focusFirstInvalidOnSubmit]="false"`                                                                                         |
 | scope a grouped suite to a subset                     | `[validationFocus]="{ onlyGroup: 'step1' }"` with Vest `group()`s; call `triggerFormValidation()` after changing it (for multi-step wizards, prefer one form and suite per step) |
 
-Errors, warnings and touched paths key array items with dot segments: `users.0.name`.
+Errors, warnings and touched paths key array items with dot segments: `users.0.name`. Build a key from segments with `toFieldPath(['users', 0, 'name'])`; `stringifyFieldPath` gives a bracket label for logs, not a key.
 
 ## App-wide tokens
 

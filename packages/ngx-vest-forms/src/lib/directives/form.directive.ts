@@ -281,7 +281,7 @@ export class FormDirective<T extends Record<string, unknown>> {
    * - A {@link StandardSchemaV1} schema (e.g. a Zod schema, or any
    *   spec-compliant validator) — used in dev-mode for typo/structure
    *   warnings via the existing error catalog logger
-   * - A legacy "shape" object ({@link NgxDeepRequired}) describing the
+   * - An object contract ({@link NgxDeepRequired}) describing the
    *   expected form structure with default values — internally normalized
    *   via `toFormContract`
    *
@@ -507,7 +507,7 @@ export class FormDirective<T extends Record<string, unknown>> {
     /**
      * Trigger contract validation if the form gets updated.
      * In dev mode, runs the contract through one Standard Schema-based
-     * diagnostic seam. Legacy `NgxDeepRequired<T>` contracts are normalized
+     * diagnostic seam. `NgxDeepRequired<T>` object contracts are normalized
      * internally, synchronous issues are logged as warnings, and runtime
      * form validity is unaffected.
      */

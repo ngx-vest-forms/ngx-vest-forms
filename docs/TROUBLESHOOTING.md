@@ -33,7 +33,7 @@ ngx-vest-forms logs development-mode diagnostics via `console.warn`. They are si
 
 - Runs only when `isDevMode()` is `true`.
 - Consumes only synchronous Standard Schema results; async schemas are skipped by this pass.
-- Unknown-key detection depends on the strictness of your Standard Schema (legacy `NgxDeepRequired<T>` contracts always warn on extra keys).
+- Unknown-key detection depends on the strictness of your Standard Schema (an `NgxDeepRequired<T>` object contract always warns on extra keys).
 
 **Fix:** Align control `name` / `ngModelGroup` paths with your schema or `NgxDeepRequired<T>` contract, and keep runtime business rules in your Vest suite.
 
@@ -73,7 +73,7 @@ protected handleFormChange(value: ProfileFormModel): void {
 
 ## `NGX-102`: root-form validation error
 
-**Meaning:** The Vest suite threw an unhandled error while running `ROOT_FORM` validation. The directive forwards the error to Angular's `ErrorHandler` and fails open so the form does not lock up.
+**Meaning:** The Vest suite threw an unhandled error while running `ROOT_FORM` validation. The directive forwards the error to Angular's `ErrorHandler` and fails closed: the Root Form becomes invalid with `'Validation failed'` under `ROOT_FORM`, so data that was not validated cannot submit. The next validation run clears the error once the suite no longer throws. See [ADR 0014](./adr/0014-root-form-rule-errors-fail-closed.md).
 
 **Fix:** Guard nullable nested accesses in your `ROOT_FORM` tests with optional chaining (`model.address?.street`) and handle rejected promises inside async tests.
 

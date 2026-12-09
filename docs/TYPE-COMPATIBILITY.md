@@ -85,9 +85,9 @@ signupSuite.only('emial');
 
 The checked union covers top-level schema keys. Nested paths such as `'address.city'` still work in `test()` and appear on `result.getErrors()`. See `apps/examples/src/app/pages/native-schema-demo/native-schema-demo.validations.ts` for a runnable example.
 
-## Date fields in legacy object contracts
+## Date fields in object contracts
 
-When using a Standard Schema (Zod, Valibot, etc.), express `Date` coercion directly in the schema. If you use a legacy `NgxDeepRequired<T>` object contract for dev-mode diagnostics, ngx-vest-forms tolerates empty-string initialization (`''`) on `Date` fields while keeping TypeScript typing strict:
+When using a Standard Schema (Zod, Valibot, etc.), express `Date` coercion directly in the schema. If you use an `NgxDeepRequired<T>` object contract for dev-mode diagnostics, ngx-vest-forms tolerates empty-string initialization (`''`) on `Date` fields while keeping TypeScript typing strict:
 
 ```ts
 import type { NgxDeepPartial, NgxDeepRequired } from 'ngx-vest-forms';

@@ -31,9 +31,9 @@ describe('stringifyFormContractIssuePath', () => {
     );
   });
 
-  it('formats numeric segments as array indices', () => {
+  it('formats numeric segments as dot segments, like form error keys', () => {
     expect(stringifyFormContractIssuePath(['items', 0, 'name'])).toBe(
-      'items[0].name'
+      'items.0.name'
     );
   });
 
@@ -43,7 +43,7 @@ describe('stringifyFormContractIssuePath', () => {
       { key: 2 },
       { key: 'number' },
     ];
-    expect(stringifyFormContractIssuePath(path)).toBe('phones[2].number');
+    expect(stringifyFormContractIssuePath(path)).toBe('phones.2.number');
   });
 
   it('accepts a mix of plain keys and { key } segments', () => {
@@ -91,7 +91,7 @@ describe('logFormContractIssues', () => {
       /^\[NGX-004\] Form contract issue at 'user\.email': Expected string\n/
     );
     expect(warnSpy.mock.calls[1][0]).toMatch(
-      /^\[NGX-004\] Form contract issue at 'items\[1\]\.qty': Expected number\n/
+      /^\[NGX-004\] Form contract issue at 'items\.1\.qty': Expected number\n/
     );
   });
 

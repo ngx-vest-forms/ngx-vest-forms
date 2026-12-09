@@ -113,6 +113,7 @@ These compile unchanged; check each site the user has:
 
 - **Model writes emit form events.** `ngForm.form.valueChanges`, `statusChanges` and `events` now fire when `[formValue]` changes, not only on user input. A subscriber that writes back to the model or starts a request needs a guard such as comparing against the last value it handled. Grep for `valueChanges`, `statusChanges` and `.events` on the form.
 - **Submit-mode root validation runs before `(ngSubmit)`.** Handlers that worked around a late `ROOT_FORM` error can drop the workaround. With async tests, move the submit decision to `(submitSettled)`.
+- **A Suite that throws for `ROOT_FORM` blocks submit.** The Root Form becomes invalid with `'Validation failed'` under `ROOT_FORM`, as a field already did; v2 kept it valid. Fix the rule that throws, usually a nested read such as `model.address.street`.
 - **ARIA on custom widgets.** Wrappers in `all-controls` mode now stamp `aria-invalid`/`aria-describedby` on elements with a form-widget role (`combobox`, `radiogroup`, `slider`, `switch`, …). Remove manual `aria-invalid` workarounds on such widgets.
 - **Wrapper message ids** include a non-default `APP_ID` (`ngx-control-wrapper-<APP_ID>-0-error`). Update CSS selectors and tests that match the old ids; in tests, prefer matching by role or text.
 

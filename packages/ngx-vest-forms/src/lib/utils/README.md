@@ -21,6 +21,7 @@ Canonical reference for the utility types and functions exported by `ngx-vest-fo
   - [`deepArrayToObject()`](#deeparraytoobject)
   - [`objectToArray()`](#objecttoarray)
 - [Field path utilities](#field-path-utilities)
+  - [`toFieldPath()`](#tofieldpath)
   - [`stringifyFieldPath()`](#stringifyfieldpath)
 - [Field clearing utilities](#field-clearing-utilities)
   - [`clearFieldsWhen()`](#clearfieldswhen)
@@ -319,9 +320,20 @@ Template binding with `@for` and `keyvalue`:
 
 For compile-time path types (`FieldPath<T>`, `LeafFieldPath<T>`, `ValidationConfigMap<T>`, `FormFieldName<T>`, `FieldPathValue<T, P>`, `ValidateFieldPath<T, P>`), see [FIELD-PATHS.md](../../../../../docs/FIELD-PATHS.md).
 
+### `toFieldPath()`
+
+Converts a segment array into the Field Path the library uses as a key. Errors, Warnings, `getAllFormErrors`, the Validation Config and Vest field names all use this dot notation, array indices included.
+
+```ts
+import { toFieldPath } from 'ngx-vest-forms';
+
+toFieldPath(['addresses', 0, 'street']);
+// 'addresses.0.street', the key in formState().errors
+```
+
 ### `stringifyFieldPath()`
 
-Converts a segment array into a dot/bracket path string.
+Converts a segment array into a bracket-notation label for display or logs. The label is not a key: errors and the Validation Config use dots for array indices, so a lookup with this label misses. Use `toFieldPath()` to build a key.
 
 ```ts
 import { stringifyFieldPath } from 'ngx-vest-forms';
@@ -383,7 +395,7 @@ this.formValue.update((v) =>
 
 ### `toFormContract()`
 
-Wraps an `NgxDeepRequired<T>` object contract as a `StandardSchemaV1<NgxDeepPartial<T>>`. `provideFormContract(...)` and `[formContract]` accept legacy shape objects directly, so call `toFormContract()` only when you need an explicit `StandardSchemaV1` value.
+Wraps an `NgxDeepRequired<T>` object contract as a `StandardSchemaV1<NgxDeepPartial<T>>`. `provideFormContract(...)` and `[formContract]` accept object contracts directly, so call `toFormContract()` only when you need an explicit `StandardSchemaV1` value.
 
 ```ts
 import {

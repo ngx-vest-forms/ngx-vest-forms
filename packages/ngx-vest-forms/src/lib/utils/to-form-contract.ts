@@ -4,18 +4,20 @@ import type { NgxDeepRequired } from './deep-required';
 import { validateShape } from './shape-validation';
 
 /**
- * Wraps a legacy "shape" object (a `NgxDeepRequired<T>` example with default
- * values for every property) behind the {@link StandardSchemaV1} interface so
- * the directive can treat all `formContract` inputs through one unified
- * validation path.
+ * Wraps an object contract (an `NgxDeepRequired<T>` example with a default
+ * value for every property) behind the {@link StandardSchemaV1} interface, so
+ * the directive checks every `formContract` input through one path. The
+ * object contract is the Form Contract form that needs no schema library.
+ * `[formContract]` and `provideFormContract(...)` accept it directly; call
+ * this function only when you need an explicit `StandardSchemaV1` value.
  *
  * The resulting schema:
  * - Always returns the input as a successful value (never blocks form validity)
  * - In dev mode, walks the value with `validateShape` to surface typo and
  *   structural warnings via the existing error catalog logger
  *
- * Useful for incrementally migrating from the removed `[formShape]` input
- * to the new `[formContract]` input without rewriting existing shape objects.
+ * It also helps a migration from the removed `[formShape]` input to
+ * `[formContract]`: existing shape objects work without a rewrite.
  *
  * @example
  * ```ts
