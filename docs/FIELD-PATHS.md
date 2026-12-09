@@ -157,7 +157,8 @@ type Invalid = ValidateFieldPath<Model, 'missing'>; // never
 
 Every path reported by ngx-vest-forms at runtime (`formState().errors`, `getAllFormErrors`, `fieldWarnings`, `fieldBlur.field`, `validatedFields`) uses dot notation, including array indices (`users.0.name`).
 
-- **`stringifyFieldPath(segments)`** converts a Standard Schema issue path array into bracket notation (`['users', 0, 'name']` becomes `'users[0].name'`) for display or logging. To match library-reported paths, join segments with `'.'` instead.
+- **`toFieldPath(segments)`** builds a Field Path from segments in the same dot notation (`['users', 0, 'name']` becomes `'users.0.name'`). Use it to build a key for `formState().errors`, `fieldWarnings`, `getAllFormErrors` or a Validation Config from a segment array, such as a Standard Schema issue path. It does not escape segments, so a property name that contains a dot gives a path with one segment too many.
+- **`stringifyFieldPath(segments)`** builds a bracket-notation label for display or logs (`['users', 0, 'name']` becomes `'users[0].name'`). It is not a key: a lookup with it misses, because the library keys use dots for array indices.
 - **`setValueAtPath(obj, path, value)`** writes a nested value by dot or bracket path.
 - **`arrayToObject()` / `deepArrayToObject()` / `objectToArray()`** convert between arrays and numeric-keyed objects for `ngModelGroup` bindings. See [Utilities reference](../packages/ngx-vest-forms/src/lib/utils/README.md).
 

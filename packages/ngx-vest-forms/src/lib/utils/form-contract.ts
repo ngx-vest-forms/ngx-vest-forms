@@ -3,7 +3,7 @@ import { logWarning, NGX_VEST_FORMS_ERRORS } from '../errors/error-catalog';
 import type { NgxFormContract } from '../tokens/form-contract.token';
 import type { NgxDeepPartial } from './deep-partial';
 import type { NgxDeepRequired } from './deep-required';
-import { stringifyFieldPath } from './field-path.utils';
+import { toFieldPath } from './field-path.utils';
 import { toFormContract } from './to-form-contract';
 
 type StandardSchemaIssue = StandardSchemaV1.Issue;
@@ -12,10 +12,10 @@ type StandardSchemaIssuePathSegment =
   | StandardSchemaV1.PathSegment;
 
 /**
- * Normalizes legacy `NgxDeepRequired<T>` contracts and real Standard Schema
- * values behind one Standard Schema seam.
+ * Normalizes both supported Form Contract forms behind one Standard Schema
+ * seam: an object contract (`NgxDeepRequired<T>`) and a Standard Schema.
  *
- * The shape branch goes through {@link toFormContract}, which always yields a
+ * The object contract branch goes through {@link toFormContract}, which always yields a
  * `StandardSchemaV1<NgxDeepPartial<T>>` (it never narrows back to the required
  * `T`), so the honest return type is `StandardSchemaV1<NgxDeepPartial<T>>`.
  */
@@ -30,8 +30,9 @@ export function normalizeFormContract<T>(
 }
 
 /**
- * Converts a Standard Schema issue path into the field-path format used by
- * Angular template-driven forms and Vest.
+ * Converts a Standard Schema issue path into the Field Path format of form
+ * errors and Vest field names (`'items.0.name'`), so an NGX-004 warning names
+ * the same key as the NGX-001/NGX-002 shape warnings and `formState().errors`.
  */
 export function stringifyFormContractIssuePath(
   path?: readonly StandardSchemaIssuePathSegment[]
@@ -45,12 +46,12 @@ export function stringifyFormContractIssuePath(
       typeof segment === 'object' && segment !== null && 'key' in segment
         ? segment.key
         : segment;
-    // `stringifyFieldPath` works with string | number; coerce symbols (rare in
+    // `toFieldPath` works with string | number; coerce symbols (rare in
     // Standard Schema issue paths) to their string form for a readable label.
     return typeof key === 'symbol' ? key.toString() : key;
   });
 
-  return stringifyFieldPath(normalizedPath) || '<root>';
+  return toFieldPath(normalizedPath) || '<root>';
 }
 
 /**

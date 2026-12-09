@@ -24,9 +24,9 @@ export const NGX_VEST_FORMS_ERRORS = {
 /**
  * Diagnostics that are not tied to the structural form contract.
  *
- * These are routed through {@link logDiagnostic} (no contract-hint suffix) and
- * must always be guarded by `isDevMode()` at the call site so they are tree-
- * shaken / silent in production builds.
+ * These are routed through {@link logDiagnostic} (no contract-hint suffix).
+ * The logger checks `ngDevMode` itself, so production builds stay silent. A
+ * guard at the call site is optional; it only saves building the arguments.
  */
 export const NGX_VEST_FORMS_DIAGNOSTICS = {
   SYNC_CONFLICT_DROPPED: {
@@ -110,25 +110,38 @@ export const NGX_VEST_FORMS_DIAGNOSTICS = {
   },
 } as const;
 
+// The guards below use the rule of Angular's `isDevMode()`: an undefined
+// `ngDevMode` means development. They stay inline, because Angular's build
+// replaces `ngDevMode` with `false` and then drops the guarded code.
+
+/**
+ * Logs a form-contract warning through the shared catalog and appends the
+ * contract hint. The dev-mode guard is inside, so production stays silent.
+ */
 export function logWarning<T extends unknown[]>(
   error: { code: string; message: (...args: T) => string },
   ...args: T
 ): void {
-  console.warn(
-    `[${error.code}] ${error.message(...args)}\nCheck your [formContract] input, provideFormContract(...) provider, and the initial [formValue].`
-  );
+  if (typeof ngDevMode === 'undefined' || ngDevMode) {
+    console.warn(
+      `[${error.code}] ${error.message(...args)}\nCheck your [formContract] input, provideFormContract(...) provider, and the initial [formValue].`
+    );
+  }
 }
 
 /**
  * Logs a non-contract diagnostic (warning) through the shared catalog.
  *
  * Unlike {@link logWarning}, this does not append the form-contract hint
- * suffix. Call sites MUST guard this with `isDevMode()` so production builds
- * stay silent.
+ * suffix. The guard is inside: production builds stay silent even when a
+ * caller forgets its own. A call-site guard is optional; it only saves
+ * building the arguments.
  */
 export function logDiagnostic<T extends unknown[]>(
   diagnostic: { code: string; message: (...args: T) => string },
   ...args: T
 ): void {
-  console.warn(`[${diagnostic.code}] ${diagnostic.message(...args)}`);
+  if (typeof ngDevMode === 'undefined' || ngDevMode) {
+    console.warn(`[${diagnostic.code}] ${diagnostic.message(...args)}`);
+  }
 }

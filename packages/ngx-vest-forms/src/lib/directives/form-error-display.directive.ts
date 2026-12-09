@@ -20,6 +20,7 @@ import {
   NGX_VEST_FORMS_DIAGNOSTICS,
 } from '../errors/error-catalog';
 import { fastDeepEqual } from '../utils/equality';
+import { errorGateOpen, warningGateOpen } from './display-mode-gates';
 import {
   NGX_ERROR_DISPLAY_MODE_TOKEN,
   NGX_WARNING_DISPLAY_MODE_TOKEN,
@@ -418,76 +419,4 @@ function isSameHold(a: Hold | null, b: Hold | null): boolean {
   if (a === b) return true;
   if (a === null || b === null) return false;
   return a.control === b.control && fastDeepEqual(a.view, b.view);
-}
-
-/** Whether the error display mode shows errors for this state. */
-function errorGateOpen(state: {
-  mode: NgxErrorDisplayMode;
-  updateOn: 'change' | 'blur' | 'submit';
-  isTouched: boolean;
-  isDirty: boolean;
-  formSubmitted: boolean;
-  hasErrorState: boolean;
-}): boolean {
-  const { mode, isTouched, isDirty, formSubmitted, hasErrorState } = state;
-
-  // Always only show errors after submit if updateOn is 'submit'
-  if (state.updateOn === 'submit') {
-    return formSubmitted && hasErrorState;
-  }
-
-  switch (mode) {
-    case 'always':
-      // Always show errors immediately, even on pristine fields
-      return hasErrorState;
-
-    case 'on-dirty':
-      // Show when value has changed, OR when touched/submitted (for backwards compat)
-      return (isDirty || isTouched || formSubmitted) && hasErrorState;
-
-    case 'on-blur':
-      // Deprecated alias for 'on-blur-or-submit' (scheduled for removal in v4; see ADR 0013)
-      return (isTouched || formSubmitted) && hasErrorState;
-
-    case 'on-submit':
-      // Show only after form submission
-      return formSubmitted && hasErrorState;
-
-    default:
-      // 'on-blur-or-submit': show after blur (touch) OR submit
-      return (isTouched || formSubmitted) && hasErrorState;
-  }
-}
-
-/** Whether the warning display mode shows warnings for this state. */
-function warningGateOpen(state: {
-  mode: NgxWarningDisplayMode;
-  isTouched: boolean;
-  isDirty: boolean;
-  hasBeenValidated: boolean;
-  formSubmitted: boolean;
-  hasWarnings: boolean;
-}): boolean {
-  const { mode, isTouched, isDirty, hasBeenValidated, formSubmitted } = state;
-  if (!state.hasWarnings) {
-    return false;
-  }
-
-  switch (mode) {
-    case 'always':
-      // Always show warnings immediately, even on pristine fields
-      return true;
-
-    case 'on-dirty':
-      // Show when value has changed, OR when touched/submitted (for backwards compat)
-      return isDirty || isTouched || formSubmitted;
-
-    case 'on-touch':
-      // Show after touch (blur) or form submission (traditional behavior, not dirty-based)
-      return isTouched || formSubmitted;
-
-    default:
-      // 'on-validated-or-touch': show after validation runs or after touch/submit
-      return hasBeenValidated || isTouched || formSubmitted;
-  }
 }

@@ -47,7 +47,7 @@ export {
   clearFieldsWhen,
   keepFieldsWhen,
 } from './lib/utils/field-clearing';
-export { stringifyFieldPath } from './lib/utils/field-path.utils';
+export { stringifyFieldPath, toFieldPath } from './lib/utils/field-path.utils';
 export { setValueAtPath } from './lib/utils/form-utils';
 export { createDebouncedPendingState } from './lib/utils/pending-state.utils';
 export type {

@@ -4,24 +4,26 @@ import {
 } from '../errors/error-catalog';
 
 /**
- * Utilities for working with field paths in dot/bracket notation and Standard Schema path arrays.
+ * Utilities that convert between Field Path strings and segment arrays such
+ * as Standard Schema issue paths (`['addresses', 0, 'street']`).
  *
- * These utilities help convert between:
- * - **Dot/bracket notation**: `'addresses[0].street'` (for display and logging)
- * - **Standard Schema paths**: `['addresses', 0, 'street']` (used in schema validation)
- *
- * The paths the library reports at runtime (form errors, touched and validated
- * fields) use dots for array indices instead: `'addresses.0.street'`.
+ * - {@link toFieldPath} builds the Field Path the library uses as a key:
+ *   `'addresses.0.street'`. Form errors, Warnings, touched and validated
+ *   fields, the Validation Config and Vest field names all use this format.
+ * - {@link stringifyFieldPath} builds a bracket-notation label for display
+ *   and logs: `'addresses[0].street'`. It is not a key.
+ * - `parseFieldPath` reads both formats back into segments.
  *
  * @example
  * ```typescript
- * // Parse string path to array
- * parseFieldPath('user.addresses[0].street')
- * // Returns: ['user', 'addresses', 0, 'street']
+ * toFieldPath(['user', 'addresses', 0, 'street'])
+ * // 'user.addresses.0.street'
  *
- * // Stringify array path to string
  * stringifyFieldPath(['user', 'addresses', 0, 'street'])
- * // Returns: 'user.addresses[0].street'
+ * // 'user.addresses[0].street'
+ *
+ * parseFieldPath('user.addresses.0.street')
+ * // ['user', 'addresses', 0, 'street']
  * ```
  */
 
@@ -101,13 +103,45 @@ export function parseFieldPath(path: string): Array<string | number> {
 }
 
 /**
- * Converts a Standard Schema path array (e.g. `['addresses', 0, 'street']`)
- * to a dot/bracket notation string (e.g. `'addresses[0].street'`).
+ * Converts a segment array (e.g. `['users', 0, 'name']`) to the Field Path
+ * that the library uses as a key (`'users.0.name'`).
  *
- * **Use cases:**
- * - Converting schema validation paths to Angular form field names
- * - Generating Vest field names from path arrays
- * - Creating human-readable field identifiers
+ * Use it to build a key from segments, for example from a Standard Schema
+ * issue path. The result matches the keys of `formState().errors`,
+ * `getAllFormErrors`, `fieldWarnings`, the Validation Config, `FieldPath<T>`
+ * and the field names in a Vest Suite. Number segments become dot segments,
+ * because a template-driven form registers array items under numeric
+ * `ngModelGroup` names.
+ *
+ * `parseFieldPath` reads the result back into segments, with two limits: a
+ * numeric string segment (`'0'`) comes back as the number `0`, and a segment
+ * that contains a dot comes back as two segments.
+ *
+ * @param segments - Path segments: strings for properties, numbers for array indices.
+ * @returns The dot-notation Field Path, or `''` for an empty array.
+ *
+ * @example
+ * ```typescript
+ * toFieldPath(['email'])                  // 'email'
+ * toFieldPath(['users', 0, 'name'])       // 'users.0.name'
+ * toFieldPath([])                         // ''
+ *
+ * const key = toFieldPath(issue.path);    // look up formState().errors[key]
+ * ```
+ */
+export function toFieldPath(segments: ReadonlyArray<string | number>): string {
+  return segments.join('.');
+}
+
+/**
+ * Converts a segment array (e.g. `['addresses', 0, 'street']`) to a
+ * bracket-notation label (e.g. `'addresses[0].street'`) for display and logs.
+ * `parseFieldPath` can read the label back into segments.
+ *
+ * The label is not the Field Path format the library uses as a key. Errors,
+ * Warnings, the Validation Config and Vest field names use dots for array
+ * indices (`'addresses.0.street'`), so a key built with this function does
+ * not match them. Use {@link toFieldPath} to build a key.
  *
  * **Format rules:**
  * - String segments joined with dots: `['user', 'name']` → `'user.name'`
@@ -115,7 +149,7 @@ export function parseFieldPath(path: string): Array<string | number> {
  * - Mixed paths combine both: `['users', 0, 'email']` → `'users[0].email'`
  *
  * @param path - Array of path segments (strings for properties, numbers for indices)
- * @returns Dot/bracket notation path string
+ * @returns Bracket-notation label, or `''` for an empty array
  *
  * @example
  * ```typescript

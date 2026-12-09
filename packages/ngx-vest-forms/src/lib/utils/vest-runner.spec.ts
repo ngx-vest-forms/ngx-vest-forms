@@ -311,8 +311,8 @@ describe('vest-runner', () => {
 
     await flushZeroDebounceRun();
 
-    // The callers turn the error into a reported failure (field validators
-    // fail closed, the root validator fails open); the suite's latest state
+    // The callers turn the error into a reported failure (field and root
+    // validators fail closed); the suite's latest state
     // could be another run's result and must not be passed off as this one.
     expect(values).toEqual([]);
     expect(errors).toEqual([new Error('boom')]);

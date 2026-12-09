@@ -102,7 +102,7 @@ export function runFieldValidation<T>(
 
 /**
  * Reports a suite error to Angular's ErrorHandler. A handler that throws
- * (some rethrow in tests) must not stop the validator's fail-open result,
+ * (some rethrow in tests) must not stop the validator's fail-closed result,
  * or Angular would leave the control PENDING.
  */
 export function reportToErrorHandler(
@@ -208,7 +208,7 @@ function runSuite<T>(
   // into an unbounded adoption loop. `suite.get()` is only a defensive
   // fallback when resolution yields nothing. Vest 6.3 only ever resolves the
   // run promise; if a suite-like object rejects, the error propagates and the
-  // callers report it to `ErrorHandler` and fail closed (field) or open (root
-  // form) instead of passing the suite's latest state off as this run's.
+  // callers report it to `ErrorHandler` and fail closed (field and root form)
+  // instead of passing the suite's latest state off as this run's.
   return from(result).pipe(map((value) => value ?? suite.get()));
 }

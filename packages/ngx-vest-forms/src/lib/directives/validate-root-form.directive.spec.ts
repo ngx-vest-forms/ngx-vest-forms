@@ -25,6 +25,7 @@ import { ROOT_FORM } from '../constants';
 import { NgxVestForms } from '../exports';
 import { getAllFormErrors } from '../utils/form-utils';
 import type { NgxVestSuite } from '../utils/validation-suite';
+import type { FormDirective } from './form.directive';
 import { ValidateRootFormDirective } from './validate-root-form.directive';
 
 /**
@@ -366,6 +367,7 @@ describe('ValidateRootFormDirective', () => {
         template: `
           <form
             ngxVestForm
+            [ngxValidateRootForm]="false"
             [suite]="suite"
             [formValue]="model()"
             (formValueChange)="model.set($event)"
@@ -376,22 +378,38 @@ describe('ValidateRootFormDirective', () => {
               [ngModel]="model().password"
               data-testid="password"
             />
-            <button type="submit">Submit</button>
+            <input
+              name="confirmPassword"
+              [ngModel]="model().confirmPassword"
+              data-testid="confirm-password"
+            />
+            <button type="submit" data-testid="submit">Submit</button>
           </form>
         `,
       })
       class TestComponent {
-        model = signal<Record<string, unknown>>({});
+        // Mismatched passwords: with root validation on, ROOT_FORM would fail.
+        model = signal<Record<string, unknown>>({
+          password: 'password123',
+          confirmPassword: 'mismatch',
+        });
         suite = createTestValidationSuite;
+        @ViewChild('vest', { static: true }) vest!: FormDirective<
+          Record<string, unknown>
+        >;
       }
 
-      await render(TestComponent);
-      const passwordInput = screen.getByTestId('password');
+      const { fixture } = await render(TestComponent);
+      await userEvent.click(screen.getByTestId('submit'));
+      await whenStable();
 
-      // Form should be valid (no root validation)
-      await waitFor(() => {
-        expect(passwordInput).toBeInTheDocument();
-      });
+      // The Suite never ran the ROOT_FORM test and the form has no ROOT_FORM error.
+      expect(createTestValidationSuite.get().isTested(ROOT_FORM)).toBe(false);
+      expect(
+        getAllFormErrors(fixture.componentInstance.vest.ngForm.control).errors[
+          ROOT_FORM
+        ]
+      ).toBeUndefined();
     });
   });
 
@@ -1008,6 +1026,95 @@ describe('ValidateRootFormDirective', () => {
     });
   });
 
+  describe('when the suite throws for the ROOT_FORM run', () => {
+    it('blocks submit with a visible ROOT_FORM error and recovers once the suite stops throwing', async () => {
+      const suiteError = new Error('model.address is undefined');
+      let throwOnRoot = true;
+      // Field runs use the real suite; only the ROOT_FORM run throws, so the
+      // invalid state comes from the Root Form alone.
+      const suite = {
+        only: (match: string | string[]) =>
+          match === ROOT_FORM && throwOnRoot
+            ? {
+                run: () => {
+                  throw suiteError;
+                },
+              }
+            : createTestValidationSuite.only(match),
+        run: (model: Record<string, unknown>) =>
+          createTestValidationSuite.run(model),
+        get: () => createTestValidationSuite.get(),
+      } as unknown as NgxVestSuite<Record<string, unknown>>;
+      const handleError = vi.fn();
+
+      @Component({
+        imports: [NgxVestForms],
+        template: `
+          <form
+            ngxVestForm
+            ngxValidateRootForm
+            [suite]="suite"
+            [formValue]="model()"
+            (formValueChange)="model.set($event)"
+            (errorsChange)="errors.set($event)"
+            #vest="ngxVestForm"
+          >
+            <input name="password" [ngModel]="model().password" />
+            <input name="confirmPassword" [ngModel]="model().confirmPassword" />
+            @if (errors()[ROOT_FORM]) {
+              <div data-testid="root-error">{{ errors()[ROOT_FORM]![0] }}</div>
+            }
+            <span data-testid="valid">{{ vest.formState().valid }}</span>
+            <button type="submit" data-testid="submit">Submit</button>
+          </form>
+        `,
+      })
+      class TestComponent {
+        ROOT_FORM = ROOT_FORM;
+        model = signal<Record<string, unknown>>({
+          password: 'password123',
+          confirmPassword: 'password123',
+        });
+        errors = signal<Record<string, string[]>>({});
+        suite = suite;
+
+        @ViewChild(NgForm, { static: true })
+        ngForm!: NgForm;
+      }
+
+      const { fixture } = await render(TestComponent, {
+        providers: [{ provide: ErrorHandler, useValue: { handleError } }],
+      });
+      const { ngForm } = fixture.componentInstance;
+
+      await userEvent.click(screen.getByTestId('submit'));
+      await whenStable();
+
+      await waitFor(() => {
+        expect(screen.getByTestId('root-error')).toHaveTextContent(
+          'Validation failed'
+        );
+      });
+      expect(ngForm.form.invalid).toBe(true);
+      expect(getAllFormErrors(ngForm.form).errors).toEqual({
+        [ROOT_FORM]: ['Validation failed'],
+      });
+      expect(handleError).toHaveBeenCalledTimes(1);
+      expect(handleError).toHaveBeenCalledWith(suiteError);
+
+      throwOnRoot = false;
+      await userEvent.click(screen.getByTestId('submit'));
+      await whenStable();
+
+      await waitFor(() => {
+        expect(screen.queryByTestId('root-error')).toBeNull();
+      });
+      expect(ngForm.form.valid).toBe(true);
+      expect(screen.getByTestId('valid')).toHaveTextContent('true');
+      expect(handleError).toHaveBeenCalledTimes(1);
+    });
+  });
+
   describe('createAsyncValidator completion handling', () => {
     @Component({
       imports: [NgxVestForms],
@@ -1132,7 +1239,7 @@ describe('ValidateRootFormDirective', () => {
     // root-form cross-field rules. These rules (e.g. "at least one contact
     // method required") are precisely the ones that must run when the model
     // is empty. The model is normalised to `{}` and the suite still runs.
-    it('reports a throwing suite to ErrorHandler and keeps the root form valid', async () => {
+    it('reports a throwing suite to ErrorHandler and fails closed', async () => {
       const suiteError = new Error('model.address is undefined');
       const throwingRun = vi.fn(() => {
         throw suiteError;
@@ -1165,11 +1272,14 @@ describe('ValidateRootFormDirective', () => {
       });
       const result = await firstValueFrom(from(validator({} as never)));
 
-      expect(result).toBeNull();
+      expect(result).toEqual({
+        vestInternalError: 'Validation failed',
+        errors: ['Validation failed'],
+      });
       expect(handleError).toHaveBeenCalledWith(suiteError);
     });
 
-    it('still fails open when the ErrorHandler itself throws', async () => {
+    it('still fails closed when the ErrorHandler itself throws', async () => {
       const throwingRun = vi.fn(() => {
         throw new Error('suite failed');
       });
@@ -1203,7 +1313,10 @@ describe('ValidateRootFormDirective', () => {
       });
       const result = await firstValueFrom(from(validator({} as never)));
 
-      expect(result).toBeNull();
+      expect(result).toEqual({
+        vestInternalError: 'Validation failed',
+        errors: ['Validation failed'],
+      });
       expect(handleError).toHaveBeenCalled();
     });
 
