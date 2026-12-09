@@ -7,8 +7,8 @@ pushing never publishes. The workflow publishes through npm Trusted Publishing
 
 The workflow has two jobs:
 
-- **Verify and build** lints, tests and builds with a read-only token, then
-  uploads the built package.
+- **Verify and build** runs `pnpm verify` and the e2e tests with a read-only
+  token, then uploads the built package.
 - **Publish** waits for a maintainer to approve the `npm-publish` environment.
   It then runs semantic-release on the uploaded package. This job alone holds
   the OIDC token and write access.
@@ -155,6 +155,11 @@ fix(control-wrapper): resolve aria-describedby issue
 BREAKING CHANGE: remove deprecated APIs
 ```
 
+A `!` in the header (`feat!: ...`) does not bump the major version. semantic-release
+reads only the `BREAKING CHANGE:` footer, so commitlint and the PR title check
+reject a `!` header without that footer. For a squash merge, the footer must be
+in one of the PR's commit messages.
+
 ## Prerequisites
 
 Before releasing:
@@ -166,7 +171,7 @@ Before releasing:
 
 ## What Happens During Release
 
-1. **Validation**: Runs linting, tests, and builds
+1. **Validation**: Runs `pnpm verify` (checks, lint, typecheck, builds and unit tests), then the e2e tests
 2. **Version Calculation**: Analyzes commits since last release
 3. **Release notes**: Generates release notes from the commits (published on the GitHub release; no CHANGELOG.md is written)
 4. **Package Update**: Updates version in package.json

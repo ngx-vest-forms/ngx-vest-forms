@@ -1,7 +1,9 @@
 name: PR title
 # Squash merges use the PR title as the commit subject, and semantic-release
 # picks the next version from commit subjects. This checks the title against
-# the same commitlint config the commit-msg hook uses locally.
+# the same commitlint config the commit-msg hook uses locally. The squash
+# body is the PR's commit messages, so a title with "!" is checked together
+# with them: it needs a BREAKING CHANGE footer there (see .commitlintrc.js).
 on:
   pull_request:
     types: [opened, edited, reopened, synchronize]
@@ -17,6 +19,7 @@ on:
 
 permissions:
   contents: read
+  pull-requests: read # lists the PR's commits for a title with "!"
 
 concurrency:
   group: pr-title-${{ github.event.pull_request.number || github.ref }}
@@ -48,4 +51,16 @@ jobs:
       - name: Lint PR title
         env:
           PR_TITLE: ${{ github.event.pull_request.title }}
-        run: printf '%s\n' "$PR_TITLE" | pnpm exec commitlint
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          REPO: ${{ github.repository }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          printf '%s\n' "$PR_TITLE" > "$RUNNER_TEMP/message"
+          case "$PR_TITLE" in
+            *'!:'*)
+              printf '\n' >> "$RUNNER_TEMP/message"
+              gh api "repos/$REPO/pulls/$PR_NUMBER/commits" --paginate \
+                --jq '.[].commit.message + "\n"' >> "$RUNNER_TEMP/message"
+              ;;
+          esac
+          pnpm exec commitlint < "$RUNNER_TEMP/message"

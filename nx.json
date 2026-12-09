@@ -16,7 +16,12 @@
     },
     "lint": {
       "cache": true,
-      "inputs": ["...", "^production", "{workspaceRoot}/oxlint.config.ts"]
+      "inputs": [
+        "...",
+        "^production",
+        "{workspaceRoot}/tsconfig*.json",
+        { "externalDependencies": ["tsrs"] }
+      ]
     },
     "lint-templates": {
       "cache": true,
@@ -28,13 +33,17 @@
     }
   },
   "defaultBase": "master",
+  "useDaemonProcess": false,
   "namedInputs": {
     "sharedGlobals": [
       "{workspaceRoot}/package.json",
       "{workspaceRoot}/pnpm-lock.yaml",
       "{workspaceRoot}/pnpm-workspace.yaml",
       "{workspaceRoot}/tsconfig*.json",
+      "{workspaceRoot}/.node-version",
+      "{workspaceRoot}/.postcssrc.json",
       "{workspaceRoot}/vitest.config.ts",
+      "{workspaceRoot}/vitest.browser.config.ts",
       "{workspaceRoot}/eslint.config.mjs"
     ],
     "default": ["{projectRoot}/**/*", "sharedGlobals"],
@@ -47,6 +56,7 @@
       "!{projectRoot}/eslint.config.mjs",
       "!{projectRoot}/tsconfig.spec.json",
       "!{workspaceRoot}/vitest.config.ts",
+      "!{workspaceRoot}/vitest.browser.config.ts",
       "!{workspaceRoot}/tsconfig.spec.json"
     ]
   },

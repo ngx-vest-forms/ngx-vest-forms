@@ -76,13 +76,14 @@ jobs:
             echo "$matches"
             exit 1
           fi
-      - name: Check workflow actions are SHA-pinned
-        run: bash .github/scripts/check-action-pins.sh
-      - name: Check agent skills
-        # Angular and Nx skills match their locks (no local edits), maintainer
-        # skills stay hidden from `npx skills add`, and the TypeScript examples
-        # of the published skills compile against the library source.
-        run: pnpm check:skills
+      - name: Verify
+        # The one list of checks, shared with releases and local use; see the
+        # `verify` script in package.json. It runs before the browser
+        # installs so cheap failures show first. The unit-test builder
+        # compiles specs without full strict checks, so its typecheck step
+        # catches spec type errors. Library coverage thresholds live in
+        # packages/ngx-vest-forms/project.json.
+        run: pnpm verify
       - name: Get Playwright version
         id: playwright-version
         run: echo "version=$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
@@ -98,23 +99,6 @@ jobs:
       - name: Install Playwright system deps (cache hit)
         if: steps.playwright-cache.outputs.cache-hit == 'true'
         run: pnpm exec playwright install-deps chromium
-      - name: Check formatting
-        # Covers {apps,packages}/**/*.{ts,js,json,css,scss,html}; fix with `pnpm format`.
-        run: pnpm format:check
-      - name: Lint
-        run: pnpm nx run-many --target=lint,lint-templates
-      - name: Typecheck library specs
-        # The unit-test builder compiles specs without full strict checks,
-        # so type errors in *.spec.ts files are caught here.
-        run: pnpm exec tsc --noEmit -p packages/ngx-vest-forms/tsconfig.spec.json
-      - name: Build library
-        run: pnpm nx run ngx-vest-forms:build --configuration=production
-      - name: Test library with coverage
-        # Fails when coverage drops below coverageThresholds in
-        # packages/ngx-vest-forms/project.json.
-        run: pnpm nx run ngx-vest-forms:test --coverage
-      - name: Test other projects
-        run: pnpm nx run-many --target=test --exclude=ngx-vest-forms
       - name: Browser tests
         run: pnpm nx run ngx-vest-forms:test-browser
       - name: E2E tests
@@ -131,5 +115,3 @@ jobs:
             test-results/
           retention-days: 14
           if-no-files-found: ignore
-      - name: Build examples app
-        run: pnpm nx run examples:build --configuration=production --base-href=/ngx-vest-forms/

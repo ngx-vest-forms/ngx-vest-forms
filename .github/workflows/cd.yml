@@ -54,6 +54,10 @@ jobs:
           mode: firewall
       - name: Install
         run: sfw pnpm install --frozen-lockfile
+      - name: Verify
+        # The one list of checks, shared with CI; see the `verify` script in
+        # package.json.
+        run: pnpm verify
       - name: Get Playwright version
         id: playwright-version
         run: echo "version=$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
@@ -69,12 +73,6 @@ jobs:
       - name: Install Playwright system deps (cache hit)
         if: steps.playwright-cache.outputs.cache-hit == 'true'
         run: pnpm exec playwright install-deps chromium
-      - name: Lint
-        run: pnpm nx run-many --target=lint,lint-templates
-      - name: Build
-        run: pnpm run build:ci
-      - name: Test
-        run: pnpm nx run-many --target=test
       - name: E2E tests
         run: pnpm nx run examples-e2e:e2e -- --project=chromium
       - name: Rebuild production package

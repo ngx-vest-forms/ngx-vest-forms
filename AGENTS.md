@@ -22,7 +22,7 @@ This codebase is yours to shape and keep improving: follow the boy scout rule an
 
 ## Stops
 
-Carry a task through without a check-in while no step needs a decision. Stop and ask before a `cd.yml` dispatch with `dry_run=false`, a push to `master`, `beta`, `rc` or `release/**`, and a force-push.
+Carry a task through without a check-in while no step needs a decision. Stop and ask before a `cd.yml` dispatch that publishes (`dry_run=false`, or any dispatch on `release/v1.x` or `release/v2.x`, which have no dry run), a push to `master`, `beta`, `rc` or `release/**`, and a force-push.
 
 ## Library changes
 
@@ -32,14 +32,15 @@ Carry a task through without a check-in while no step needs a decision. Stop and
 4. Add or update tests.
 5. Update the docs and every skill or reference file that covers the feature.
 
-Done when `pnpm verify` passes: the format check, the skill checks, lint, the spec typecheck, the production library build and the unit tests. CI adds the browser and E2E tests; the `run-examples` skill has the local commands.
+Done when `pnpm verify` passes: the format check, the skill and workflow checks, lint, the typecheck of every spec, the production library build, the unit tests with the library coverage gate (`pnpm coverage:gaps` lists the uncovered lines when it fails) and the production examples build. CI adds the browser and E2E tests; the `run-examples` skill has the local commands.
 
-After a change, run `pnpm test:affected` (Vitest 5.1 `vitest run --since-last-run`) to run only the tests the change affects; run the full `pnpm test` once before you finish.
+After a change, run `pnpm check` (format check, typecheck, lint, affected tests). Do not make a red check green by weakening a test, skipping it, or lowering a threshold.
 
 Consumer-facing examples import from `'ngx-vest-forms'` and use only symbols in `public-api.ts`; `src/lib/**` paths are for library maintenance only.
 
 ## Gotchas
 
+- Lint fails on a new warning: `--max-warnings` in each `project.json` holds that project's current count. Fix the warning (`pnpm exec oxlint -c oxlint.config.ts <file>` shows it), and lower the number when you remove warnings.
 - Versions in `package.json` are hard limits. Code that needs a newer Angular, TypeScript, Vest or test-runner feature needs a stated reason in the PR.
 - The examples app mocks the people API in-app (`mockPeopleApiInterceptor`); it runs without a backend.
 - `pnpm check:skills` guards `.agents/skills/`, and its messages say how to fix a failure:
@@ -51,6 +52,7 @@ Consumer-facing examples import from `'ngx-vest-forms'` and use only symbols in 
 - This workspace has no Nx Cloud connection, so `monitor-ci` and the `nx-cloud-*` skills have nothing to read. Watch CI with `gh`.
 - The Nx MCP server (`nx_docs` in the block below) and the `ci-monitor-subagent` come from the `nx` Claude Code plugin (`nrwl/nx-ai-agents-config` marketplace). The repo doesn't enable it; enable `nx@nx-claude-plugins` in your `.claude/settings.local.json`, or read `pnpm nx <command> --help`.
 - The `angular-cli` MCP server (`.mcp.json`) finds no Angular workspace, because Nx replaces `angular.json`: its `list_projects` tool fails. Use its `search_documentation` and `get_best_practices` tools, and run targets with `pnpm nx`.
+- `nx.json` turns the Nx daemon off (`useDaemonProcess: false`). In a sandbox its file watcher gets no events, so a task hits a stale cache after a source edit and passes without running.
 - In a sandboxed agent: Nx needs its Unix sockets under `/tmp/.nx` and `~/.nx` ([Nx guide](https://nx.dev/docs/kb/nx-sandbox-unix-sockets)), `pnpm install` needs write access to the pnpm store, and the `test-browser` and `e2e` targets start a browser only outside the sandbox.
 - `context7.json` holds a public `pk_` key that Context7's library-claim flow asks you to commit; keep it tracked. The Context7 secret is the `ctx7sk-` API key, which stays in your MCP client config or `CONTEXT7_API_KEY`. The `Secret scan` step of `ci.yml` fails the build on a committed secret.
 
