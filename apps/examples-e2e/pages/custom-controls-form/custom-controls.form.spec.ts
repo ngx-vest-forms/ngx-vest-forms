@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from '../../fixtures';
 
 test.describe('Custom Controls Form', () => {
   test.beforeEach(async ({ page }) => {

@@ -67,9 +67,12 @@ class PackageConsumerComponent {
 }
 
 describe('validateRootForm integration', () => {
-  afterEach(() => TestBed.resetTestingModule());
+  afterEach(() => {
+    TestBed.resetTestingModule();
+    issueThirteenSuite.reset();
+  });
 
-  it('compiles correctly with NgxVestForms directives', async () => {
+  it('wires the public-API directives so the form turns valid once the Suite passes', async () => {
     await TestBed.configureTestingModule({
       imports: [PackageConsumerComponent],
     }).compileComponents();
@@ -78,6 +81,24 @@ describe('validateRootForm integration', () => {
     fixture.detectChanges();
     await TestBed.inject(ApplicationRef).whenStable();
 
-    expect(fixture.nativeElement).toBeTruthy();
+    const validText = () =>
+      (fixture.nativeElement as HTMLElement).querySelector('p')?.textContent;
+    const firstName = (fixture.nativeElement as HTMLElement).querySelector(
+      '#firstName'
+    ) as HTMLInputElement;
+
+    // The Suite rejects the empty first name; a valid one makes the form valid.
+    await vi.waitFor(() => {
+      fixture.detectChanges();
+      expect(validText()).toContain('Valid: false');
+    });
+
+    firstName.value = 'Ada';
+    firstName.dispatchEvent(new Event('input'));
+    await fixture.whenStable();
+    await vi.waitFor(() => {
+      fixture.detectChanges();
+      expect(validText()).toContain('Valid: true');
+    });
   });
 });

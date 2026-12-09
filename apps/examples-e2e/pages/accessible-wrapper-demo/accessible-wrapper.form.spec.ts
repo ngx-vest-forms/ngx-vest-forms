@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from '../../fixtures';
 import { fillAndBlur } from '../../helpers/form-helpers';
 
 test.describe('Accessible Wrapper Demo Form', () => {

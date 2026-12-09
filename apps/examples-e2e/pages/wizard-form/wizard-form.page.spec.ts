@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from '../../fixtures';
 import { fillAndBlur, getMainContentSidebar } from '../../helpers/form-helpers';
 import {
   clickPrevious,

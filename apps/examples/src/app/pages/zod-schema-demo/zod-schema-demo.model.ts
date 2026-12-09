@@ -15,7 +15,8 @@ export const zodSchemaDemoContract = z.object({
   firstName: z.string().optional(),
   lastName: z.string().optional(),
   email: z.string().optional(),
-  age: z.number().optional(),
+  // A cleared `<input type="number">` writes `null`, not `undefined`.
+  age: z.number().nullish(),
   address: z
     .object({
       street: z.string().optional(),

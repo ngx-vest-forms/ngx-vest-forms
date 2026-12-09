@@ -48,8 +48,9 @@ pnpm nx run examples-e2e:e2e -- --project=chromium pages/purchase-form/purchase.
 pnpm nx run examples-e2e:e2e -- --project=chromium --repeat-each=5 pages/wizard-form/wizard.form.spec.ts
 ```
 
-Retries: 0 locally, 2 on CI (`CI=true`). A test that passes only on retry is a
-flake to fix, not a pass.
+Retries: 0 locally, 2 on CI (`CI=true`). On CI `failOnFlakyTests` is on: a test
+that passes only on a retry still fails the run (the retry keeps the trace in
+the report). A flake is a defect to fix, not a pass.
 
 Nx caches the e2e target, so re-running with unchanged inputs replays the
 cached result. Pass `--skip-nx-cache` to force a real run.
@@ -58,6 +59,28 @@ The Nx Atomizer (one `e2e-ci--<spec path>` target per spec file) is off:
 `ciTargetName` is `""` in the `@nx/playwright` plugin options in `nx.json`.
 Nx runs those targets only with Nx Cloud, which this workspace does not use.
 To turn it on, connect Nx Cloud and set `ciTargetName` to `e2e-ci`.
+
+## NGX diagnostics
+
+Import `test` and `expect` from `fixtures.ts`, never `test` from
+`@playwright/test`. Lint fails when a spec imports `test` directly (the
+`no-restricted-imports` override in `oxlint.config.ts`); type imports such as
+`type Page` are fine.
+
+The fixture's auto fixture records every `[NGX-nnn]` console message of the
+test, on all pages of its context, and fails the test at the end when one was
+not allowed. A wrong control `name` or a missing `vestFormsViewProviders` fails
+here even when every assertion passes. Fix the page. When a page shows a
+diagnostic on purpose, allow its code with a reason for one test, a describe
+block or a file:
+
+```ts
+test.use({
+  allowedNgxDiagnostics: [
+    { code: 'NGX-103', reason: 'The demo shows a missing Dependent Field.' },
+  ],
+});
+```
 
 ## Writing assertions
 

@@ -178,27 +178,6 @@ class EmptyWrapperComponent {}
   template: `
     <form
       ngxVestForm
-      [formValue]="model()"
-      (formValueChange)="model.set($event)"
-    >
-      <ngx-control-wrapper>
-        <label for="firstName">First Name</label>
-        <input id="firstName" name="firstName" [ngModel]="model().firstName" />
-        <label for="lastName">Last Name</label>
-        <input id="lastName" name="lastName" [ngModel]="model().lastName" />
-      </ngx-control-wrapper>
-    </form>
-  `,
-})
-class MultipleControlsComponent {
-  model = signal({ firstName: '', lastName: '' });
-}
-
-@Component({
-  imports: [NgxVestForms],
-  template: `
-    <form
-      ngxVestForm
       [suite]="suite"
       [formValue]="model()"
       (formValueChange)="model.set($event)"
@@ -410,18 +389,15 @@ describe('ControlWrapperComponent', () => {
       expect(screen.getByText('Email is required')).toBeInTheDocument();
     });
 
-    it('should handle empty form gracefully', async () => {
+    it('should render projected content without messages when the wrapper has no control', async () => {
       await render(EmptyWrapperComponent);
-      expect(screen.getByText('Empty wrapper')).toBeInTheDocument();
-      const content = screen.getByText('Empty wrapper');
-      const wrapper = content.closest('.ngx-control-wrapper');
+      const wrapper = screen
+        .getByText('Empty wrapper')
+        .closest('.ngx-control-wrapper');
       expect(wrapper).toBeInTheDocument();
-    });
-
-    it('should handle multiple form controls in one wrapper', async () => {
-      await render(MultipleControlsComponent);
-      expect(screen.getByLabelText('First Name')).toBeInTheDocument();
-      expect(screen.getByLabelText('Last Name')).toBeInTheDocument();
+      expect(wrapper).not.toHaveClass('ngx-control-wrapper--invalid');
+      // The live regions stay empty: no message text besides the projected content.
+      expect(wrapper?.textContent?.trim()).toBe('Empty wrapper');
     });
   });
 
@@ -527,16 +503,13 @@ describe('ControlWrapperComponent', () => {
       );
 
       // Verify containers are queryable by their IDs
-      if (emailErrorContainer) {
-        expect(document.getElementById(emailErrorContainer.id)).toBe(
-          emailErrorContainer
-        );
-      }
-      if (usernameErrorContainer) {
-        expect(document.getElementById(usernameErrorContainer.id)).toBe(
-          usernameErrorContainer
-        );
-      }
+      // The `toHaveAttribute('id')` checks above fail when a container is null.
+      expect(document.getElementById(emailErrorContainer?.id ?? '')).toBe(
+        emailErrorContainer
+      );
+      expect(document.getElementById(usernameErrorContainer?.id ?? '')).toBe(
+        usernameErrorContainer
+      );
     });
 
     it('should associate error messages with form controls via aria-describedby', async () => {
@@ -557,24 +530,22 @@ describe('ControlWrapperComponent', () => {
         const describedBy = emailInput.getAttribute('aria-describedby');
         expect(describedBy).toBeTruthy();
 
-        if (describedBy) {
-          // Verify format of aria-describedby value
-          expect(describedBy).toMatch(
-            /^ngx-control-wrapper-(?:[\w-]+-)?\d+-error$/
-          );
-          expect(describedBy).not.toContain(' '); // Single ID, no spaces
+        // Verify format of aria-describedby value
+        expect(describedBy).toMatch(
+          /^ngx-control-wrapper-(?:[\w-]+-)?\d+-error$/
+        );
+        expect(describedBy).not.toContain(' '); // Single ID, no spaces
 
-          // Verify the error element has the matching ID
-          const errorElement = screen.getByText('Email is required');
-          // WCAG: Inline field-level errors use role="status" for non-disruptive announcement
-          const errorContainer = errorElement.closest('[role="status"]');
-          expect(errorContainer?.id).toBe(describedBy);
+        // Verify the error element has the matching ID
+        const errorElement = screen.getByText('Email is required');
+        // WCAG: Inline field-level errors use role="status" for non-disruptive announcement
+        const errorContainer = errorElement.closest('[role="status"]');
+        expect(errorContainer?.id).toBe(describedBy);
 
-          // Verify the referenced element actually exists in DOM
-          const referencedElement = document.getElementById(describedBy);
-          expect(referencedElement).toBe(errorContainer);
-          expect(referencedElement).toBeInTheDocument();
-        }
+        // Verify the referenced element actually exists in DOM
+        const referencedElement = document.getElementById(describedBy ?? '');
+        expect(referencedElement).toBe(errorContainer);
+        expect(referencedElement).toBeInTheDocument();
       });
     });
 
@@ -620,18 +591,17 @@ describe('ControlWrapperComponent', () => {
       await waitFor(() => {
         const describedBy = emailInput.getAttribute('aria-describedby');
         expect(describedBy).toBeTruthy();
-        if (!describedBy) return;
 
-        const tokens = describedBy.split(/\s+/).filter(Boolean);
+        const tokens = (describedBy ?? '').split(/\s+/).filter(Boolean);
         expect(tokens).toContain('email-hint');
 
         const wrapperErrorId = tokens.find((t) =>
           /^ngx-control-wrapper-(?:[\w-]+-)?\d+-error$/.test(t)
         );
         expect(wrapperErrorId).toBeTruthy();
-        if (wrapperErrorId) {
-          expect(document.getElementById(wrapperErrorId)).toBeInTheDocument();
-        }
+        expect(
+          document.getElementById(wrapperErrorId ?? '')
+        ).toBeInTheDocument();
       });
 
       // Make field valid again
@@ -1329,11 +1299,11 @@ describe('ControlWrapperComponent', () => {
       );
 
       // Verify the warning is associated with the input via aria-describedby
+      const warningId = warningContainer?.id ?? '';
+      expect(warningId).not.toBe('');
       await waitFor(() => {
         const describedBy = usernameInput.getAttribute('aria-describedby');
-        if (warningContainer) {
-          expect(describedBy).toContain(warningContainer.id);
-        }
+        expect(describedBy).toContain(warningId);
       });
     });
 
@@ -1367,10 +1337,9 @@ describe('ControlWrapperComponent', () => {
       );
 
       // Verify pending state is associated with input
+      // The id regex check above fails when the container is null or has no id.
       const describedBy = emailInput.getAttribute('aria-describedby');
-      if (pendingContainer?.id) {
-        expect(describedBy).toContain(pendingContainer.id);
-      }
+      expect(describedBy).toContain(pendingContainer?.id ?? '');
     });
 
     it('should handle multiple controls in one wrapper with proper ARIA associations', async () => {

@@ -1,9 +1,4 @@
-import {
-  expect,
-  type Locator,
-  type Page,
-  type ConsoleMessage,
-} from '@playwright/test';
+import { expect, type Locator, type Page } from '@playwright/test';
 
 /**
  * Validation polling configuration
@@ -497,45 +492,6 @@ export async function waitForFormProcessing(
       }
     )
     .toBe(true);
-}
-
-const NGX_DIAGNOSTIC_PATTERN =
-  /\[NGX-\d{3}\]|ValidationConfigBuilder:|validationConfig: timed out/;
-
-export type NgxDiagnosticCapture = {
-  readonly messages: string[];
-  readonly dispose: () => void;
-  readonly expectNoUnexpectedDiagnostics: (
-    allowedPatterns?: readonly RegExp[]
-  ) => void;
-};
-
-/**
- * Capture browser-side ngx-vest-forms development diagnostics during an E2E flow.
- * Use this around demo interactions that should follow recommended ownership and
- * wrapper patterns. Expected diagnostics can be allowed explicitly per test.
- */
-export function captureNgxVestDiagnostics(page: Page): NgxDiagnosticCapture {
-  const messages: string[] = [];
-  const onConsole = (message: ConsoleMessage): void => {
-    const text = message.text();
-    if (NGX_DIAGNOSTIC_PATTERN.test(text)) {
-      messages.push(text);
-    }
-  };
-
-  page.on('console', onConsole);
-
-  return {
-    messages,
-    dispose: () => page.off('console', onConsole),
-    expectNoUnexpectedDiagnostics: (allowedPatterns = []) => {
-      const unexpected = messages.filter(
-        (message) => !allowedPatterns.some((pattern) => pattern.test(message))
-      );
-      expect(unexpected).toEqual([]);
-    },
-  };
 }
 
 /**

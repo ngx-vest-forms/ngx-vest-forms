@@ -1,6 +1,5 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from '../../fixtures';
 import {
-  captureNgxVestDiagnostics,
   fillAndBlur,
   waitForFormProcessing,
   waitForValidationToSettle,
@@ -11,10 +10,9 @@ test.describe('Conditional Structure Demo Form', () => {
     await page.goto('/conditional-structure');
   });
 
-  test('should clear stale values when an input branch becomes static content without diagnostics', async ({
+  test('should clear stale values when an input branch becomes static content', async ({
     page,
   }) => {
-    const diagnostics = captureNgxVestDiagnostics(page);
     const contactName = page.getByLabel(/contact name/i);
     const deliveryMethod = page.getByRole('combobox', {
       name: /delivery method/i,
@@ -60,8 +58,6 @@ test.describe('Conditional Structure Demo Form', () => {
     await expect(shippingAddress).toBeEmpty();
 
     await waitForFormProcessing(page);
-    diagnostics.expectNoUnexpectedDiagnostics();
-    diagnostics.dispose();
   });
 
   test('should switch validation to the active branch after a structure change', async ({
