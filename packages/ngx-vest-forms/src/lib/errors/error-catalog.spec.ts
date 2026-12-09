@@ -196,11 +196,6 @@ describe('logWarning / logDiagnostic', () => {
     expect(String(warnSpy.mock.calls[0][0])).not.toContain('[formContract]');
   });
 
-  const logBoth = (): void => {
-    logWarning(NGX_VEST_FORMS_ERRORS.TYPE_MISMATCH, 'age', 'number', 'string');
-    logDiagnostic(NGX_VEST_FORMS_DIAGNOSTICS.ROOT_FORM_VALIDATION_ERROR, 'x');
-  };
-
   it('stays silent when ngDevMode is false (production)', () => {
     vi.stubGlobal('ngDevMode', false);
 
@@ -209,11 +204,20 @@ describe('logWarning / logDiagnostic', () => {
     expect(warnSpy).not.toHaveBeenCalled();
   });
 
-  it('logs when ngDevMode is undefined, as isDevMode() does', () => {
-    vi.stubGlobal('ngDevMode', undefined);
-
-    logBoth();
+  it('logs when ngDevMode is not defined, as isDevMode() does', () => {
+    const original: unknown = Reflect.get(globalThis, 'ngDevMode');
+    Reflect.deleteProperty(globalThis, 'ngDevMode');
+    try {
+      logBoth();
+    } finally {
+      Reflect.set(globalThis, 'ngDevMode', original);
+    }
 
     expect(warnSpy).toHaveBeenCalledTimes(2);
   });
 });
+
+function logBoth(): void {
+  logWarning(NGX_VEST_FORMS_ERRORS.TYPE_MISMATCH, 'age', 'number', 'string');
+  logDiagnostic(NGX_VEST_FORMS_DIAGNOSTICS.ROOT_FORM_VALIDATION_ERROR, 'x');
+}
