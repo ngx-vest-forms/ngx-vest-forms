@@ -10,8 +10,16 @@ import { defineConfig } from 'oxlint';
 // The type-aware `no-unsafe-*` family and the assertion rules are set
 // to `warn` here: this workspace allows `any` in utility and test code
 // (`no-explicit-any` was already a warning under the previous eslint
-// config), so they surface findings without blocking. Ratchet them to
-// error once the findings are worked off.
+// config), so they surface findings without blocking. Non-spec library
+// source already has none for four of them, so an override near the end
+// of this file sets those to `error` there. Ratchet the rest once the
+// findings are worked off.
+const LIBRARY_TEST_GLOBS = [
+  '**/*.spec.ts',
+  '**/*.stories.ts',
+  '**/testing/**/*.ts',
+];
+
 export default defineConfig({
   plugins: [
     'typescript',
@@ -135,11 +143,85 @@ export default defineConfig({
         'unicorn/no-thenable': 'off',
         'unicorn/no-useless-spread': 'warn',
         'import/no-unassigned-import': 'off',
-        'vitest/no-conditional-expect': 'off',
+        // oxlint owns these three rules; the ESLint test block turns them
+        // off so one problem is not reported twice.
+        'vitest/no-conditional-expect': 'error',
+        'vitest/expect-expect': [
+          'error',
+          { assertFunctionNames: ['expect', 'assert', 'expectTypeOf'] },
+        ],
+        'vitest/no-disabled-tests': 'error',
         'vitest/warn-todo': 'off',
         'typescript/no-extraneous-class': 'off', // fixture classes with statics
         'typescript/no-floating-promises': 'warn',
         'promise/no-callback-in-promise': 'warn',
+      },
+    },
+    {
+      // Non-spec library source: the type-safety rules that are `warn`
+      // elsewhere have no findings here, so they block the build. The
+      // spec/story/testing globs are excluded, so the test override above
+      // is unaffected, and the examples app stays at `warn`.
+      files: ['packages/ngx-vest-forms/src/**/*.ts'],
+      excludeFiles: LIBRARY_TEST_GLOBS,
+      rules: {
+        '@typescript-eslint/no-explicit-any': 'error',
+        '@typescript-eslint/no-non-null-assertion': 'error',
+        'typescript/no-unsafe-call': 'error',
+        'typescript/no-unsafe-member-access': 'error',
+        'typescript/switch-exhaustiveness-check': 'error',
+        // Library code stays silent; the dev-guarded loggers in
+        // `error-catalog.ts` are the one exception (next override).
+        'no-console': 'error',
+        // Timers go through `scheduleTimeout`, which clears them on
+        // destroy. The two files that own timers are allowed below.
+        'no-restricted-globals': [
+          'error',
+          {
+            name: 'setTimeout',
+            message:
+              'Use scheduleTimeout from utils/destroy-scheduler.ts so the timer is cleared on destroy.',
+          },
+          {
+            name: 'setInterval',
+            message:
+              'Do not poll in library code. If a timer is unavoidable, use scheduleTimeout from utils/destroy-scheduler.ts.',
+          },
+        ],
+      },
+    },
+    {
+      // The shared loggers are the only library code that may print.
+      files: ['packages/ngx-vest-forms/src/lib/errors/error-catalog.ts'],
+      rules: { 'no-console': 'off' },
+    },
+    {
+      // `scheduleTimeout` wraps `setTimeout`; the pending-state helpers own
+      // their debounce and minimum-display timers.
+      files: [
+        'packages/ngx-vest-forms/src/lib/utils/destroy-scheduler.ts',
+        'packages/ngx-vest-forms/src/lib/utils/pending-state.utils.ts',
+      ],
+      rules: { 'no-restricted-globals': 'off' },
+    },
+    {
+      // `test` from `apps/examples-e2e/fixtures.ts` fails a test on an
+      // unexpected `[NGX-nnn]` diagnostic. Playwright's own `test` skips that.
+      files: ['apps/examples-e2e/**/*.spec.ts'],
+      rules: {
+        'no-restricted-imports': [
+          'error',
+          {
+            paths: [
+              {
+                name: '@playwright/test',
+                importNames: ['test'],
+                message:
+                  'Import test from the fixtures.ts of apps/examples-e2e, so an unexpected NGX diagnostic fails the test.',
+              },
+            ],
+          },
+        ],
       },
     },
   ],

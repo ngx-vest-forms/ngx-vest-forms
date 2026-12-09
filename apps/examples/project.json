@@ -10,6 +10,11 @@
     }
   },
   "targets": {
+    "lint": {
+      "options": {
+        "args": ["--max-warnings=139"]
+      }
+    },
     "build": {
       "executor": "@angular/build:application",
       "defaultConfiguration": "production",

@@ -73,15 +73,14 @@ export default defineConfig([
       globals: vitest.environments.env.globals,
     },
     rules: {
-      'vitest/expect-expect': [
-        'warn',
-        { assertFunctionNames: ['expect', 'assert', 'expectTypeOf'] },
-      ],
-      'vitest/no-disabled-tests': 'warn',
+      // oxlint owns these three rules as errors (oxlint.config.ts test
+      // override). They stay off here so one problem is not reported twice.
+      'vitest/expect-expect': 'off',
+      'vitest/no-disabled-tests': 'off',
+      'vitest/no-conditional-expect': 'off',
       'vitest/no-focused-tests': 'error',
       'vitest/no-identical-title': 'error',
       'vitest/valid-expect': 'error',
-      'vitest/no-conditional-expect': 'off', // Allow conditional expects in tests
       '@angular-eslint/component-selector': 'off', // Allow test components without ngx prefix
       '@angular-eslint/directive-selector': 'off', // Allow test directives without ngx prefix
       '@typescript-eslint/no-explicit-any': 'off', // Allow any in tests

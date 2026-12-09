@@ -5,6 +5,11 @@
   "sourceRoot": "packages/ngx-vest-forms/src",
   "prefix": "lib",
   "targets": {
+    "lint": {
+      "options": {
+        "args": ["--max-warnings=346"]
+      }
+    },
     "build": {
       "executor": "@angular/build:ng-packagr",
       "options": {
