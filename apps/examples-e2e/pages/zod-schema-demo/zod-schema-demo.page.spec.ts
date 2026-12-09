@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from '../../fixtures';
 
 test('explains the Form Contract and links to the native Vest schema example', async ({
   page,

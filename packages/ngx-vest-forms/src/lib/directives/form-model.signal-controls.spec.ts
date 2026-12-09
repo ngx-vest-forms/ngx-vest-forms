@@ -163,9 +163,10 @@ describe('FormModelDirective with Signal Forms custom controls', () => {
     ]) {
       const asyncValidator = ngModel.asyncValidator;
       expect(asyncValidator).not.toBeNull();
-      if (asyncValidator) {
-        expect(ngModel.control.hasAsyncValidator(asyncValidator)).toBe(true);
-      }
+      expect(
+        asyncValidator !== null &&
+          ngModel.control.hasAsyncValidator(asyncValidator)
+      ).toBe(true);
     }
   });
 
@@ -330,9 +331,9 @@ describe('FormModelDirective with Signal Forms custom controls', () => {
         await requiredFixture.whenStable();
         const validator = ngModel.validator;
         expect(validator).not.toBeNull();
-        if (validator) {
-          expect(ngModel.control.hasValidator(validator)).toBe(true);
-        }
+        expect(
+          validator !== null && ngModel.control.hasValidator(validator)
+        ).toBe(true);
         expect(ngModel.control.errors?.['required']).toBe(true);
       },
       { interval: 5 }

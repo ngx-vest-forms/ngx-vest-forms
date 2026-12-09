@@ -24,6 +24,8 @@ export default defineConfig({
   forbidOnly: !!process.env['CI'],
   /* No retries locally, so a flaky test shows up instead of passing on a second attempt. CI keeps 2. */
   retries: process.env['CI'] ? 2 : 0,
+  /* A test that passes only on a retry is flaky: keep the retry so the report has its trace, but fail the run. */
+  failOnFlakyTests: !!process.env['CI'],
   /* GitHub's ubuntu-latest runners have 4 vCPUs. The tests mostly wait on debounced validation, so 3 workers leave one vCPU for the server. */
   ...(process.env['CI'] ? { workers: 3 } : {}),
   /* Reporter to use. See https://playwright.dev/docs/test-reporters */

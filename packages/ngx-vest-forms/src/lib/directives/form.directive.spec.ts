@@ -3111,7 +3111,9 @@ describe('FormDirective - Destroy-aware async scheduling', () => {
     vi.useRealTimers();
   });
 
-  it('destroying directive mid-async-validation produces no errors and no leaked timers', async () => {
+  it('destroying the directive during the validation debounce cancels the timer and runs no validation', async () => {
+    const suiteRuns = vi.fn();
+
     @Component({
       selector: 'test-destroy-mid-validation',
       imports: [NgxVestForms],
@@ -3134,6 +3136,7 @@ describe('FormDirective - Destroy-aware async scheduling', () => {
       formValue = signal({ username: '' });
       suite = signal(
         create((model: { username?: string } = {}) => {
+          suiteRuns();
           vestTest('username', 'Username is required', () => {
             enforce(model.username).isNotEmpty();
           });
@@ -3149,19 +3152,23 @@ describe('FormDirective - Destroy-aware async scheduling', () => {
     // Flush the zoneless scheduler's render timer without reaching the debounce
     await vi.advanceTimersByTimeAsync(0);
 
-    // Destroy the component before the debounce timer fires (validation in flight)
+    // Precondition: the debounce timer is waiting, so destroy lands before the Suite runs.
+    expect(vi.getTimerCount()).toBeGreaterThan(0);
+    const runsBeforeDestroy = suiteRuns.mock.calls.length;
+
     fixture.destroy();
 
-    // Advance timers past the debounce window - should NOT throw
-    expect(() => {
-      vi.advanceTimersByTime(500);
-    }).not.toThrow();
+    // Destroy must cancel the debounce timer, not just ignore its result.
+    expect(vi.getTimerCount()).toBe(0);
 
-    // Flush any remaining microtasks - should NOT throw
-    await Promise.resolve();
+    // A throwing timer callback would fail the test here.
+    await vi.advanceTimersByTimeAsync(500);
+    expect(suiteRuns).toHaveBeenCalledTimes(runsBeforeDestroy);
   });
 
-  it('validationInProgress Set is not leaked when directive destroyed before timeout fires', async () => {
+  it('destroying the directive during the validationConfig cooldown clears the cooldown timer', async () => {
+    const suiteRuns = vi.fn();
+
     @Component({
       selector: 'test-destroy-validation-config',
       imports: [NgxVestForms],
@@ -3186,28 +3193,30 @@ describe('FormDirective - Destroy-aware async scheduling', () => {
       validationConfig = { password: ['confirmPassword'] };
       suite = signal(
         create(
-          (_model: { password?: string; confirmPassword?: string } = {}) => {}
+          (_model: { password?: string; confirmPassword?: string } = {}) => {
+            suiteRuns();
+          }
         )
       );
-      readonly vestForm =
-        viewChild.required<FormDirective<Record<string, unknown>>>('vest');
     }
 
     const { fixture } = await render(TestDestroyValidationConfigComponent);
     const instance = fixture.componentInstance;
 
-    // Trigger validation config processing by changing the trigger field value
+    // Let the config pipeline fire so it starts its cooldown timer
+    // (the 100ms default config debounce plus the 500ms cooldown).
     instance.formValue.set({ password: 'changed', confirmPassword: '' });
-    // Flush the zoneless scheduler's render timer without reaching the debounce
-    await vi.advanceTimersByTimeAsync(0);
+    await vi.advanceTimersByTimeAsync(200);
+    expect(vi.getTimerCount()).toBeGreaterThan(0);
+    const runsBeforeDestroy = suiteRuns.mock.calls.length;
 
-    // Destroy before the VALIDATION_IN_PROGRESS_TIMEOUT_MS fires
     fixture.destroy();
 
-    // Advancing timers should NOT throw (the scheduleTimeout callback is suppressed)
-    expect(() => {
-      vi.advanceTimersByTime(1000);
-    }).not.toThrow();
+    // The cooldown timer must be cleared, so the Set it guards cannot leak.
+    expect(vi.getTimerCount()).toBe(0);
+
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(suiteRuns).toHaveBeenCalledTimes(runsBeforeDestroy);
   });
 });
 

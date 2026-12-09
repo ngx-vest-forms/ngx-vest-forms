@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from '../../fixtures';
 
 /**
  * A FormValueControl (seat stepper) and a FormCheckboxControl (switch) from

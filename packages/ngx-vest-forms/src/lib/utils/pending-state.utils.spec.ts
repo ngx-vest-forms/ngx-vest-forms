@@ -389,11 +389,17 @@ describe('pending-state.utils', () => {
         await vi.advanceTimersByTimeAsync(500);
         expect(result.showPendingMessage()).toBe(false);
 
-        // Cleanup (simulating ngOnDestroy)
-        result.cleanup();
+        // Start another validation, then destroy before the show delay elapses.
+        isPending.set(true);
+        await vi.advanceTimersByTimeAsync(100);
+        expect(vi.getTimerCount()).toBeGreaterThan(0);
 
-        // No errors should occur
-        await expect(vi.runAllTimersAsync()).resolves.not.toThrow();
+        // Cleanup (simulating ngOnDestroy) must cancel the waiting timer.
+        result.cleanup();
+        expect(vi.getTimerCount()).toBe(0);
+
+        await vi.runAllTimersAsync();
+        expect(result.showPendingMessage()).toBe(false);
       });
     });
 

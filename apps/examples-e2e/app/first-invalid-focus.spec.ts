@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from '../fixtures';
 
 /**
  * An empty submit moves focus to the first invalid field. These pages bind

@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from '../../fixtures';
 import { navigateToDateRangeAdapter } from '../../helpers/form-helpers';
 
 test('changes the date form and its explanation when the user changes approach with the keyboard', async ({

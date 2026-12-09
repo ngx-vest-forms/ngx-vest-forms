@@ -28,15 +28,10 @@ describe('getFormControlField function', () => {
         name: new FormControl('John'),
       }),
     });
-    const personalGroup = form.get('personal');
-    expect(personalGroup).not.toBeNull();
-    if (personalGroup) {
-      const nameControl = personalGroup.get('name');
-      expect(nameControl).not.toBeNull();
-      if (nameControl) {
-        expect(getFormControlField(form, nameControl)).toBe('personal.name');
-      }
-    }
+    // Typed `controls` access cannot be null, so the assertion always runs.
+    expect(
+      getFormControlField(form, form.controls.personal.controls.name)
+    ).toBe('personal.name');
   });
 
   it('should return correct field path for controls nested inside FormArray', () => {
@@ -48,11 +43,8 @@ describe('getFormControlField function', () => {
       ]),
     });
 
-    const nameControl = form.get('users.0.name');
-    expect(nameControl).not.toBeNull();
-    if (nameControl) {
-      expect(getFormControlField(form, nameControl)).toBe('users.0.name');
-    }
+    const nameControl = form.controls.users.at(0).controls.name;
+    expect(getFormControlField(form, nameControl)).toBe('users.0.name');
   });
 
   it('should not resolve a removed control through its stale parent', () => {
@@ -109,15 +101,9 @@ describe('getFormGroupField function', () => {
         }),
       }),
     });
-    const personalGroup = form.get('personal');
-    expect(personalGroup).not.toBeNull();
-    if (personalGroup) {
-      const contactGroup = personalGroup.get('contact');
-      expect(contactGroup).not.toBeNull();
-      if (contactGroup) {
-        expect(getFormGroupField(form, contactGroup)).toBe('personal.contact');
-      }
-    }
+    expect(
+      getFormGroupField(form, form.controls.personal.controls.contact)
+    ).toBe('personal.contact');
   });
 
   it('should return the indexed path for a FormGroup inside a FormArray', () => {
