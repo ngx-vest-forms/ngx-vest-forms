@@ -51,7 +51,8 @@ describe('Vest contract: overlapping runs', () => {
     expect(taken.isPending()).toBe(false);
   });
 
-  // Vest 6.3.4 and the 6.3.5 nightly of 2026-12-04. When this test fails, Vest
+  // https://github.com/ealush/vest/issues/1375, in Vest 6.3.4 and the 6.3.5
+  // nightly of 2026-12-04. When this test fails, Vest
   // has corrected the defect: delete this test and the two `isValid()` notes
   // about overlapping runs in `.agents/skills/vestjs/`.
   it('still reports the suite as invalid when no test fails (Vest defect)', async () => {
