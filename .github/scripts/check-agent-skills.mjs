@@ -8,8 +8,9 @@
 // - Upstream skills belong to their installer and carry no local edits:
 //   - skills-lock.json: installed with the `skills` CLI (Angular).
 //   - .agents/nx-skills-lock.json: installed with `nx configure-ai-agents`.
-//     That installer writes every Nx skill. The lock's `excluded` list names
-//     the ones this repo does not keep, and --write-nx-lock deletes them.
+//     That installer writes every Nx skill. The lock's `excluded` map names
+//     the ones this repo does not keep, with the reason for each, and
+//     --write-nx-lock deletes them.
 //   Each lock records the hash of `skills-lock.json` version 2 (`skills` CLI
 //   1.10): sha256 over each file's path, length and content, sorted by path,
 //   without `metadata.json`.
@@ -71,7 +72,6 @@ function isInternal(skillFile) {
 }
 
 const nxLock = JSON.parse(readFileSync(nxLockPath, 'utf8'));
-// Skill name → why this repo does not keep it.
 const nxExcluded = Object.keys(nxLock.excluded);
 
 if (process.argv.includes('--write-nx-lock')) {
