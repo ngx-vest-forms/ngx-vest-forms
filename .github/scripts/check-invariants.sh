@@ -74,7 +74,10 @@ if [ -n "$glossary_hits" ]; then
 fi
 
 # A snapshot without .git has no index to read; the file tree stands in.
-tracked=$(git ls-files 2>/dev/null || find . -type f -not -path './node_modules/*' -not -path './dist/*' | sed 's|^\./||')
+tracked=$(git ls-files 2>/dev/null || find . \
+  \( -name node_modules -o -name dist -o -name coverage -o -name tmp -o -name '.nx' \
+  -o -name '.angular' -o -name test-results -o -name playwright-report \) -prune \
+  -o -type f -print | sed 's|^\./||')
 
 stray_hits=$(printf '%s\n' "$tracked" | grep -iE \
   '(^|/)(\.?plans?|archives?|archived)/|(^|/)(PLAN|TODO)[^/]*\.md$' || true)
