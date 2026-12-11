@@ -11,6 +11,10 @@
 //     That installer writes every Nx skill. The lock's `excluded` map names
 //     the ones this repo does not keep, with the reason for each, and
 //     --write-nx-lock deletes them.
+//   - playwright-cli: installed with `npx playwright cli install --skills=agents`
+//     from the copy inside the installed playwright-core, which is its lock.
+//     A Playwright update that changes the skill fails this check until the
+//     skill is installed again.
 //   Each lock records the hash of `skills-lock.json` version 2 (`skills` CLI
 //   1.10): sha256 over each file's path, length and content, sorted by path,
 //   without `metadata.json`.
@@ -21,6 +25,7 @@
 //                    `pnpm nx configure-ai-agents --agents codex`
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -29,6 +34,7 @@ const skillsDir = path.join(root, '.agents/skills');
 const nxLockPath = path.join(root, '.agents/nx-skills-lock.json');
 const publicSkills = new Set(['ngx-vest-forms', 'vestjs']);
 const cliLocked = JSON.parse(readFileSync(path.join(root, 'skills-lock.json'), 'utf8')).skills;
+const playwrightSkill = 'playwright-cli';
 
 function collectFiles(baseDir, currentDir = baseDir) {
   return readdirSync(currentDir, { withFileTypes: true }).flatMap((entry) => {
@@ -88,7 +94,10 @@ if (process.argv.includes('--write-nx-lock')) {
   // came from the Nx installer.
   const nxSkills = skillNames.filter(
     (name) =>
-      !publicSkills.has(name) && !(name in cliLocked) && !isInternal(path.join(skillsDir, name, 'SKILL.md')),
+      !publicSkills.has(name) &&
+      !(name in cliLocked) &&
+      name !== playwrightSkill &&
+      !isInternal(path.join(skillsDir, name, 'SKILL.md')),
   );
   const lock = {
     source: 'nrwl/nx-ai-agents-config',
@@ -100,7 +109,18 @@ if (process.argv.includes('--write-nx-lock')) {
   process.exit(0);
 }
 
+const requireFromRoot = createRequire(path.join(root, 'package.json'));
+const playwrightCoreManifest = createRequire(requireFromRoot.resolve('playwright/package.json')).resolve(
+  'playwright-core/package.json',
+);
+const playwrightCoreVersion = JSON.parse(readFileSync(playwrightCoreManifest, 'utf8')).version;
+
 const upstream = {
+  [playwrightSkill]: {
+    hash: folderHash(path.join(path.dirname(playwrightCoreManifest), 'lib/tools/skills', playwrightSkill)),
+    source: `playwright-core ${playwrightCoreVersion}`,
+    restore: '`npx playwright cli install --skills=agents`',
+  },
   ...Object.fromEntries(
     Object.entries(cliLocked).map(([name, entry]) => [
       name,
