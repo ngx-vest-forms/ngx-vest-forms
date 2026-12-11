@@ -6,7 +6,7 @@ This codebase is yours to shape and keep improving: follow the boy scout rule an
 
 ## Pointers
 
-- Code that uses ngx-vest-forms or Vest: load the `ngx-vest-forms` and `vestjs` skills first. They hold the invariants (`[ngModel]` binding, `name` = Field Path, Vest 6 suite shape). `pnpm check:boundaries` enforces the template and import rules.
+- Code that uses ngx-vest-forms or Vest: load the `ngx-vest-forms` and `vestjs` skills first. They hold the invariants (`[ngModel]` binding, `name` = Field Path, Vest 6 suite shape). `pnpm check:boundaries` enforces the template rules and the declared library imports; `pnpm lint` enforces the import boundaries between the apps and the library.
 - Forms in this repo are template-driven with ngx-vest-forms by design. Angular's own guidance (the `angular-developer` skill, the `get_best_practices` tool) prefers Signal Forms for a new form; that preference does not apply here.
 - Project vocabulary: `GLOSSARY.md`. Past decisions and their reasons: `docs/adr/`.
 - A change to wrappers, ARIA association, submit focus, default styles or an examples page: follow the contributor rules in `ACCESSIBILITY.md`, and add any new barrier you find to its known limitations.
@@ -16,7 +16,8 @@ This codebase is yours to shape and keep improving: follow the boy scout rule an
   - you edit or review a file under `.agents/skills/`, or `pnpm check:skills` fails;
   - an Nx task passes without running, a socket or `pnpm install` permission error shows, or a browser does not start;
   - an Nx or Angular MCP tool is missing or fails;
-  - the secret scan fails, or you see the key in `context7.json`.
+  - the secret scan fails, or you see the key in `context7.json`;
+  - you prepare a release, or edit `.releaserc` or a workflow that publishes.
 
 ## Branches
 
