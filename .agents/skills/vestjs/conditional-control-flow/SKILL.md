@@ -30,9 +30,10 @@ Three questions decide most cases:
 
 - `suite.only(field)` is the short form of `suite.focus({ only: field })`. Both take one name or an array.
 - `skip` leaves out a field wherever it appears. `skipGroup` leaves out a named `group(...)`. `onlyGroup` runs the named groups and leaves out every test outside a group.
-- When modifiers conflict, the order is `skipGroup`, then `onlyGroup`, then `skip`, then `only`.
+- Conflicts between groups follow the docs: `skipGroup` wins over `onlyGroup` for the same group, and `only` or `skip` together with `onlyGroup` applies inside that group.
+- For one field in both `only` and `skip`, the docs say `skip` wins, and Vest 6.3.4 runs the field. Keep a field out of one of the two lists.
 - A focus applies to the next `run()` only.
-- In a schema suite, a focused run validates only the focused part of the schema. Vest 6.3.4 drops the earlier schema errors of the other fields, and the docs describe a later release that keeps them. Decide a submit from a full `suite.run(data)`, which is correct in both.
+- In a schema suite, a focused run validates only the focused part of the schema. Vest 6.3.4 drops the earlier schema error of another field when no test of that field fails, and the docs describe a release that keeps it. Decide a submit from a full `suite.run(data)`, which is correct in both.
 
 ## Dependent fields
 
@@ -85,8 +86,6 @@ export const orderSuite = create((data: Order) => {
 
 An optional field that no run has tested counts as valid, whatever its value. A focused run on another field therefore accepts a prefilled, invalid optional field; the full run on submit tests it.
 
-## Answer shape
-
-State what happens to validity first, then show the primitive next to the tests it controls.
+## Docs
 
 The docs for each primitive are linked from the "Writing Your Suite" section of [`https://vestjs.dev/llms.txt`](https://vestjs.dev/llms.txt); the guides `focused-validation`, `dependent-fields`, `conditional-sections` and `multi-step-workflows` under `https://vestjs.dev/docs/guides/` show full flows.

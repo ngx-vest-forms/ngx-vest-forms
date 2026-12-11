@@ -12,7 +12,7 @@ Vest validates with a suite of named tests and keeps the result of every field b
 
 ## 1. Pin the installed version
 
-Before writing code, read the `version` field of `node_modules/vest/package.json`. When dependencies are not installed yet, use the `vest` range in the project's `package.json`. The step is done when you know which branch applies.
+Before writing code, read the `version` field of `node_modules/vest/package.json`. When dependencies are not installed yet, use the `vest` range in the project's `package.json`.
 
 | Installed            | Branch                                                                                                                                                                                                                                                                                                                               |
 | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -37,18 +37,18 @@ Before writing code, read the `version` field of `node_modules/vest/package.json
 
 The authority for which exports and methods exist is the installed type declarations: the file named by the `types` field of `node_modules/vest/package.json`. The docs describe a newer state than the published package and sometimes differ from it. Example: the docs import `compose` from `'vest'`, and Vest 6.3.4 exports it only from `n4s`. When a doc sample fails to compile or behaves differently, trust the installed package and say so.
 
-For the docs, start from the index [`https://vestjs.dev/llms.txt`](https://vestjs.dev/llms.txt), which lists every page. The problem-first guides live under `https://vestjs.dev/docs/guides/`.
+For the docs, start from the index [`https://vestjs.dev/llms.txt`](https://vestjs.dev/llms.txt), which lists every page. Vest's own short guide for agents is [`https://vestjs.dev/llms-consumer.txt`](https://vestjs.dev/llms-consumer.txt); it has no notes on where the published package differs. The problem-first guides live under `https://vestjs.dev/docs/guides/`.
 
 ## 3. Hold the invariants
 
-Every answer and code sample follows these. When the user's code breaks one, correct it before anything else.
+When the user's code breaks one of these, correct it before anything else.
 
 1. **Suite object.** `create((data) => { ... })` returns a suite. Run it with `suite.run(data)`.
 2. **Focus at the call site.** A UI event runs `suite.only(field).run(data)` or `suite.focus({ only, skip, onlyGroup, skipGroup }).run(data)`. A focus applies to the next run only, and the other fields keep their stored results. `only()` and `skip()` inside the callback are for inclusion that business data decides.
-3. **`suite.run()` is stateful.** `suite.reset()` starts a new form; `suite.resetField(field)` clears one field and cancels its pending async tests; `suite.remove(field)` drops a field that no longer exists. `suite.runStatic(data)` is the stateless run for servers, scripts and unit tests.
+3. **`suite.run()` is stateful.** `suite.reset()` starts a new form; `suite.resetField(field)` clears one field and cancels its pending async tests; `suite.remove(field)` drops a field that no longer exists. `suite.runStatic(data)` is the run for servers, scripts and unit tests: it ignores the stored results. It also replaces what `suite.get()` returns, so read the result that it returns.
 4. **Read validation state from the result.** `hasErrors`, `getErrors`, `isPending` and `isTested(field)` replace hand-kept error and pending flags. `isValid()` is also `false` while a required test is untested or pending, so show messages from `hasErrors`. Dirty and touched state belong to the form, outside the suite.
 5. **Declarative conditions.** `skipWhen`, `omitWhen`, `include(...).when(...)` and `optional` replace `if` branches around tests. `omitWhen` is the one that stops an inactive section from counting toward validity.
-6. **Cancellable async tests.** The test takes `{ signal }` and passes it to the request. Vest aborts that signal when the same test runs again. Completion is `await suite.run(data)`, `suite.afterEach(cb)` or `suite.afterField(field, cb)`.
+6. **Cancellable async tests.** The test takes `{ signal }` and passes it to the request. Vest aborts that signal when the same test runs again. Completion is `await suite.run(data)`, `suite.afterEach(cb)` or `suite.afterField(field, cb)`. In Vest 6.3.4, a run that starts while an async test of an earlier run is pending settles with `isValid()` `false`, even when no test fails. Before a submit, `await` the pending run, then run.
 7. **Warnings.** A warning leaves its field valid. Call `warn()` before the first `await` in the test body; for a severity decided after an `await`, take the setter from `useWarn()` first.
 8. **Schema suites.** `create((data) => { ... }, enforce.shape({ ... }))` validates and parses the input before the tests run. When the schema fails, the tests still run and the callback gets the raw input, so a test must tolerate a value of the wrong type. A focused run validates and parses only the focused part of the schema, so decide a submit, and read `result.value`, from a full `suite.run(data)`.
 
