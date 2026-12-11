@@ -35,8 +35,11 @@ protected onDeliveryChange(method: 'ship' | 'pickup'): void {
   );
   if (method === 'pickup') {
     this.vestForm().removeField('shippingAddress');
+    // The address group is gone after the next render, not before it.
+    afterNextRender(() => this.vestForm().triggerFormValidation(), {
+      injector: this.injector,
+    });
   }
-  this.vestForm().triggerFormValidation();
 }
 ```
 
@@ -44,5 +47,4 @@ protected onDeliveryChange(method: 'ship' | 'pickup'): void {
 
 ## References
 
-- [`FIELD-CLEARING-UTILITIES.md`](https://github.com/ngx-vest-forms/ngx-vest-forms/blob/master/docs/FIELD-CLEARING-UTILITIES.md)
-- [`STRUCTURE_CHANGE_DETECTION.md`](https://github.com/ngx-vest-forms/ngx-vest-forms/blob/master/docs/STRUCTURE_CHANGE_DETECTION.md)
+- [`DYNAMIC-FORMS.md`](https://github.com/ngx-vest-forms/ngx-vest-forms/blob/master/docs/DYNAMIC-FORMS.md)

@@ -25,8 +25,15 @@ import {
   type NgxSubmitSettledEvent,
   type NgxVestSuite,
 } from 'ngx-vest-forms';
+import { create, enforce, test } from 'vest';
 
 type CheckoutFormModel = NgxDeepPartial<{ email: string }>;
+
+const checkoutSuite: NgxVestSuite<CheckoutFormModel> = create((model) => {
+  test('email', 'Email is required', () => {
+    enforce(model.email).isNotBlank();
+  });
+});
 
 @Component({
   selector: 'app-checkout',
@@ -68,27 +75,36 @@ export class CheckoutComponent {
 When one external button submits several child forms, wait for each form's `submitSettled` output before checking validity and calling `clearSubmittedState()`. Submit-time dependent revalidation (`validationConfig`), submit-mode `ROOT_FORM` checks, and async Vest validators settle asynchronously after `onSubmit()`, so reading `form.formState().valid` synchronously right after `onSubmit()` can observe stale validity:
 
 ```ts
+import { Component, signal } from '@angular/core';
 import { outputToObservable } from '@angular/core/rxjs-interop';
 import { firstValueFrom, take } from 'rxjs';
+import type { FormDirective } from 'ngx-vest-forms';
 
-async submitAll(): Promise<void> {
-  const forms = this.submitForms();
+@Component({ selector: 'app-multi-form-submit', template: '' })
+export class MultiFormSubmitComponent {
+  protected readonly submitForms = signal<
+    ReadonlyArray<FormDirective<Record<string, unknown>>>
+  >([]);
 
-  const settled = forms.map((form) =>
-    firstValueFrom(outputToObservable(form.submitSettled).pipe(take(1)))
-  );
+  async submitAll(): Promise<void> {
+    const forms = this.submitForms();
 
-  for (const form of forms) {
-    form.ngForm.onSubmit(new Event('submit'));
-  }
+    const settled = forms.map((form) =>
+      firstValueFrom(outputToObservable(form.submitSettled).pipe(take(1)))
+    );
 
-  await Promise.all(settled);
-  if (!forms.every((form) => form.formState().valid)) {
-    return;
-  }
+    for (const form of forms) {
+      form.ngForm.onSubmit(new Event('submit'));
+    }
 
-  for (const form of forms) {
-    form.clearSubmittedState();
+    await Promise.all(settled);
+    if (!forms.every((form) => form.formState().valid)) {
+      return;
+    }
+
+    for (const form of forms) {
+      form.clearSubmittedState();
+    }
   }
 }
 ```

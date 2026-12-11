@@ -16,15 +16,12 @@ For most forms, save drafts on blur even when fields are incomplete, and keep bl
 `(fieldBlur)` emits whenever a named control inside `<form ngxVestForm>` loses focus:
 
 ```ts
-type NgxFieldBlurEvent<T> = {
-  field: string;
-  value: unknown;
-  formValue: T | null;
-  dirty: boolean;
-  touched: boolean;
-  valid: boolean;
-  pending: boolean;
-};
+import type { NgxFieldBlurEvent } from 'ngx-vest-forms';
+
+type DraftFormModel = { title: string; notes: string };
+
+// The `(fieldBlur)` output emits this event. Its fields are listed below.
+export type DraftBlurEvent = NgxFieldBlurEvent<DraftFormModel>;
 ```
 
 `field` is the control's full dotted path, including controls inside dynamic `[ngModelGroup]` bindings and custom controls whose inner input blurs.
@@ -97,14 +94,22 @@ When persisting the whole `event.formValue`, gate on whole-form validity (`this.
 import { viewChild } from '@angular/core';
 import { FormDirective, type NgxFieldBlurEvent } from 'ngx-vest-forms';
 
-private readonly vestForm = viewChild.required(FormDirective<DraftFormModel>);
+type DraftFormModel = { title: string; notes: string };
 
-protected handleFieldBlur(event: NgxFieldBlurEvent<DraftFormModel>): void {
-  if (!event.formValue || !event.dirty || !this.vestForm().formState().valid) {
-    return;
+export class DraftFormComponent {
+  private readonly vestForm = viewChild.required(FormDirective<DraftFormModel>);
+
+  protected handleFieldBlur(event: NgxFieldBlurEvent<DraftFormModel>): void {
+    if (!event.formValue || !event.dirty || !this.vestForm().formState().valid) {
+      return;
+    }
+
+    this.saveDraft(event.formValue);
   }
 
-  this.saveDraft(event.formValue);
+  private saveDraft(draft: DraftFormModel): void {
+    console.log('draft saved', draft);
+  }
 }
 ```
 
@@ -119,7 +124,12 @@ When editing field A makes field B required, you usually want field B to become 
 Pair `[validationConfig]` with the default `'on-blur-or-submit'` error display mode on `<ngx-control-wrapper>`:
 
 ```ts
-protected readonly validationConfig = createValidationConfig<FormModel>()
+import { createValidationConfig, type NgxDeepPartial } from 'ngx-vest-forms';
+
+type FormModel = NgxDeepPartial<{ quantity: number; quantityJustification: string }>;
+
+// Bind this map to `[validationConfig]` in your component:
+export const orderValidationConfig = createValidationConfig<FormModel>()
   .whenChanged('quantity', 'quantityJustification')
   .build();
 ```

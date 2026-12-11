@@ -43,8 +43,8 @@ export const signupSuite: NgxVestSuite<SignupModel> = create((model) => {
   });
 });
 
-// In your component:
-protected readonly validationConfig = createValidationConfig<SignupModel>()
+// Bind this map to `[validationConfig]` in your component:
+export const signupValidationConfig = createValidationConfig<SignupModel>()
   .bidirectional('password', 'confirmPassword')
   .whenChanged('age', 'emergencyContact')
   .build();
@@ -66,8 +66,10 @@ Use `whenChanged` for one-way dependencies (such as `age` to `emergencyContact`)
 Use `ngxValidateRootForm` and `ROOT_FORM` when a rule spans multiple fields and belongs to the whole form rather than any one input (for example, "provide at least one contact method" or "billing and shipping addresses must differ").
 
 ```ts
-import { ROOT_FORM, type NgxVestSuite } from 'ngx-vest-forms';
+import { ROOT_FORM, type NgxDeepPartial, type NgxVestSuite } from 'ngx-vest-forms';
 import { create, enforce, test } from 'vest';
+
+type ContactModel = NgxDeepPartial<{ email: string; phone: string }>;
 
 export const contactSuite: NgxVestSuite<ContactModel> = create((model) => {
   test(ROOT_FORM, 'At least one contact method is required', () => {
@@ -78,6 +80,7 @@ export const contactSuite: NgxVestSuite<ContactModel> = create((model) => {
 
 Expose `ROOT_FORM` on the component class so the template can read `errors()[ROOT_FORM]`:
 
+<!-- snippet-check: fragment two class fields; they belong in the component class body -->
 ```ts
 protected readonly ROOT_FORM = ROOT_FORM;
 protected readonly errors = signal<Record<string, string[]>>({});
@@ -114,12 +117,22 @@ protected readonly errors = signal<Record<string, string[]>>({});
 With `ngxVestForm`, listen to `(submitSettled)` to decide whether to submit:
 
 ```ts
-protected onSubmit(event: NgxSubmitSettledEvent<ContactModel>): void {
-  if (!event.valid) {
-    return;
+import type { NgxDeepPartial, NgxSubmitSettledEvent } from 'ngx-vest-forms';
+
+type ContactModel = NgxDeepPartial<{ email: string; phone: string }>;
+
+class ContactFormComponent {
+  protected onSubmit(event: NgxSubmitSettledEvent<ContactModel>): void {
+    if (!event.valid) {
+      return;
+    }
+
+    this.save(event.value);
   }
 
-  this.save(event.value);
+  private save(contact: ContactModel | null): void {
+    console.log('saved', contact);
+  }
 }
 ```
 
@@ -135,20 +148,34 @@ When a template switches between form controls and static content (such as repla
 Always clear hidden values inside `(formValueChange)`, not in a separate `(ngModelChange)` handler alongside `(formValueChange)` (which causes `NGX-100` same-tick sync conflicts):
 
 ```ts
-import { viewChild } from '@angular/core';
+import { afterNextRender, inject, Injector, signal, viewChild } from '@angular/core';
 import { clearFieldsWhen, FormDirective } from 'ngx-vest-forms';
 
-private readonly vestForm = viewChild(FormDirective<DynamicFormModel>);
+// typeA renders the fieldA input; typeB renders static content.
+type DynamicFormModel = { type: 'typeA' | 'typeB'; fieldA?: string };
 
-protected handleFormChange(value: DynamicFormModel): void {
-  const next = clearFieldsWhen(value, {
-    fieldA: value.type !== 'typeA',
-  });
-  if (value.type !== 'typeA') {
-    this.vestForm()?.removeField('fieldA');
+class DynamicFormComponent {
+  private readonly vestForm = viewChild(FormDirective<DynamicFormModel>);
+  private readonly injector = inject(Injector);
+  protected readonly formValue = signal<DynamicFormModel>({ type: 'typeA' });
+
+  protected handleFormChange(value: DynamicFormModel): void {
+    // This handler runs on every edit; only a switch of `type` changes the structure.
+    const structureChanged = value.type !== this.formValue().type;
+    const next = clearFieldsWhen(value, {
+      fieldA: value.type !== 'typeA',
+    });
+    if (value.type !== 'typeA') {
+      this.vestForm()?.removeField('fieldA');
+    }
+    this.formValue.set(next);
+    if (structureChanged) {
+      // After the render, so the removed control is out of the form.
+      afterNextRender(() => this.vestForm()?.triggerFormValidation(), {
+        injector: this.injector,
+      });
+    }
   }
-  this.formValue.set(next);
-  this.vestForm()?.triggerFormValidation();
 }
 ```
 
@@ -176,6 +203,5 @@ With the default `'on-blur-or-submit'` error display mode, standard `(ngSubmit)`
 ## Related guides
 
 - [ValidationConfig builder](./VALIDATION-CONFIG-BUILDER.md)
-- [Structure change detection](./STRUCTURE_CHANGE_DETECTION.md)
-- [Field clearing utilities](./FIELD-CLEARING-UTILITIES.md)
+- [Dynamic forms](./DYNAMIC-FORMS.md)
 - [Auto-save on blur](./AUTO-SAVE-ON-BLUR.md)

@@ -40,6 +40,7 @@ Set a global default with `NGX_WARNING_DISPLAY_MODE_TOKEN`.
 
 Controls the delay before showing the pending message and how long it stays visible once shown:
 
+<!-- snippet-check: fragment value of the pendingDebounce input, not a statement -->
 ```ts
 { showAfter: 500, minimumDisplay: 500 } // default
 ```

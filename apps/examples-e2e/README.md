@@ -74,6 +74,7 @@ here even when every assertion passes. Fix the page. When a page shows a
 diagnostic on purpose, allow its code with a reason for one test, a describe
 block or a file:
 
+<!-- snippet-check: fragment option of the E2E test fixture; the fixture's own setup declares it -->
 ```ts
 test.use({
   allowedNgxDiagnostics: [

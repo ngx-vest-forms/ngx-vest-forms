@@ -205,19 +205,22 @@ Always render the **display signals** (`shouldShowErrors`, `errors`, `shouldShow
 To avoid flashing "Validating…" on fast async validators:
 
 ```ts
-type DebouncedPendingStateOptions = {
-  showAfter?: number; // Default: 200ms in utility (500ms in built-in wrappers)
-  minimumDisplay?: number; // Default: 500ms
+import type {
+  DebouncedPendingStateOptions,
+  DebouncedPendingStateOptionsInput,
+  DebouncedPendingStateResult,
+} from 'ngx-vest-forms';
+
+// `showAfter` defaults to 200ms in the utility (500ms in built-in wrappers).
+// `minimumDisplay` defaults to 500ms.
+export const pendingOptions: DebouncedPendingStateOptions = {
+  showAfter: 500,
+  minimumDisplay: 500,
 };
 
-type DebouncedPendingStateOptionsInput =
-  | DebouncedPendingStateOptions
-  | Signal<DebouncedPendingStateOptions>;
-
-type DebouncedPendingStateResult = {
-  showPendingMessage: Signal<boolean>;
-  cleanup: () => void;
-};
+// The utility accepts plain options or a signal of them.
+export type PendingOptionsInput = DebouncedPendingStateOptionsInput;
+export type PendingResult = DebouncedPendingStateResult;
 ```
 
 - On built-in `<ngx-control-wrapper>` and `<ngx-form-group-wrapper>`, configure timings via `[pendingDebounce]="{ showAfter: 300, minimumDisplay: 500 }"` (default `{ showAfter: 500, minimumDisplay: 500 }`) and translate the label via `NGX_PENDING_LABEL`.
@@ -256,8 +259,14 @@ In Angular 22.2, `NgModel`'s custom-control path does not attach `NG_VALIDATORS`
 Keep every rule in your Vest suite. In particular, on a `FormCheckboxControl`, Angular's `required` attribute does **not** mean "must be checked" (because `CheckboxRequiredValidator` only matches `input[type=checkbox]`). Write a Vest test instead:
 
 ```ts
-test('acceptTerms', 'Accept the terms to continue', () => {
-  enforce(model.acceptTerms).equals(true);
+import { create, enforce, test } from 'vest';
+
+type TermsModel = { acceptTerms: boolean };
+
+export const termsSuite = create((model: TermsModel) => {
+  test('acceptTerms', 'Accept the terms to continue', () => {
+    enforce(model.acceptTerms).equals(true);
+  });
 });
 ```
 

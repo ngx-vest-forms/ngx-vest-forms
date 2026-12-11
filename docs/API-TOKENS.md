@@ -38,7 +38,7 @@ Default: `NGX_VALIDATION_CONFIG_DEBOUNCE_DEFAULT` (`100` ms). Named presets are 
 ### Usage
 
 ```ts
-import { ApplicationConfig } from '@angular/core';
+import type { ApplicationConfig } from '@angular/core';
 import {
   NGX_VALIDATION_CONFIG_DEBOUNCE_TOKEN,
   NGX_VALIDATION_DEBOUNCE_PRESETS,
@@ -91,7 +91,9 @@ import {
   provideFormContract,
   type NgxDeepPartial,
   type NgxDeepRequired,
+  type NgxVestSuite,
 } from 'ngx-vest-forms';
+import { create, enforce, test } from 'vest';
 
 type ProfileFormModel = NgxDeepPartial<{
   email: string;
@@ -102,6 +104,12 @@ const profileContract: NgxDeepRequired<ProfileFormModel> = {
   email: '',
   profile: { firstName: '' },
 };
+
+const profileValidationSuite: NgxVestSuite<ProfileFormModel> = create((model) => {
+  test('email', 'Email is required', () => {
+    enforce(model.email).isNotBlank();
+  });
+});
 
 @Component({
   selector: 'app-profile-form',
@@ -129,6 +137,7 @@ export class ProfileFormComponent {
 
 ### Factory provider
 
+<!-- snippet-check: fragment one entry of a providers array; the array belongs to a component or app config -->
 ```ts
 providers: [
   provideFormContractFactory(
@@ -148,12 +157,16 @@ providers: [
 Sets the default `errorDisplayMode` for `<ngx-control-wrapper>`, `<ngx-form-group-wrapper>`, and `FormErrorDisplayDirective`.
 
 ```ts
-type NgxErrorDisplayMode =
-  | 'on-blur-or-submit'
-  | 'on-blur'
-  | 'on-submit'
-  | 'on-dirty'
-  | 'always';
+import type { NgxErrorDisplayMode } from 'ngx-vest-forms';
+
+// Every value that the type accepts:
+export const errorDisplayModes: readonly NgxErrorDisplayMode[] = [
+  'on-blur-or-submit',
+  'on-blur',
+  'on-submit',
+  'on-dirty',
+  'always',
+];
 ```
 
 | Mode | Behavior |
@@ -181,11 +194,15 @@ The legacy `SC_ERROR_DISPLAY_MODE_TOKEN` was removed in v3.0.0.
 Sets the default `warningDisplayMode` for `<ngx-control-wrapper>`, `<ngx-form-group-wrapper>`, and `FormErrorDisplayDirective`.
 
 ```ts
-type NgxWarningDisplayMode =
-  | 'on-validated-or-touch'
-  | 'on-touch'
-  | 'on-dirty'
-  | 'always';
+import type { NgxWarningDisplayMode } from 'ngx-vest-forms';
+
+// Every value that the type accepts:
+export const warningDisplayModes: readonly NgxWarningDisplayMode[] = [
+  'on-validated-or-touch',
+  'on-touch',
+  'on-dirty',
+  'always',
+];
 ```
 
 | Mode | Behavior |
@@ -215,24 +232,25 @@ Sets the pending text shown by `<ngx-control-wrapper>` and `<ngx-form-group-wrap
 Provide a static string for `$localize` or a `Signal<string>` for runtime language switches:
 
 ```ts
-import { computed, inject } from '@angular/core';
+import { computed, inject, type Provider } from '@angular/core';
 import { NGX_PENDING_LABEL } from 'ngx-vest-forms';
+import { TranslationService } from './translation.service';
 
 // Static translation
-providers: [
-  { provide: NGX_PENDING_LABEL, useValue: $localize`Validating…` },
-]
+export const staticPendingLabel: Provider[] = [
+  { provide: NGX_PENDING_LABEL, useValue: 'Validating…' },
+];
 
 // Reactive runtime language switch
-providers: [
+export const reactivePendingLabel: Provider[] = [
   {
     provide: NGX_PENDING_LABEL,
     useFactory: () => {
-      const i18n = inject(TranslationService);
+      const i18n = inject<TranslationService>(TranslationService);
       return computed(() => i18n.translate('form.validating'));
     },
   },
-]
+];
 ```
 
 Provide it on a specific component to customize one form (for example `'Checking availability…'` in `/async-username`).
@@ -248,6 +266,7 @@ Overrides the deep-equality comparator that `FormDirective` uses for `formValueC
 
 Override this token only when you have a measured reason (such as swapping in `dequal/lite` for bundle size, ignoring domain-specific keys, or instrumenting emissions in tests):
 
+<!-- snippet-check: fragment imports dequal, a package this workspace does not install -->
 ```ts
 import { dequal } from 'dequal/lite';
 import { NGX_EQUALITY_FN } from 'ngx-vest-forms';
@@ -262,7 +281,7 @@ providers: [
 ## Combined application config example
 
 ```ts
-import { ApplicationConfig } from '@angular/core';
+import type { ApplicationConfig } from '@angular/core';
 import {
   NGX_ERROR_DISPLAY_MODE_TOKEN,
   NGX_PENDING_LABEL,

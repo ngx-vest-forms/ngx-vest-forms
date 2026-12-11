@@ -154,6 +154,7 @@ export class OrderFormComponent {
 
 Every level in the component tree that renders form controls must include `viewProviders: [vestFormsViewProviders]`:
 
+<!-- snippet-check: fragment two component excerpts; their imports and ContactModel are not shown -->
 ```ts
 @Component({
   selector: 'app-phone-input',
@@ -207,6 +208,7 @@ export class ContactFormComponent {
 
 When `@if` hides a child component, clear its hidden slice inside `(formValueChange)` and call `vestForm().removeField(path)` for any removed fields so Vest 6's stateful suite does not retain stale errors or warnings for unmounted controls:
 
+<!-- snippet-check: fragment component excerpt; CheckoutFormModel, checkoutSuite and AddressFormComponent are not defined in this block -->
 ```ts
 @Component({
   selector: 'app-checkout-form',
@@ -286,3 +288,21 @@ If a child component needs an auxiliary input (such as a filter box or an "add i
 
 - **Controls missing from `formValue` or parent validity stays `VALID`:** Add `viewProviders: [vestFormsViewProviders]` to the child component (and any intermediate wrapper components between it and `<form ngxVestForm>`).
 - **Child controls do not validate:** Verify that the Vest `test()` field paths include every enclosing `ngModelGroup` name (for example `billingAddress.street`, not `street`).
+
+## Do I need `#group="ngModelGroup"` with wrappers?
+
+No. Template references like `#group="ngModelGroup"` are standard Angular template-driven forms features and are optional.
+
+Add a template reference only when you need direct access to the group's state in the template (for example disabling a section button while `billingGroup.pending || billingGroup.invalid`). For group containers, use `<ngx-form-group-wrapper ngModelGroup="...">` so ARIA attributes are not stamped onto child inputs.
+
+```html
+<ngx-form-group-wrapper ngModelGroup="addresses">
+  <ngx-form-group-wrapper ngModelGroup="billing" #billingGroup="ngModelGroup">
+    <!-- child controls -->
+  </ngx-form-group-wrapper>
+
+  <button type="button" [disabled]="billingGroup.pending || billingGroup.invalid">
+    Save billing address
+  </button>
+</ngx-form-group-wrapper>
+```

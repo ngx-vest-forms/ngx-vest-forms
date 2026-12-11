@@ -9,6 +9,7 @@ reaching for an external schema library. The schema is built with Vest's own
 `n4s/enforce` primitives (`enforce.shape`, `enforce.optional`, `enforce.isString`,
 `enforce.isNumber`) and passed directly as the second argument to `create()`:
 
+<!-- snippet-check: fragment placeholder body; the page's suite holds the rules -->
 ```ts
 create((model) => {
   /* test() rules */

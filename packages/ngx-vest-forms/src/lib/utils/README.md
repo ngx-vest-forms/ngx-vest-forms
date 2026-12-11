@@ -122,8 +122,10 @@ setValueAtPath(model, 'addresses[0].street', 'Main St');
 Collects all enabled Vest-shaped control errors and warnings from an Angular `AbstractControl` into `{ errors, warnings }` (`NgxFormErrorsByPath`), keyed by dotted field path (including numeric array indices such as `phoneNumbers.0.number` and `ROOT_FORM`). It reads ngx-vest-forms's `{ errors: string[], warnings: string[] }` error entries; arbitrary Angular validator payloads (such as `{ required: true }`) are not collected.
 
 ```ts
+import { FormGroup } from '@angular/forms';
 import { getAllFormErrors } from 'ngx-vest-forms';
 
+const form = new FormGroup({});
 const { errors, warnings } = getAllFormErrors(form);
 // errors: { email: ['Email is required'], 'addresses.billing.street': ['Street is required'] }
 // warnings: { username: ['Consider a longer username'] }
@@ -138,6 +140,8 @@ Returns a fallback `NgxFormState<T>` (`{ valid: true, errors: {}, value: null }`
 ```ts
 import { createEmptyFormState, type NgxFormState } from 'ngx-vest-forms';
 
+type CheckoutFormModel = { total: number };
+
 const emptyState: NgxFormState<CheckoutFormModel> =
   createEmptyFormState<CheckoutFormModel>();
 ```
@@ -147,9 +151,11 @@ const emptyState: NgxFormState<CheckoutFormModel> =
 Converts `FormDirective.fieldWarnings()` (`ReadonlyMap<string, readonly string[]>`) into a plain `Record<string, string[]>`.
 
 ```ts
-import { fieldWarningsToRecord } from 'ngx-vest-forms';
+import { fieldWarningsToRecord, type FormDirective } from 'ngx-vest-forms';
 
-const warnings = fieldWarningsToRecord(this.vestForm().fieldWarnings());
+declare const vestForm: FormDirective<Record<string, unknown>>;
+
+const warnings = fieldWarningsToRecord(vestForm.fieldWarnings());
 ```
 
 ### `createFormFeedbackSignals()`
@@ -259,6 +265,7 @@ deepArrayToObject([{ street: 'Main St', phones: ['111', '222'] }]);
 
 Converts named numeric-keyed object properties back into arrays before sending data to an API.
 
+<!-- snippet-check: fragment signature only; the example below shows a call -->
 ```ts
 function objectToArray(object: object, keys: readonly string[]): unknown;
 ```
@@ -346,21 +353,32 @@ stringifyFieldPath(['addresses', 0, 'street']);
 
 ## Field clearing utilities
 
-Immutable top-level helpers for clearing hidden form sections inside `(formValueChange)`. See [FIELD-CLEARING-UTILITIES.md](../../../../../docs/FIELD-CLEARING-UTILITIES.md) for full patterns including `removeField()`.
+Immutable top-level helpers for clearing hidden form sections inside `(formValueChange)`. See [Dynamic forms](../../../../../docs/DYNAMIC-FORMS.md) for the full pattern, which includes `removeField()`.
 
 ### `clearFieldsWhen()`
 
 Sets top-level keys to `undefined` where the condition is `true`.
 
 ```ts
-import { clearFieldsWhen } from 'ngx-vest-forms';
+import { Component, signal } from '@angular/core';
+import { clearFieldsWhen, type NgxDeepPartial } from 'ngx-vest-forms';
 
-protected handleFormChange(value: OrderFormModel): void {
-  this.formValue.set(
-    clearFieldsWhen(value, {
-      shippingAddress: !value.needsShipping,
-    })
-  );
+type OrderFormModel = NgxDeepPartial<{
+  needsShipping: boolean;
+  shippingAddress: { street: string };
+}>;
+
+@Component({ selector: 'app-order-form', template: '' })
+export class OrderFormComponent {
+  protected readonly formValue = signal<OrderFormModel>({});
+
+  protected handleFormChange(value: OrderFormModel): void {
+    this.formValue.set(
+      clearFieldsWhen(value, {
+        shippingAddress: !value.needsShipping,
+      })
+    );
+  }
 }
 ```
 
@@ -369,9 +387,14 @@ protected handleFormChange(value: OrderFormModel): void {
 Unconditionally sets the listed top-level keys to `undefined`.
 
 ```ts
+import { signal } from '@angular/core';
 import { clearFields } from 'ngx-vest-forms';
 
-this.formValue.update((v) => clearFields(v, ['tempData', 'draft']));
+type DraftFormModel = { name: string; tempData?: string; draft?: string };
+
+const formValue = signal<DraftFormModel>({ name: '' });
+
+formValue.update((v) => clearFields(v, ['tempData', 'draft']));
 ```
 
 ### `keepFieldsWhen()`
@@ -379,9 +402,18 @@ this.formValue.update((v) => clearFields(v, ['tempData', 'draft']));
 Returns a new object containing only the listed top-level keys whose condition is `true` and that exist on the input state. Keys whose condition is `false`, and any unlisted keys, are omitted.
 
 ```ts
+import { signal } from '@angular/core';
 import { keepFieldsWhen } from 'ngx-vest-forms';
 
-this.formValue.update((v) =>
+type CheckoutFormModel = {
+  basicInfo?: { name: string };
+  shipping?: { street: string };
+};
+
+const formValue = signal<CheckoutFormModel>({});
+const needsShipping = true;
+
+formValue.update((v) =>
   keepFieldsWhen(v, {
     basicInfo: true,
     shipping: needsShipping,
@@ -446,4 +478,4 @@ import {
 - [Main README](../../../../../README.md)
 - [API tokens](../../../../../docs/API-TOKENS.md)
 - [Field path types](../../../../../docs/FIELD-PATHS.md)
-- [Field clearing utilities](../../../../../docs/FIELD-CLEARING-UTILITIES.md)
+- [Dynamic forms](../../../../../docs/DYNAMIC-FORMS.md)
