@@ -219,10 +219,10 @@ importers:
     devDependencies:
       '@analogjs/vite-plugin-angular':
         specifier: ^3.0.0
-        version: 3.0.0(60eae7d39330710247749204ae088709)
+        version: 3.0.0(4041abd2f42672c73bf5c41b51ea7140)
       '@analogjs/vitest-angular':
         specifier: ^3.0.0
-        version: 3.0.0(@analogjs/vite-plugin-angular@3.0.0(60eae7d39330710247749204ae088709))(@angular-devkit/architect@0.2203.0(chokidar@4.0.1))(@angular-devkit/schematics@22.3.0(chokidar@4.0.1))(@emnapi/core@2.0.0-beta.2)(@emnapi/runtime@2.0.0-beta.2)(vitest@5.1.2)
+        version: 3.0.0(@analogjs/vite-plugin-angular@3.0.0(4041abd2f42672c73bf5c41b51ea7140))(@angular-devkit/architect@0.2203.0(chokidar@4.0.1))(@angular-devkit/schematics@22.3.0(chokidar@4.0.1))(@emnapi/core@2.0.0-beta.2)(@emnapi/runtime@2.0.0-beta.2)(vitest@5.1.2)
       '@angular-devkit/core':
         specifier: 22.3.0
         version: 22.3.0(chokidar@4.0.1)
@@ -231,7 +231,7 @@ importers:
         version: 22.3.0(chokidar@4.0.1)
       '@angular/build':
         specifier: 22.3.0
-        version: 22.3.0(@angular/compiler-cli@22.3.0(@angular/compiler@22.3.0)(@typescript/typescript6@6.0.2))(@angular/compiler@22.3.0)(@angular/core@22.3.0(@angular/compiler@22.3.0)(rxjs@7.8.2))(@angular/platform-browser@22.3.0(@angular/common@22.3.0(@angular/core@22.3.0(@angular/compiler@22.3.0)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.3.0(@angular/compiler@22.3.0)(rxjs@7.8.2)))(@types/node@24.19.4)(@typescript/typescript6@6.0.2)(jiti@2.7.0)(less@4.9.1(supports-color@8.1.1))(ng-packagr@22.3.0(@angular/compiler-cli@22.3.0(@angular/compiler@22.3.0)(@typescript/typescript6@6.0.2))(@typescript/typescript6@6.0.2)(oxc-resolver@11.24.2)(supports-color@8.1.1)(tailwindcss@4.3.5)(tslib@2.9.1)(tsrs@7.1.0-beta.tsrs4))(oxc-resolver@11.24.2)(postcss@8.5.34)(supports-color@8.1.1)(tailwindcss@4.3.5)(tslib@2.9.1)(tsrs@7.1.0-beta.tsrs4)(vitest@5.1.2)(yaml@2.9.0)
+        version: 22.3.0(@angular/compiler-cli@22.3.0(@angular/compiler@22.3.0)(@typescript/typescript6@6.0.2))(@angular/compiler@22.3.0)(@angular/core@22.3.0(@angular/compiler@22.3.0)(rxjs@7.8.2))(@angular/platform-browser@22.3.0(@angular/common@22.3.0(@angular/core@22.3.0(@angular/compiler@22.3.0)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.3.0(@angular/compiler@22.3.0)(rxjs@7.8.2)))(@types/node@24.19.4)(@typescript/typescript6@6.0.2)(jiti@2.7.0)(less@4.9.1(supports-color@8.1.1))(ng-packagr@22.3.0(@angular/compiler-cli@22.3.0(@angular/compiler@22.3.0)(@typescript/typescript6@6.0.2))(@typescript/typescript6@6.0.2)(oxc-resolver@11.24.2)(supports-color@8.1.1)(tailwindcss@4.3.5)(tslib@2.9.1)(tsrs@7.1.0-rc.2))(oxc-resolver@11.24.2)(postcss@8.5.34)(supports-color@8.1.1)(tailwindcss@4.3.5)(tslib@2.9.1)(tsrs@7.1.0-rc.2)(vitest@5.1.2)(yaml@2.9.0)
       '@angular/cli':
         specifier: 22.3.0
         version: 22.3.0(@types/node@24.19.4)(chokidar@4.0.1)
@@ -249,7 +249,7 @@ importers:
         version: 10.0.1(eslint@10.16.0(jiti@2.7.0)(supports-color@8.1.1))
       '@nx/angular':
         specifier: 24.1.0
-        version: 24.1.0(f1d8d6fcc86b0b76c83d326da4f92cb0)
+        version: 24.1.0(2b792d750390b59f106095e53812dddc)
       '@nx/oxlint':
         specifier: 24.1.0
         version: 24.1.0(@babel/traverse@7.29.12(supports-color@8.1.1))(@eslint/js@10.0.1(eslint@10.16.0(jiti@2.7.0)(supports-color@8.1.1)))(@typescript-eslint/parser@8.74.0(@typescript/typescript6@6.0.2)(eslint@10.16.0(jiti@2.7.0)(supports-color@8.1.1))(supports-color@8.1.1)(typescript@7.0.2))(@typescript/typescript6@6.0.2)(eslint@10.16.0(jiti@2.7.0)(supports-color@8.1.1))(nx@24.1.0(@typescript/typescript6@6.0.2))(oxlint@1.95.0)(supports-color@8.1.1)(typescript-eslint@8.74.0(@typescript/typescript6@6.0.2)(eslint@10.16.0(jiti@2.7.0)(supports-color@8.1.1))(supports-color@8.1.1)(typescript@7.0.2))(typescript@7.0.2)
@@ -321,7 +321,7 @@ importers:
         version: 31.0.1
       ng-packagr:
         specifier: ~22.3.0
-        version: 22.3.0(@angular/compiler-cli@22.3.0(@angular/compiler@22.3.0)(@typescript/typescript6@6.0.2))(@typescript/typescript6@6.0.2)(oxc-resolver@11.24.2)(supports-color@8.1.1)(tailwindcss@4.3.5)(tslib@2.9.1)(tsrs@7.1.0-beta.tsrs4)
+        version: 22.3.0(@angular/compiler-cli@22.3.0(@angular/compiler@22.3.0)(@typescript/typescript6@6.0.2))(@typescript/typescript6@6.0.2)(oxc-resolver@11.24.2)(supports-color@8.1.1)(tailwindcss@4.3.5)(tslib@2.9.1)(tsrs@7.1.0-rc.2)
       ngx-mask:
         specifier: ~22.3.2
         version: 22.3.2(@angular/common@22.3.0(@angular/core@22.3.0(@angular/compiler@22.3.0)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.3.0(@angular/compiler@22.3.0)(rxjs@7.8.2))(@angular/forms@22.3.0(@angular/common@22.3.0(@angular/core@22.3.0(@angular/compiler@22.3.0)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.3.0(@angular/compiler@22.3.0)(rxjs@7.8.2))(@angular/platform-browser@22.3.0(@angular/common@22.3.0(@angular/core@22.3.0(@angular/compiler@22.3.0)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.3.0(@angular/compiler@22.3.0)(rxjs@7.8.2)))(rxjs@7.8.2))
@@ -353,8 +353,8 @@ importers:
         specifier: ~10.9.2
         version: 10.9.2(@types/node@24.19.4)(@typescript/typescript6@6.0.2)
       tsrs:
-        specifier: 7.1.0-beta.tsrs4
-        version: 7.1.0-beta.tsrs4
+        specifier: 7.1.0-rc.2
+        version: 7.1.0-rc.2
       typescript:
         specifier: npm:@typescript/typescript6@^6.0.2
         version: '@typescript/typescript6@6.0.2'
@@ -3584,54 +3584,54 @@ packages:
   '@tsconfig/node16@1.0.4':
     resolution: {integrity: sha512-vxhUy4J8lyeyinH7Azl1pdd43GJhZH/tP2weN8TntQblOY+A0XbT8DJk1/oCPuOOyg/Ja757rG0CgHcWC8OfMA==}
 
-  '@tsrs/darwin-arm64@7.1.0-beta.tsrs4':
-    resolution: {integrity: sha512-Be1McQGyHipWIjnkvytZmh7Wi4YVATvTfiEuPX34kfk+W7QCtTdUUHnuLZ7bzwy8LgL9VDCmyvQtWiF3MENxBQ==}
+  '@tsrs/darwin-arm64@7.1.0-rc.2':
+    resolution: {integrity: sha512-L4ymlR2bVvrTLW63tkZvQsBylcnDZLVbYXaAUsq/ej4qZfn4WmYYAsEigN1GcrqJuMWKWHn7MpucUn3fia9CSA==}
     engines: {node: '>=16.20.0'}
     cpu: [arm64]
     os: [darwin]
 
-  '@tsrs/darwin-x64@7.1.0-beta.tsrs4':
-    resolution: {integrity: sha512-J9LM9ja4EGcA1/DNnWOo9smswK1Aa4xW+zbCubWdT/4z8SPwCmVwm5sn5KmvNBCHQHkke9KRrBl+zROqz6F74A==}
+  '@tsrs/darwin-x64@7.1.0-rc.2':
+    resolution: {integrity: sha512-Tp0tmxwQX8JQqDXMFPRmKw4IU2SO2MUkDPStCZN//EPqbFbu2L0LVAaYFvf7XlIgP/2jaaPrr5DVTFn2T8BKGg==}
     engines: {node: '>=16.20.0'}
     cpu: [x64]
     os: [darwin]
 
-  '@tsrs/linux-arm64-gnu@7.1.0-beta.tsrs4':
-    resolution: {integrity: sha512-RIbwlpYWflMDq9XosRHL7gpwSV5fnEaUvjr3ehzKCcc7E6ozo0mH4m/OgQE3ts/4euWKzZxsK7lN6r091W5mWg==}
+  '@tsrs/linux-arm64-gnu@7.1.0-rc.2':
+    resolution: {integrity: sha512-w3FwmYURDyVVHDhW3uXL0kSlQuSlAYjCikhSjes6WDcIOU+BvPTZyWvVncJKf7NbhAgIvDkJeOEvqgJJVcALTw==}
     engines: {node: '>=16.20.0'}
     cpu: [arm64]
     os: [linux]
     libc: [glibc]
 
-  '@tsrs/linux-arm64-musl@7.1.0-beta.tsrs4':
-    resolution: {integrity: sha512-4RGERFCpPayJ74T2eA+ky3VdIS0r1BezKIclqGWRTx/RXnj9H/1NbtEt0aKhj3TrTMPDmInlPiCwRJUv7M9kFA==}
+  '@tsrs/linux-arm64-musl@7.1.0-rc.2':
+    resolution: {integrity: sha512-QtKo9O0S8/ciFvwsK5dzk7XmCVZk5rycGXn/28QlgJUGML1HUDYihfYBoy5uH/bJIxejP9d4oIT0D+1SztCRjA==}
     engines: {node: '>=16.20.0'}
     cpu: [arm64]
     os: [linux]
     libc: [musl]
 
-  '@tsrs/linux-x64-gnu@7.1.0-beta.tsrs4':
-    resolution: {integrity: sha512-YIqFRStXq5yURR+zYDwIKcV126KH+EibPMJ1ZbfT2ToJ0w5zmRUKV/A5z0kjmQu6A6wItLZxOzKjU1v+ad5blA==}
+  '@tsrs/linux-x64-gnu@7.1.0-rc.2':
+    resolution: {integrity: sha512-JpIMENRX3oBZHIkIvwMPK0usB144LWysI79htwGoMUM6RB6tEQBY+J2STAHP+sIm6Vuh/23vn8uGoNF5H5zH4w==}
     engines: {node: '>=16.20.0'}
     cpu: [x64]
     os: [linux]
     libc: [glibc]
 
-  '@tsrs/linux-x64-musl@7.1.0-beta.tsrs4':
-    resolution: {integrity: sha512-TQeiFbrxowI26YDaUojRfV7DhDKjXlPWtz9DopyGtufFoKsv2efIzUiEAA8IVw689nUoi0CVl0aWTWio49lWMg==}
+  '@tsrs/linux-x64-musl@7.1.0-rc.2':
+    resolution: {integrity: sha512-oHiwPP4SAcnJ2up7n0wbhZcYFbmb84iBIZnHTSFvLXEg5ljexmd61tzQWH6VReY2rXq197Qa03sP/PtDdZRDFw==}
     engines: {node: '>=16.20.0'}
     cpu: [x64]
     os: [linux]
     libc: [musl]
 
-  '@tsrs/win32-arm64@7.1.0-beta.tsrs4':
-    resolution: {integrity: sha512-0YRK8h3vCTtJM7j+GpWByK8ehWMdHPCETLEAeQiW6Xy4wrrJJ2Fso/1FeF6gfi6LyCq1mZMfydn2OiDoJmAu1A==}
+  '@tsrs/win32-arm64@7.1.0-rc.2':
+    resolution: {integrity: sha512-zwHTEu+/vU48XhxGNNa7cJL8uzzO2APgk+5ytUWiBF9/sU0e8jE3ZmpKIbXyrxOLPpSx+JfIxd8wDvI/uAr8xA==}
     engines: {node: '>=16.20.0'}
     cpu: [arm64]
     os: [win32]
 
-  '@tsrs/win32-x64@7.1.0-beta.tsrs4':
-    resolution: {integrity: sha512-JW5JoAammbwL2pXkhC//p/9t7lxg34zHgtA6L5ixiCDw5s+hxxEc85h3sm9M3oYUqCOOi+W6Jw5PLDClN3nMHA==}
+  '@tsrs/win32-x64@7.1.0-rc.2':
+    resolution: {integrity: sha512-0fdKSguRKeNG/2pu3aEqwUuEKWQ9PxceZ1Dp8tFFVcCpZO4rLxYdJB1NqLH/LBhMr9ONDfNhJ41fNceJ34pBtg==}
     engines: {node: '>=16.20.0'}
     cpu: [x64]
     os: [win32]
@@ -6792,8 +6792,8 @@ packages:
   tslib@2.9.1:
     resolution: {integrity: sha512-a4Ux9VKuIMHsOS7ENbEq6hK2ZGYIT27Rtl0E4eD9KqwxhKiQeMZE/9xb3IdYwWaSOyIBQLExhQgXDTYoiCxnWA==}
 
-  tsrs@7.1.0-beta.tsrs4:
-    resolution: {integrity: sha512-tPeUolNTUDJFk1Fc660PyFGUK/epGbuQVoo+2GnCIWkNDWp8i1DMI5n2X8pxxevi/3zbO8UvIKjWgE4T7OOCeA==}
+  tsrs@7.1.0-rc.2:
+    resolution: {integrity: sha512-xea0fm1FP6VIwIVacTLczPcgsrcrlG1S9Bj6VFKgY+gM82wLATX611++vpcRcY6VMdLXoyvoLe1ULRJACNUlZg==}
     engines: {node: '>=16.20.0'}
     hasBin: true
 
@@ -7220,7 +7220,7 @@ snapshots:
       '@jridgewell/gen-mapping': 0.3.13
       '@jridgewell/trace-mapping': 0.3.31
 
-  '@analogjs/vite-plugin-angular@3.0.0(60eae7d39330710247749204ae088709)':
+  '@analogjs/vite-plugin-angular@3.0.0(4041abd2f42672c73bf5c41b51ea7140)':
     dependencies:
       es-toolkit: 1.53.1
       magic-string: 0.30.21
@@ -7230,15 +7230,15 @@ snapshots:
       rolldown: 1.3.4
       tinyglobby: 0.2.17
     optionalDependencies:
-      '@angular/build': 22.3.0(@angular/compiler-cli@22.3.0(@angular/compiler@22.3.0)(@typescript/typescript6@6.0.2))(@angular/compiler@22.3.0)(@angular/core@22.3.0(@angular/compiler@22.3.0)(rxjs@7.8.2))(@angular/platform-browser@22.3.0(@angular/common@22.3.0(@angular/core@22.3.0(@angular/compiler@22.3.0)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.3.0(@angular/compiler@22.3.0)(rxjs@7.8.2)))(@types/node@24.19.4)(@typescript/typescript6@6.0.2)(jiti@2.7.0)(less@4.9.1(supports-color@8.1.1))(ng-packagr@22.3.0(@angular/compiler-cli@22.3.0(@angular/compiler@22.3.0)(@typescript/typescript6@6.0.2))(@typescript/typescript6@6.0.2)(oxc-resolver@11.24.2)(supports-color@8.1.1)(tailwindcss@4.3.5)(tslib@2.9.1)(tsrs@7.1.0-beta.tsrs4))(oxc-resolver@11.24.2)(postcss@8.5.34)(supports-color@8.1.1)(tailwindcss@4.3.5)(tslib@2.9.1)(tsrs@7.1.0-beta.tsrs4)(vitest@5.1.2)(yaml@2.9.0)
+      '@angular/build': 22.3.0(@angular/compiler-cli@22.3.0(@angular/compiler@22.3.0)(@typescript/typescript6@6.0.2))(@angular/compiler@22.3.0)(@angular/core@22.3.0(@angular/compiler@22.3.0)(rxjs@7.8.2))(@angular/platform-browser@22.3.0(@angular/common@22.3.0(@angular/core@22.3.0(@angular/compiler@22.3.0)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.3.0(@angular/compiler@22.3.0)(rxjs@7.8.2)))(@types/node@24.19.4)(@typescript/typescript6@6.0.2)(jiti@2.7.0)(less@4.9.1(supports-color@8.1.1))(ng-packagr@22.3.0(@angular/compiler-cli@22.3.0(@angular/compiler@22.3.0)(@typescript/typescript6@6.0.2))(@typescript/typescript6@6.0.2)(oxc-resolver@11.24.2)(supports-color@8.1.1)(tailwindcss@4.3.5)(tslib@2.9.1)(tsrs@7.1.0-rc.2))(oxc-resolver@11.24.2)(postcss@8.5.34)(supports-color@8.1.1)(tailwindcss@4.3.5)(tslib@2.9.1)(tsrs@7.1.0-rc.2)(vitest@5.1.2)(yaml@2.9.0)
       vite: 8.4.0(@types/node@24.19.4)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@8.1.1))(sass-embedded@1.108.2)(sass@1.108.2)(yaml@2.9.0)
     transitivePeerDependencies:
       - '@emnapi/core'
       - '@emnapi/runtime'
 
-  '@analogjs/vitest-angular@3.0.0(@analogjs/vite-plugin-angular@3.0.0(60eae7d39330710247749204ae088709))(@angular-devkit/architect@0.2203.0(chokidar@4.0.1))(@angular-devkit/schematics@22.3.0(chokidar@4.0.1))(@emnapi/core@2.0.0-beta.2)(@emnapi/runtime@2.0.0-beta.2)(vitest@5.1.2)':
+  '@analogjs/vitest-angular@3.0.0(@analogjs/vite-plugin-angular@3.0.0(4041abd2f42672c73bf5c41b51ea7140))(@angular-devkit/architect@0.2203.0(chokidar@4.0.1))(@angular-devkit/schematics@22.3.0(chokidar@4.0.1))(@emnapi/core@2.0.0-beta.2)(@emnapi/runtime@2.0.0-beta.2)(vitest@5.1.2)':
     dependencies:
-      '@analogjs/vite-plugin-angular': 3.0.0(60eae7d39330710247749204ae088709)
+      '@analogjs/vite-plugin-angular': 3.0.0(4041abd2f42672c73bf5c41b51ea7140)
       oxc-transform: 0.124.0(@emnapi/core@2.0.0-beta.2)(@emnapi/runtime@2.0.0-beta.2)
       vitest: 5.1.2(@types/node@24.19.4)(@vitest/browser-playwright@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(jsdom@31.0.1)(vite@8.4.0(@types/node@24.19.4)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@8.1.1))(sass-embedded@1.108.2)(sass@1.108.2)(yaml@2.9.0))
     optionalDependencies:
@@ -7357,7 +7357,7 @@ snapshots:
       eslint: 10.16.0(jiti@2.7.0)(supports-color@8.1.1)
       typescript: '@typescript/typescript6@6.0.2'
 
-  '@angular/build@22.3.0(@angular/compiler-cli@22.3.0(@angular/compiler@22.3.0)(@typescript/typescript6@6.0.2))(@angular/compiler@22.3.0)(@angular/core@22.3.0(@angular/compiler@22.3.0)(rxjs@7.8.2))(@angular/platform-browser@22.3.0(@angular/common@22.3.0(@angular/core@22.3.0(@angular/compiler@22.3.0)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.3.0(@angular/compiler@22.3.0)(rxjs@7.8.2)))(@types/node@24.19.4)(@typescript/typescript6@6.0.2)(jiti@2.7.0)(less@4.9.1(supports-color@8.1.1))(ng-packagr@22.3.0(@angular/compiler-cli@22.3.0(@angular/compiler@22.3.0)(@typescript/typescript6@6.0.2))(@typescript/typescript6@6.0.2)(oxc-resolver@11.24.2)(supports-color@8.1.1)(tailwindcss@4.3.5)(tslib@2.9.1)(tsrs@7.1.0-beta.tsrs4))(oxc-resolver@11.24.2)(postcss@8.5.34)(supports-color@8.1.1)(tailwindcss@4.3.5)(tslib@2.9.1)(tsrs@7.1.0-beta.tsrs4)(vitest@5.1.2)(yaml@2.9.0)':
+  '@angular/build@22.3.0(@angular/compiler-cli@22.3.0(@angular/compiler@22.3.0)(@typescript/typescript6@6.0.2))(@angular/compiler@22.3.0)(@angular/core@22.3.0(@angular/compiler@22.3.0)(rxjs@7.8.2))(@angular/platform-browser@22.3.0(@angular/common@22.3.0(@angular/core@22.3.0(@angular/compiler@22.3.0)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.3.0(@angular/compiler@22.3.0)(rxjs@7.8.2)))(@types/node@24.19.4)(@typescript/typescript6@6.0.2)(jiti@2.7.0)(less@4.9.1(supports-color@8.1.1))(ng-packagr@22.3.0(@angular/compiler-cli@22.3.0(@angular/compiler@22.3.0)(@typescript/typescript6@6.0.2))(@typescript/typescript6@6.0.2)(oxc-resolver@11.24.2)(supports-color@8.1.1)(tailwindcss@4.3.5)(tslib@2.9.1)(tsrs@7.1.0-rc.2))(oxc-resolver@11.24.2)(postcss@8.5.34)(supports-color@8.1.1)(tailwindcss@4.3.5)(tslib@2.9.1)(tsrs@7.1.0-rc.2)(vitest@5.1.2)(yaml@2.9.0)':
     dependencies:
       '@ampproject/remapping': 2.3.0
       '@angular-devkit/architect': 0.2203.0(chokidar@4.0.1)
@@ -7381,7 +7381,7 @@ snapshots:
       picomatch: 4.0.7
       piscina: 5.3.2
       rolldown: 1.3.1
-      rolldown-plugin-dts: 0.30.1(@typescript/typescript6@6.0.2)(oxc-resolver@11.24.2)(rolldown@1.3.1)(tsrs@7.1.0-beta.tsrs4)
+      rolldown-plugin-dts: 0.30.1(@typescript/typescript6@6.0.2)(oxc-resolver@11.24.2)(rolldown@1.3.1)(tsrs@7.1.0-rc.2)
       sass: 1.108.2
       sass-embedded: 1.108.2
       semver: 7.7.1
@@ -7397,7 +7397,7 @@ snapshots:
       '@oxc-parser/binding-wasm32-wasi': 0.158.0
       less: 4.9.1(supports-color@8.1.1)
       lmdb: 3.5.9
-      ng-packagr: 22.3.0(@angular/compiler-cli@22.3.0(@angular/compiler@22.3.0)(@typescript/typescript6@6.0.2))(@typescript/typescript6@6.0.2)(oxc-resolver@11.24.2)(supports-color@8.1.1)(tailwindcss@4.3.5)(tslib@2.9.1)(tsrs@7.1.0-beta.tsrs4)
+      ng-packagr: 22.3.0(@angular/compiler-cli@22.3.0(@angular/compiler@22.3.0)(@typescript/typescript6@6.0.2))(@typescript/typescript6@6.0.2)(oxc-resolver@11.24.2)(supports-color@8.1.1)(tailwindcss@4.3.5)(tslib@2.9.1)(tsrs@7.1.0-rc.2)
       postcss: 8.5.34
       tailwindcss: 4.3.5
       vitest: 5.1.2(@types/node@24.19.4)(@vitest/browser-playwright@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(jsdom@31.0.1)(vite@8.4.0(@types/node@24.19.4)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@8.1.1))(sass-embedded@1.108.2)(sass@1.108.2)(yaml@2.9.0))
@@ -8973,7 +8973,7 @@ snapshots:
       '@tybys/wasm-util': 0.10.4
     optional: true
 
-  '@nx/angular@24.1.0(f1d8d6fcc86b0b76c83d326da4f92cb0)':
+  '@nx/angular@24.1.0(2b792d750390b59f106095e53812dddc)':
     dependencies:
       '@angular-devkit/core': 22.3.0(chokidar@4.0.1)
       '@angular-devkit/schematics': 22.3.0(chokidar@4.0.1)
@@ -8991,9 +8991,9 @@ snapshots:
       semver: 7.7.1
       tslib: 2.9.1
     optionalDependencies:
-      '@angular/build': 22.3.0(@angular/compiler-cli@22.3.0(@angular/compiler@22.3.0)(@typescript/typescript6@6.0.2))(@angular/compiler@22.3.0)(@angular/core@22.3.0(@angular/compiler@22.3.0)(rxjs@7.8.2))(@angular/platform-browser@22.3.0(@angular/common@22.3.0(@angular/core@22.3.0(@angular/compiler@22.3.0)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.3.0(@angular/compiler@22.3.0)(rxjs@7.8.2)))(@types/node@24.19.4)(@typescript/typescript6@6.0.2)(jiti@2.7.0)(less@4.9.1(supports-color@8.1.1))(ng-packagr@22.3.0(@angular/compiler-cli@22.3.0(@angular/compiler@22.3.0)(@typescript/typescript6@6.0.2))(@typescript/typescript6@6.0.2)(oxc-resolver@11.24.2)(supports-color@8.1.1)(tailwindcss@4.3.5)(tslib@2.9.1)(tsrs@7.1.0-beta.tsrs4))(oxc-resolver@11.24.2)(postcss@8.5.34)(supports-color@8.1.1)(tailwindcss@4.3.5)(tslib@2.9.1)(tsrs@7.1.0-beta.tsrs4)(vitest@5.1.2)(yaml@2.9.0)
+      '@angular/build': 22.3.0(@angular/compiler-cli@22.3.0(@angular/compiler@22.3.0)(@typescript/typescript6@6.0.2))(@angular/compiler@22.3.0)(@angular/core@22.3.0(@angular/compiler@22.3.0)(rxjs@7.8.2))(@angular/platform-browser@22.3.0(@angular/common@22.3.0(@angular/core@22.3.0(@angular/compiler@22.3.0)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.3.0(@angular/compiler@22.3.0)(rxjs@7.8.2)))(@types/node@24.19.4)(@typescript/typescript6@6.0.2)(jiti@2.7.0)(less@4.9.1(supports-color@8.1.1))(ng-packagr@22.3.0(@angular/compiler-cli@22.3.0(@angular/compiler@22.3.0)(@typescript/typescript6@6.0.2))(@typescript/typescript6@6.0.2)(oxc-resolver@11.24.2)(supports-color@8.1.1)(tailwindcss@4.3.5)(tslib@2.9.1)(tsrs@7.1.0-rc.2))(oxc-resolver@11.24.2)(postcss@8.5.34)(supports-color@8.1.1)(tailwindcss@4.3.5)(tslib@2.9.1)(tsrs@7.1.0-rc.2)(vitest@5.1.2)(yaml@2.9.0)
       '@nx/playwright': 24.1.0(@babel/traverse@7.29.12(supports-color@8.1.1))(@playwright/test@1.65.1)(@typescript/typescript6@6.0.2)(@zkochan/js-yaml@0.0.7)(eslint@10.16.0(jiti@2.7.0)(supports-color@8.1.1))(nx@24.1.0(@typescript/typescript6@6.0.2))(supports-color@8.1.1)
-      ng-packagr: 22.3.0(@angular/compiler-cli@22.3.0(@angular/compiler@22.3.0)(@typescript/typescript6@6.0.2))(@typescript/typescript6@6.0.2)(oxc-resolver@11.24.2)(supports-color@8.1.1)(tailwindcss@4.3.5)(tslib@2.9.1)(tsrs@7.1.0-beta.tsrs4)
+      ng-packagr: 22.3.0(@angular/compiler-cli@22.3.0(@angular/compiler@22.3.0)(@typescript/typescript6@6.0.2))(@typescript/typescript6@6.0.2)(oxc-resolver@11.24.2)(supports-color@8.1.1)(tailwindcss@4.3.5)(tslib@2.9.1)(tsrs@7.1.0-rc.2)
     transitivePeerDependencies:
       - '@babel/traverse'
       - '@nx/jest'
@@ -10156,28 +10156,28 @@ snapshots:
 
   '@tsconfig/node16@1.0.4': {}
 
-  '@tsrs/darwin-arm64@7.1.0-beta.tsrs4':
+  '@tsrs/darwin-arm64@7.1.0-rc.2':
     optional: true
 
-  '@tsrs/darwin-x64@7.1.0-beta.tsrs4':
+  '@tsrs/darwin-x64@7.1.0-rc.2':
     optional: true
 
-  '@tsrs/linux-arm64-gnu@7.1.0-beta.tsrs4':
+  '@tsrs/linux-arm64-gnu@7.1.0-rc.2':
     optional: true
 
-  '@tsrs/linux-arm64-musl@7.1.0-beta.tsrs4':
+  '@tsrs/linux-arm64-musl@7.1.0-rc.2':
     optional: true
 
-  '@tsrs/linux-x64-gnu@7.1.0-beta.tsrs4':
+  '@tsrs/linux-x64-gnu@7.1.0-rc.2':
     optional: true
 
-  '@tsrs/linux-x64-musl@7.1.0-beta.tsrs4':
+  '@tsrs/linux-x64-musl@7.1.0-rc.2':
     optional: true
 
-  '@tsrs/win32-arm64@7.1.0-beta.tsrs4':
+  '@tsrs/win32-arm64@7.1.0-rc.2':
     optional: true
 
-  '@tsrs/win32-x64@7.1.0-beta.tsrs4':
+  '@tsrs/win32-x64@7.1.0-rc.2':
     optional: true
 
   '@tybys/wasm-util@0.10.4':
@@ -12081,7 +12081,7 @@ snapshots:
 
   nerf-dart@1.0.0: {}
 
-  ng-packagr@22.3.0(@angular/compiler-cli@22.3.0(@angular/compiler@22.3.0)(@typescript/typescript6@6.0.2))(@typescript/typescript6@6.0.2)(oxc-resolver@11.24.2)(supports-color@8.1.1)(tailwindcss@4.3.5)(tslib@2.9.1)(tsrs@7.1.0-beta.tsrs4):
+  ng-packagr@22.3.0(@angular/compiler-cli@22.3.0(@angular/compiler@22.3.0)(@typescript/typescript6@6.0.2))(@typescript/typescript6@6.0.2)(oxc-resolver@11.24.2)(supports-color@8.1.1)(tailwindcss@4.3.5)(tslib@2.9.1)(tsrs@7.1.0-rc.2):
     dependencies:
       '@ampproject/remapping': 2.3.0
       '@angular/compiler-cli': 22.3.0(@angular/compiler@22.3.0)(@typescript/typescript6@6.0.2)
@@ -12097,7 +12097,7 @@ snapshots:
       ora: 10.0.0
       postcss: 8.5.34
       rolldown: 1.2.16
-      rolldown-plugin-dts: 0.30.2(@typescript/typescript6@6.0.2)(oxc-resolver@11.24.2)(rolldown@1.2.16)(tsrs@7.1.0-beta.tsrs4)
+      rolldown-plugin-dts: 0.30.2(@typescript/typescript6@6.0.2)(oxc-resolver@11.24.2)(rolldown@1.2.16)(tsrs@7.1.0-rc.2)
       rxjs: 7.8.2
       sass: 1.107.1
       sass-embedded: 1.107.1
@@ -12892,7 +12892,7 @@ snapshots:
       onetime: 7.0.0
       signal-exit: 4.1.0
 
-  rolldown-plugin-dts@0.30.1(@typescript/typescript6@6.0.2)(oxc-resolver@11.24.2)(rolldown@1.3.1)(tsrs@7.1.0-beta.tsrs4):
+  rolldown-plugin-dts@0.30.1(@typescript/typescript6@6.0.2)(oxc-resolver@11.24.2)(rolldown@1.3.1)(tsrs@7.1.0-rc.2):
     dependencies:
       dts-resolver: 3.0.0(oxc-resolver@11.24.2)
       get-tsconfig: 5.0.0-beta.6
@@ -12900,13 +12900,13 @@ snapshots:
       rolldown: 1.3.1
       yuku: 0.27.0
     optionalDependencies:
-      tsrs: 7.1.0-beta.tsrs4
+      tsrs: 7.1.0-rc.2
       typescript: '@typescript/typescript6@6.0.2'
     transitivePeerDependencies:
       - '@yuku-toolchain/wasm'
       - oxc-resolver
 
-  rolldown-plugin-dts@0.30.2(@typescript/typescript6@6.0.2)(oxc-resolver@11.24.2)(rolldown@1.2.16)(tsrs@7.1.0-beta.tsrs4):
+  rolldown-plugin-dts@0.30.2(@typescript/typescript6@6.0.2)(oxc-resolver@11.24.2)(rolldown@1.2.16)(tsrs@7.1.0-rc.2):
     dependencies:
       dts-resolver: 3.0.0(oxc-resolver@11.24.2)
       get-tsconfig: 5.0.0-beta.6
@@ -12914,7 +12914,7 @@ snapshots:
       rolldown: 1.2.16
       yuku: 0.28.1
     optionalDependencies:
-      tsrs: 7.1.0-beta.tsrs4
+      tsrs: 7.1.0-rc.2
       typescript: '@typescript/typescript6@6.0.2'
     transitivePeerDependencies:
       - '@yuku-toolchain/wasm'
@@ -13505,16 +13505,16 @@ snapshots:
 
   tslib@2.9.1: {}
 
-  tsrs@7.1.0-beta.tsrs4:
+  tsrs@7.1.0-rc.2:
     optionalDependencies:
-      '@tsrs/darwin-arm64': 7.1.0-beta.tsrs4
-      '@tsrs/darwin-x64': 7.1.0-beta.tsrs4
-      '@tsrs/linux-arm64-gnu': 7.1.0-beta.tsrs4
-      '@tsrs/linux-arm64-musl': 7.1.0-beta.tsrs4
-      '@tsrs/linux-x64-gnu': 7.1.0-beta.tsrs4
-      '@tsrs/linux-x64-musl': 7.1.0-beta.tsrs4
-      '@tsrs/win32-arm64': 7.1.0-beta.tsrs4
-      '@tsrs/win32-x64': 7.1.0-beta.tsrs4
+      '@tsrs/darwin-arm64': 7.1.0-rc.2
+      '@tsrs/darwin-x64': 7.1.0-rc.2
+      '@tsrs/linux-arm64-gnu': 7.1.0-rc.2
+      '@tsrs/linux-arm64-musl': 7.1.0-rc.2
+      '@tsrs/linux-x64-gnu': 7.1.0-rc.2
+      '@tsrs/linux-x64-musl': 7.1.0-rc.2
+      '@tsrs/win32-arm64': 7.1.0-rc.2
+      '@tsrs/win32-x64': 7.1.0-rc.2
 
   tunnel@0.0.6: {}
 
