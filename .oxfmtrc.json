@@ -20,6 +20,7 @@
     ".github",
     ".agents/skills/angular-developer",
     ".agents/skills/nx-*",
+    ".agents/skills/playwright-cli",
     ".husky",
     ".vscode"
   ],

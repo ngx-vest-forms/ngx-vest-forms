@@ -65,7 +65,7 @@ glossary_hits=$(grep -rniE \
   'sub-form|subform|demo app|companion app|blur save([^sd]|$)|blur hook|soft error|publishable library|dependency map' \
   --include='*.md' \
   --exclude-dir=migration --exclude-dir=adr --exclude-dir=node_modules \
-  --exclude-dir=angular-developer --exclude-dir='nx-*' \
+  --exclude-dir=angular-developer --exclude-dir='nx-*' --exclude-dir=playwright-cli \
   docs README.md AGENTS.md ACCESSIBILITY.md .agents/skills apps packages || true)
 
 if [ -n "$glossary_hits" ]; then

@@ -17,7 +17,18 @@ Run it in the background. Without `--watch=false` the dev server builds and then
 
 ## Drive
 
-Use the browser automation tool that the session has for scripted sweeps; the repo configures none. Routes come from `apps/examples/src/app/shared/routes.metadata.ts`.
+Drive the browser with `npx playwright cli` (the `playwright-cli` skill), which the pinned `playwright` package ships. Run it outside the sandbox, as for E2E.
+
+```bash
+npx playwright cli open http://127.0.0.1:4317/async-username
+npx playwright cli snapshot      # element refs (e15) for click, fill, check
+npx playwright cli console warning
+npx playwright cli close-all
+```
+
+`.playwright/cli.config.json` selects Playwright's bundled Chromium, which the E2E tests also use, and allows requests only to `127.0.0.1:4317` and `localhost:4400`. A request to any other origin fails with `ERR_BLOCKED_BY_CLIENT`; the app mocks its APIs, so such a request is a defect. Snapshots and screenshots go to `.playwright-cli/`, which git ignores.
+
+Routes come from `apps/examples/src/app/shared/routes.metadata.ts`.
 
 Flows worth driving:
 
@@ -36,7 +47,7 @@ The sidebar's "Form Value" panel (`h2` "Form Value" + next sibling) is the quick
 
 - A Playwright `click()` adds enough delay to hide same-tick races. To probe submit timing, set values and call `button.click()` in one `page.evaluate`, as `fillAndSubmitInOneTick` in `apps/examples-e2e/helpers/form-helpers.ts` does.
 - Custom controls (`custom-controls`) are only found through the wrapper's invalid class, which renders after the submit, so check focus on the _first_ submit, not a repeat.
-- Stop the server and close the browser when done; `.playwright-mcp/` is gitignored.
+- Stop the server and close the browser (`npx playwright cli close-all`) when done.
 
 ## E2E tests
 

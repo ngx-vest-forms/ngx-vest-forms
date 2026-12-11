@@ -48,6 +48,9 @@ ngx-vest-forms-workspace/
 Thumbs.db
 
 /.playwright-mcp
+# Playwright CLI snapshots, screenshots and logs (may contain credentials).
+# `npx playwright cli install` looks for this exact line.
+.playwright-cli/
 
 # Impeccable skill directories
 .agents/skills/impeccable/

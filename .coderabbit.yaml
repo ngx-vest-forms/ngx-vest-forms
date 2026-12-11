@@ -4,9 +4,11 @@
 inheritance: true
 
 reviews:
-  # Upstream skills belong to Angular and Nx and carry no local edits
-  # (`pnpm check:skills`), so a finding on them has no fix in this repo.
-  # Report a defect to angular/skills or nrwl/nx-ai-agents-config.
+  # Upstream skills belong to Angular, Nx and Playwright and carry no local
+  # edits (`pnpm check:skills`), so a finding on them has no fix in this repo.
+  # Report a defect to angular/skills, nrwl/nx-ai-agents-config or
+  # microsoft/playwright.
   path_filters:
     - '!.agents/skills/angular-developer/**'
     - '!.agents/skills/nx-*/**'
+    - '!.agents/skills/playwright-cli/**'
