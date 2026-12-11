@@ -19,7 +19,6 @@
     ".angular",
     ".github",
     ".agents/skills/angular-developer",
-    ".agents/skills/link-workspace-packages",
     ".agents/skills/nx-*",
     ".husky",
     ".vscode"

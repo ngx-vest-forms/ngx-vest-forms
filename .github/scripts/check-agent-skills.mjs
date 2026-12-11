@@ -10,8 +10,9 @@
 //   - .agents/nx-skills-lock.json: installed with `nx configure-ai-agents`.
 //     That installer writes every Nx skill. The lock's `excluded` list names
 //     the ones this repo does not keep, and --write-nx-lock deletes them.
-//   Each lock records the hash the `skills` CLI uses: sha256 over every file's
-//   relative path and content, in sorted order.
+//   Each lock records the hash of `skills-lock.json` version 2 (`skills` CLI
+//   1.10): sha256 over each file's path, length and content, sorted by path,
+//   without `metadata.json`.
 //
 // Usage: node .github/scripts/check-agent-skills.mjs [--write-nx-lock]
 //   --write-nx-lock  delete the excluded Nx skills and record the others,
@@ -32,17 +33,25 @@ function collectFiles(baseDir, currentDir = baseDir) {
   return readdirSync(currentDir, { withFileTypes: true }).flatMap((entry) => {
     const full = path.join(currentDir, entry.name);
     if (entry.isDirectory()) {
-      return entry.name === '.git' || entry.name === 'node_modules' ? [] : collectFiles(baseDir, full);
+      return ['.git', '__pycache__', '__pypackages__'].includes(entry.name) ? [] : collectFiles(baseDir, full);
     }
-    if (!entry.isFile()) return [];
-    return [{ relativePath: path.relative(baseDir, full).split(path.sep).join('/'), content: readFileSync(full) }];
+    if (!entry.isFile() || entry.name === 'metadata.json') return [];
+    const content = readFileSync(full);
+    return [
+      {
+        relativePath: Buffer.from(path.relative(baseDir, full).split(path.sep).join('/')),
+        // The CLI hashes CRLF as LF in text files.
+        content: content.includes(0) ? content : Buffer.from(content.toString('latin1').replaceAll('\r\n', '\n'), 'latin1'),
+      },
+    ];
   });
 }
 
 function folderHash(skillDir) {
   const hash = createHash('sha256');
-  for (const file of collectFiles(skillDir).sort((a, b) => a.relativePath.localeCompare(b.relativePath))) {
+  for (const file of collectFiles(skillDir).sort((a, b) => Buffer.compare(a.relativePath, b.relativePath))) {
     hash.update(file.relativePath);
+    hash.update(`\0${file.content.length}\0`);
     hash.update(file.content);
   }
   return hash.digest('hex');
@@ -62,7 +71,8 @@ function isInternal(skillFile) {
 }
 
 const nxLock = JSON.parse(readFileSync(nxLockPath, 'utf8'));
-const nxExcluded = nxLock.excluded.skills;
+// Skill name → why this repo does not keep it.
+const nxExcluded = Object.keys(nxLock.excluded);
 
 if (process.argv.includes('--write-nx-lock')) {
   for (const name of nxExcluded) rmSync(path.join(skillsDir, name), { recursive: true, force: true });
@@ -127,7 +137,7 @@ for (const [name, entry] of Object.entries(upstream)) {
 for (const name of nxExcluded) {
   if (existsSync(path.join(skillsDir, name))) {
     errors.push(
-      `${name}: excluded in .agents/nx-skills-lock.json (${nxLock.excluded.reason}) but present. ` +
+      `${name}: excluded in .agents/nx-skills-lock.json (${nxLock.excluded[name]}) but present. ` +
         'Delete it with `node .github/scripts/check-agent-skills.mjs --write-nx-lock`.',
     );
   }
