@@ -11,7 +11,7 @@ import {
   take,
   timer,
 } from 'rxjs';
-import type { ValidationOptions } from '../directives/validation-options';
+import type { ValidationOptions } from './validation-options';
 import type { NgxSuiteRunResult } from './validation-suite';
 
 /**

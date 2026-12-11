@@ -51,6 +51,7 @@ import {
 import { validateFormContract } from '../utils/form-contract';
 import type { NgxFormState } from '../utils/form-state.utils';
 import { getAllFormErrors } from '../utils/form-utils';
+import type { ValidationOptions } from '../utils/validation-options';
 import type { NgxVestSuite } from '../utils/validation-suite';
 import { fieldBlurEvent } from './field-blur-event';
 import { createFieldValidator, setFieldWarnings } from './field-validator';
@@ -77,7 +78,6 @@ import {
   submitOutcomes,
   touchAndValidateOnSubmit,
 } from './submit-pipeline';
-import type { ValidationOptions } from './validation-options';
 import { notifyValidationReset } from './validation-reset';
 
 export type {

@@ -7,9 +7,9 @@ import {
 } from '@angular/forms';
 import { firstValueFrom, Observable, of } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { ValidationOptions } from '../utils/validation-options';
 import { runAsyncValidationBridge } from './async-validator-bridge';
 import type { FormDirective } from './form.directive';
-import type { ValidationOptions } from './validation-options';
 
 type Context = FormDirective<Record<string, unknown>>;
 

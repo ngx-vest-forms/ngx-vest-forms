@@ -123,7 +123,7 @@ export type {
   NgxValidationFocus,
 } from './lib/directives/form.directive';
 export { ValidateRootFormDirective } from './lib/directives/validate-root-form.directive';
-export type { ValidationOptions } from './lib/directives/validation-options';
+export type { ValidationOptions } from './lib/utils/validation-options';
 export {
   DEFAULT_FOCUS_SELECTOR,
   DEFAULT_INVALID_SELECTOR,

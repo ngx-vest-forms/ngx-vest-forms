@@ -20,6 +20,22 @@ const LIBRARY_TEST_GLOBS = [
   '**/testing/**/*.ts',
 ];
 
+// Restrictions for the consumer apps. Each entry says how to fix the import.
+const CONSUMER_IMPORT_RESTRICTIONS = {
+  patterns: [
+    {
+      group: ['ngx-vest-forms/**'],
+      message:
+        "Import from the Stable Import Path 'ngx-vest-forms' only. Subpaths such as 'ngx-vest-forms/internal' are not public API. If a consumer needs the symbol, export it from packages/ngx-vest-forms/src/public-api.ts.",
+    },
+    {
+      group: ['**/packages/ngx-vest-forms/**'],
+      message:
+        "Do not import library source paths. Import from the Stable Import Path 'ngx-vest-forms' instead.",
+    },
+  ],
+};
+
 export default defineConfig({
   plugins: [
     'typescript',
@@ -205,8 +221,19 @@ export default defineConfig({
       rules: { 'no-restricted-globals': 'off' },
     },
     {
+      // The consumers (Examples App and Examples E2E App) use the library only
+      // through the Stable Import Path. Relative and deep paths into the
+      // library source are not public API.
+      files: ['apps/examples/**/*.ts', 'apps/examples-e2e/**/*.ts'],
+      rules: {
+        'no-restricted-imports': ['error', CONSUMER_IMPORT_RESTRICTIONS],
+      },
+    },
+    {
       // `test` from `apps/examples-e2e/fixtures.ts` fails a test on an
       // unexpected `[NGX-nnn]` diagnostic. Playwright's own `test` skips that.
+      // This entry replaces the consumer entry above for these files, so it
+      // repeats the consumer restrictions.
       files: ['apps/examples-e2e/**/*.spec.ts'],
       rules: {
         'no-restricted-imports': [
@@ -220,9 +247,40 @@ export default defineConfig({
                   'Import test from the fixtures.ts of apps/examples-e2e, so an unexpected NGX diagnostic fails the test.',
               },
             ],
+            patterns: CONSUMER_IMPORT_RESTRICTIONS.patterns,
           },
         ],
       },
+    },
+    {
+      // Library utilities are the bottom layer: they must not depend on the
+      // directives or components built on top of them.
+      files: ['packages/ngx-vest-forms/src/lib/utils/**/*.ts'],
+      rules: {
+        'no-restricted-imports': [
+          'error',
+          {
+            patterns: [
+              {
+                group: ['**/directives', '**/directives/**'],
+                message:
+                  'A utility must not import a directive. Move the shared type or helper into utils/, and let the directive import it from there.',
+              },
+              {
+                group: ['**/components', '**/components/**'],
+                message:
+                  'A utility must not import a component. Move the shared type or helper into utils/, and let the component import it from there.',
+              },
+            ],
+          },
+        ],
+      },
+    },
+    {
+      // Library source has no import cycle. Type-only imports count too
+      // (the default skips them), so a shared type lives in the lower module.
+      files: ['packages/ngx-vest-forms/src/**/*.ts'],
+      rules: { 'import/no-cycle': ['error', { ignoreTypes: false }] },
     },
   ],
 });
