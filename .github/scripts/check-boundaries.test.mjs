@@ -95,6 +95,19 @@ describe('R2 field-path-matches-binding', () => {
     assert.deepEqual(ruleIds(violations), [RULE.fieldPath]);
   });
 
+  it('reads quoted option keys for name and standalone', () => {
+    const named = analyzeTemplate(
+      `<input name="email" [ngModel]="formValue().email" [ngModelOptions]="{ 'name': 'other' }" />`,
+      'demo.html',
+    );
+    assert.deepEqual(ruleIds(named.violations), [RULE.fieldPath]);
+    const standalone = analyzeTemplate(
+      `<input [ngModel]="draft" [ngModelOptions]="{ 'standalone': true }" />`,
+      'demo.html',
+    );
+    assert.equal(standalone.stats.skipped.standalone, 1);
+  });
+
   it('reads the group of an explicit ng-template, and not twice for *ngIf', () => {
     for (const template of [
       '<ng-template ngModelGroup="address"><input name="street" [ngModel]="formValue().address?.street" /></ng-template>',

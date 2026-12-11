@@ -71,6 +71,11 @@ export function bindingSegments(expression) {
   return segments.length > 0 ? segments : null;
 }
 
+/** A key of a static object literal, bare or quoted, followed by `valuePattern`. */
+function optionKey(key, valuePattern) {
+  return new RegExp(`(?:(?<![\\w$'"])${key}|'${key}'|"${key}")\\s*:${valuePattern}`);
+}
+
 function attributeNamed(node, name) {
   const bound = node.inputs?.find((input) => input.name === name);
   if (bound) return { dynamic: true, bound, text: bound.valueSpan?.toString() ?? '' };
@@ -160,7 +165,7 @@ export function analyzeTemplate(source, fileName, lineOffset = 0) {
     stats.controls += 1;
     const line = lineOf(node);
     const options = attributeNamed(node, 'ngModelOptions');
-    if (options && /\bstandalone\s*:\s*true\b/.test(options.text)) {
+    if (options && optionKey('standalone', '\\s*true\\b').test(options.text)) {
       stats.skipped.standalone += 1;
       return;
     }
@@ -169,7 +174,9 @@ export function analyzeTemplate(source, fileName, lineOffset = 0) {
       return;
     }
     // [ngModelOptions]="{ name: '...' }" overrides the name attribute.
-    const optionsName = options ? /\bname\s*:\s*(?:'([^']*)'|"([^"]*)"|(\S))/.exec(options.text) : null;
+    const optionsName = options
+      ? optionKey('name', `\\s*(?:'([^']*)'|"([^"]*)"|(\\S))`).exec(options.text)
+      : null;
     const name = optionsName
       ? optionsName[3] !== undefined
         ? { dynamic: true }
