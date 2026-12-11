@@ -82,6 +82,28 @@ describe('R2 field-path-matches-binding', () => {
     assert.equal(stats.checked, 1);
   });
 
+  it('fires on a dotted name with no group, which Angular stores as one key', () => {
+    const { violations } = analyzeTemplate('<input name="address.street" [ngModel]="formValue().address?.street" />', 'demo.html');
+    assert.deepEqual(ruleIds(violations), [RULE.fieldPath]);
+  });
+
+  it('uses the name from ngModelOptions, which overrides the attribute', () => {
+    const { violations } = analyzeTemplate(
+      `<input name="email" [ngModel]="formValue().email" [ngModelOptions]="{ name: 'other' }" />`,
+      'demo.html',
+    );
+    assert.deepEqual(ruleIds(violations), [RULE.fieldPath]);
+  });
+
+  it('reads the group of an explicit ng-template, and not twice for *ngIf', () => {
+    for (const template of [
+      '<ng-template ngModelGroup="address"><input name="street" [ngModel]="formValue().address?.street" /></ng-template>',
+      '<div *ngIf="show" ngModelGroup="address"><input name="street" [ngModel]="formValue().address?.street" /></div>',
+    ]) {
+      assert.deepEqual(analyzeTemplate(template, 'demo.html').violations, [], template);
+    }
+  });
+
   it('checks a control with standalone: false, which still joins the form', () => {
     const { violations, stats } = analyzeTemplate(
       `<input name="nick" [ngModel]="formValue().name" [ngModelOptions]="{ standalone: false }" />`,

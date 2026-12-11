@@ -137,15 +137,18 @@ export function analyzeTemplate(source, fileName, lineOffset = 0) {
 
     let childGroups = groups;
     const childInsideForm = insideForm || (isElement && node.name === 'form');
-    if (isElement) {
+    // An explicit <ng-template ngModelGroup> holds a group too. A structural
+    // directive (*ngIf) also makes a template node, which copies the
+    // element's attributes; the element reads its own group.
+    if (isElement || (isTemplate && node.tagName === 'ng-template')) {
       const group = attributeNamed(node, 'ngModelGroup');
       if (group) {
         stats.groupLines.push(lineOf(node));
         if (!insideForm) stats.hasGroupWithoutForm = true;
         childGroups = [...groups, group.dynamic ? { dynamic: true } : { dynamic: false, name: group.text }];
       }
-      checkControl(node, groups);
     }
+    if (isElement) checkControl(node, groups);
     for (const child of childNodes(node)) {
       visit(child, childGroups, childInsideForm);
     }
@@ -165,7 +168,13 @@ export function analyzeTemplate(source, fileName, lineOffset = 0) {
       stats.skipped.notAPropertyPath += 1;
       return;
     }
-    const name = attributeNamed(node, 'name');
+    // [ngModelOptions]="{ name: '...' }" overrides the name attribute.
+    const optionsName = options ? /\bname\s*:\s*(?:'([^']*)'|"([^"]*)"|(\S))/.exec(options.text) : null;
+    const name = optionsName
+      ? optionsName[3] !== undefined
+        ? { dynamic: true }
+        : { dynamic: false, text: optionsName[1] ?? optionsName[2] }
+      : attributeNamed(node, 'name');
     if (name?.dynamic) {
       stats.skipped.dynamicName += 1;
       return;
@@ -189,7 +198,9 @@ export function analyzeTemplate(source, fileName, lineOffset = 0) {
     }
     stats.checked += 1;
     const expected = [...groups.map((group) => group.name), name.text];
-    if (expected.join('.') !== segments.join('.')) {
+    // Element by element: Angular registers a dotted name as one key, so
+    // name="address.street" with no group is not the path address.street.
+    if (expected.length !== segments.length || expected.some((segment, i) => segment !== segments[i])) {
       violations.push({
         rule: RULE.fieldPath,
         line,
