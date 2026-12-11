@@ -12,6 +12,7 @@
 #    an app's assets, and no agent instruction file other than AGENTS.md. Git
 #    history and the issue tracker hold plans and old text; a tracked copy
 #    goes stale and loads into every agent that searches the repo.
+# 4. AGENTS.md does not have the block that the Nx installer writes.
 #
 # Textual, like check-action-pins.sh: it reads `KEY: value` and `KEY=value`
 # lines and skips comment lines.
@@ -100,6 +101,14 @@ instruction_hits=$(printf '%s\n' "$tracked" | grep -E \
 if [ -n "$instruction_hits" ]; then
   echo "::error::AGENTS.md is the one agent instruction file, and .agents/skills holds the skills. Move the rule there and delete:"
   echo "$instruction_hits"
+  status=1
+fi
+
+# The Nx installer adds its block again on every refresh. The block tells an
+# agent to use an MCP server that this repo does not enable, and an ablation
+# found no gain from it; the Nx skills carry the same guidance on demand.
+if grep -q 'nx configuration start' AGENTS.md; then
+  echo "::error::AGENTS.md has the Nx installer block again. Delete the lines from '<!-- nx configuration start-->' to '<!-- nx configuration end-->'."
   status=1
 fi
 

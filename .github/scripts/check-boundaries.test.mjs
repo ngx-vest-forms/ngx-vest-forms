@@ -14,6 +14,7 @@ import {
   packageNameOf,
   roleAlertViolations,
   undeclaredImports,
+  undocumentedExports,
 } from './check-boundaries.mjs';
 
 const ruleIds = (violations) => violations.map((violation) => violation.rule);
@@ -263,5 +264,19 @@ describe('R5 library-declared-imports', () => {
       declared,
     );
     assert.deepEqual(problems, []);
+  });
+});
+
+describe('R6 public-export-documented', () => {
+  it('fires on an export that no doc names, and names the fix', () => {
+    const problems = undocumentedExports(['clearFields', 'keepFields'], 'Use `clearFields()` to clear.');
+    assert.equal(problems.length, 1);
+    assert.equal(problems[0].rule, RULE.documentedExport);
+    assert.match(problems[0].message, /^keepFields is a public export that no doc names/);
+    assert.match(problems[0].message, /utils\/README\.md/);
+  });
+
+  it('needs the whole name, not a longer name that contains it', () => {
+    assert.equal(undocumentedExports(['clearFields'], 'Only clearFieldsWhen is here.').length, 1);
   });
 });
