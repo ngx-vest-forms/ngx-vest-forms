@@ -14,6 +14,8 @@ import {
   packageNameOf,
   roleAlertViolations,
   undeclaredImports,
+  undocumentedExports,
+  runtimeExportNames,
 } from './check-boundaries.mjs';
 
 const ruleIds = (violations) => violations.map((violation) => violation.rule);
@@ -263,5 +265,37 @@ describe('R5 library-declared-imports', () => {
       declared,
     );
     assert.deepEqual(problems, []);
+  });
+});
+
+describe('R6 public-export-documented', () => {
+  it('fires on an export that no doc names, and names the fix', () => {
+    const problems = undocumentedExports(['clearFields', 'keepFields'], 'Use `clearFields()` to clear.');
+    assert.equal(problems.length, 1);
+    assert.equal(problems[0].rule, RULE.documentedExport);
+    assert.match(problems[0].message, /^keepFields is a public export that no doc names/);
+    assert.match(problems[0].message, /utils\/README\.md/);
+  });
+
+  it('needs the whole name, not a longer name that contains it', () => {
+    assert.equal(undocumentedExports(['clearFields'], 'Only clearFieldsWhen is here.').length, 1);
+  });
+});
+
+describe('R6 export list', () => {
+  it('reads the runtime names of an entry point and skips type exports', () => {
+    const names = runtimeExportNames(
+      "export { A, type B, C as D } from './a';\nexport type { E } from './e';\nexport const F = 1;\nexport type G = string;\nexport function H() {}\n",
+      'public-api.ts',
+    );
+    assert.deepEqual(names, ['A', 'D', 'F', 'H']);
+  });
+
+  it('refuses export *, which hides its names', () => {
+    assert.throws(() => runtimeExportNames("export * from './a';\n", 'public-api.ts'), /export \*/);
+  });
+
+  it('matches a name that contains $', () => {
+    assert.equal(undocumentedExports(['$value'], 'Read `$value` here.').length, 0);
   });
 });

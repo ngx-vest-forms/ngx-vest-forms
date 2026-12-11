@@ -15,7 +15,7 @@ This codebase is yours to shape and keep improving: follow the boy scout rule an
   - lint fails on a warning count;
   - you edit or review a file under `.agents/skills/`, or `pnpm check:skills` fails;
   - an Nx task passes without running, a socket or `pnpm install` permission error shows, or a browser does not start;
-  - an Nx or Angular MCP tool is missing or fails;
+  - an Nx or Angular MCP tool is missing or fails, or you need Nx command help;
   - the secret scan fails, or you see the key in `context7.json`;
   - you prepare a release, or edit `.releaserc` or a workflow that publishes.
 
@@ -37,34 +37,10 @@ Carry a task through without a check-in while no step needs a decision. Stop and
 2. Export the supported surface from `public-api.ts`.
 3. Add or update usage in `apps/examples/`.
 4. Add or update tests.
-5. Update the docs and every skill or reference file that covers the feature.
+5. Update the docs and every skill or reference file that covers the feature. `pnpm check:boundaries` fails on a runtime export that no doc names.
 
 Done when `pnpm verify` passes; `pnpm coverage:gaps` lists the uncovered lines when the coverage gate fails. CI adds the browser and E2E tests; the `run-examples` skill has the local commands.
 
 After a change, run `pnpm check`. Keep a red check red until the code is correct: a weaker test, a skipped test or a lower threshold is not a correction.
 
 Versions in `package.json` are hard limits. Code that needs a newer Angular, TypeScript, Vest or test-runner feature needs a stated reason in the PR.
-
-<!-- nx configuration start-->
-<!-- Leave the start & end comments to automatically receive updates. -->
-
-## General Guidelines for working with Nx
-
-- For navigating/exploring the workspace, invoke the `nx-workspace` skill first - it has patterns for querying projects, targets, and dependencies
-- When running tasks (for example build, lint, test, e2e, etc.), always prefer running the task through `nx` (i.e. `nx run`, `nx run-many`, `nx affected`) instead of using the underlying tooling directly
-- Prefix nx commands with the workspace's package manager (e.g., `pnpm nx build`, `npm exec nx test`) - avoids using globally installed CLI
-- You have access to the Nx MCP server and its tools, use them to help the user
-- For Nx plugin best practices, check `node_modules/@nx/<plugin>/PLUGIN.md`. Not all plugins have this file - proceed without it if unavailable.
-- NEVER guess CLI flags - always check nx_docs or `--help` first when unsure
-
-## Scaffolding & Generators
-
-- For scaffolding tasks (creating apps, libs, project structure, setup), ALWAYS invoke the `nx-generate` skill FIRST before exploring or calling MCP tools
-
-## When to use nx_docs
-
-- USE for: advanced config options, unfamiliar flags, migration guides, plugin configuration, edge cases
-- DON'T USE for: basic generator syntax (`nx g @nx/react:app`), standard commands, things you already know
-- The `nx-generate` skill handles generator discovery internally - don't call nx_docs just to look up generator syntax
-
-<!-- nx configuration end-->

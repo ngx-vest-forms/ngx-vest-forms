@@ -14,7 +14,7 @@ Reference for the failures that the code and the configs do not explain. `AGENTS
 - Maintainer skills set `metadata.internal: true`, which hides them from `npx skills add`.
 - Upstream skills stay identical to their upstream. `angular-developer` is Angular's (`skills-lock.json`); update it with `npx skills update -p`. The Nx skills (`nx-*`, `link-workspace-packages`) are recorded in `.agents/nx-skills-lock.json`.
 - In a code review, raise no findings on the upstream skills: a defect there goes to `angular/skills` or `nrwl/nx-ai-agents-config`. `.coderabbit.yaml` and `.oxfmtrc.json` exclude the same folders, and the check fails when a new upstream skill is missing from either.
-- The Nx skills and the Nx block in `AGENTS.md` belong to the Nx installer, which writes every Nx skill. Refresh them with `pnpm nx configure-ai-agents --agents codex`, then run `node .github/scripts/check-agent-skills.mjs --write-nx-lock`. That command deletes the skills in the lock's `excluded` list (the Nx Cloud skills: this workspace has no Nx Cloud connection) and records the others. Watch CI with `gh`.
+- The Nx skills belong to the Nx installer, which writes every Nx skill and an Nx block in `AGENTS.md`. Refresh them with `pnpm nx configure-ai-agents --agents codex`, delete the block between the `nx configuration` comments from `AGENTS.md` (`pnpm check:workflows` fails while it is there), then run `node .github/scripts/check-agent-skills.mjs --write-nx-lock`. That command deletes the skills in the lock's `excluded` list (the Nx Cloud skills: this workspace has no Nx Cloud connection) and records the others. Watch CI with `gh`.
 - The `claude` and `copilot` targets of the Nx installer recreate `CLAUDE.md`, `.claude/settings.json` and `.github/skills/`. This repo has removed them, and `pnpm check:workflows` fails when one comes back.
 
 ## Sandbox
@@ -26,7 +26,7 @@ Reference for the failures that the code and the configs do not explain. `AGENTS
 
 ## MCP servers
 
-- The Nx MCP server (`nx_docs` in the Nx block of `AGENTS.md`) comes from the `nx` Claude Code plugin (`nrwl/nx-ai-agents-config` marketplace). The repo does not enable it. Enable `nx@nx-claude-plugins` in your `.claude/settings.local.json`, or read `pnpm nx <command> --help`.
+- The Nx MCP server (`nx_docs`) comes from the `nx` Claude Code plugin (`nrwl/nx-ai-agents-config` marketplace). The repo does not enable it. Enable `nx@nx-claude-plugins` in your `.claude/settings.local.json`, or read `pnpm nx <command> --help`. Run every Nx command as `pnpm nx ...`.
 - The `angular-cli` MCP server (`.mcp.json`) finds no Angular workspace, because Nx replaces `angular.json`: its `list_projects` tool fails. Use its `search_documentation` and `get_best_practices` tools, and run targets with `pnpm nx`.
 
 ## Keys in the repo

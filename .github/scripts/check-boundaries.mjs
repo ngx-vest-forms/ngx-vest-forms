@@ -13,6 +13,8 @@
 // Import rule (non-spec library source):
 //   R5  imports only packages that package.json declares as peer or runtime
 //       dependencies
+// Docs rule (public API):
+//   R6  every runtime export of the public API is named in docs/ or a README
 //
 // The module-boundary rules (consumers import 'ngx-vest-forms' only, utils do
 // not import directives or components, no import cycle) live in
@@ -37,6 +39,7 @@ export const RULE = {
   viewProviders: 'child-form-view-providers',
   libraryAlert: 'library-no-role-alert',
   declaredImport: 'library-declared-imports',
+  documentedExport: 'public-export-documented',
 };
 
 const MESSAGES = {
@@ -319,6 +322,51 @@ export function undeclaredImports(sourceText, fileName, declared) {
   });
 }
 
+/** R6. The runtime exports that no doc names as a whole word. */
+/**
+ * The runtime (non-type) names that an entry point exports, read from its
+ * export declarations. A `type` re-export leaves nothing at runtime.
+ */
+export function runtimeExportNames(sourceText, fileName) {
+  const sourceFile = ts.createSourceFile(fileName, sourceText, ts.ScriptTarget.Latest, true);
+  const names = [];
+  for (const statement of sourceFile.statements) {
+    if (ts.isExportDeclaration(statement)) {
+      if (statement.isTypeOnly) continue;
+      if (!statement.exportClause || !ts.isNamedExports(statement.exportClause)) {
+        throw new Error(`${fileName}: \`export *\` hides its names from the docs check. List the exports by name.`);
+      }
+      for (const element of statement.exportClause.elements) {
+        if (!element.isTypeOnly) names.push(element.name.text);
+      }
+    } else if (
+      ts.canHaveModifiers(statement) &&
+      ts.getModifiers(statement)?.some((mod) => mod.kind === ts.SyntaxKind.ExportKeyword) &&
+      !ts.isInterfaceDeclaration(statement) &&
+      !ts.isTypeAliasDeclaration(statement)
+    ) {
+      if (ts.isVariableStatement(statement)) {
+        for (const declaration of statement.declarationList.declarations) names.push(declaration.name.getText());
+      } else if (statement.name) {
+        names.push(statement.name.getText());
+      }
+    }
+  }
+  return names;
+}
+
+const escapeRegExp = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+export function undocumentedExports(exportNames, docsText) {
+  return exportNames
+    // Not \b: `$` is an identifier character but not a word character.
+    .filter((name) => !new RegExp(`(?<![\\w$])${escapeRegExp(name)}(?![\\w$])`).test(docsText))
+    .map((name) => ({
+      rule: RULE.documentedExport,
+      message: `${name} is a public export that no doc names. Describe it in docs/ or in a README under packages/ngx-vest-forms (a utility goes in src/lib/utils/README.md), or remove it from public-api.ts.`,
+    }));
+}
+
 const EXCLUDED_DIRS = new Set(['node_modules', 'dist', '.angular', '.nx', 'coverage', '.worktrees', '.git']);
 
 /**
@@ -385,7 +433,7 @@ const isSpecLike = (file) =>
 function runRepoChecks(root) {
   const rel = (file) => path.relative(root, file).split(path.sep).join('/');
   const problems = [];
-  const counts = { templates: 0, controls: 0, checked: 0, components: 0, childForms: 0, libraryFiles: 0, libraryImports: 0 };
+  const counts = { templates: 0, controls: 0, checked: 0, components: 0, childForms: 0, libraryFiles: 0, libraryImports: 0, publicExports: 0 };
   const skipped = { dynamicName: 0, dynamicGroup: 0, notAPropertyPath: 0, standalone: 0 };
 
   const examplesDir = path.join(root, 'apps/examples/src');
@@ -462,6 +510,19 @@ function runRepoChecks(root) {
     problems.push(...undeclaredImports(text, rel(file), declared));
   }
 
+  // R6: public exports named in the docs, read from the entry point itself.
+  // Migration guides and ADRs describe the past, so they do not count as
+  // documentation of the current API.
+  const publicApi = path.join(root, 'packages/ngx-vest-forms/src/public-api.ts');
+  const exportNames = runtimeExportNames(readFileSync(publicApi, 'utf8'), publicApi);
+  const docFiles = [
+    path.join(root, 'README.md'),
+    ...listFiles(path.join(root, 'docs'), (f) => f.endsWith('.md') && !/[\\/](migration|adr)[\\/]/.test(f)),
+    ...listFiles(path.join(root, 'packages/ngx-vest-forms'), (f) => f.endsWith('.md')),
+  ];
+  counts.publicExports = exportNames.length;
+  problems.push(...undocumentedExports(exportNames, docFiles.map((f) => readFileSync(f, 'utf8')).join('\n')));
+
   return { problems, counts, skipped };
 }
 
@@ -475,7 +536,7 @@ function main() {
   console.log(
     `  skipped ${skippedTotal}: dynamic name ${skipped.dynamicName}, inside dynamic ngModelGroup ${skipped.dynamicGroup}, binding not a property path ${skipped.notAPropertyPath}, standalone ${skipped.standalone}.`,
   );
-  console.log(`Components scanned: ${counts.components}, of which ${counts.childForms} Child Form Components. Library source files checked for imports: ${counts.libraryFiles} (${counts.libraryImports} imports).`);
+  console.log(`Components scanned: ${counts.components}, of which ${counts.childForms} Child Form Components. Library source files checked for imports: ${counts.libraryFiles} (${counts.libraryImports} imports). Public exports checked against the docs: ${counts.publicExports}.`);
   if (problems.length > 0) {
     console.error(`\ncheck-boundaries: ${problems.length} violation(s)`);
     for (const problem of problems) console.error(`  ${problem.message}`);
