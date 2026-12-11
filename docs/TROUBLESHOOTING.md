@@ -56,12 +56,24 @@ ngx-vest-forms logs development-mode diagnostics via `console.warn`. They are si
 **Not a conflict:** updating the model inside `(formValueChange)` (such as clearing hidden fields or filling derived values). Let `(formValueChange)` be your single write path:
 
 ```ts
-protected handleFormChange(value: ProfileFormModel): void {
-  this.formValue.set(
-    clearFieldsWhen(value, {
-      businessOnlyField: value.mode !== 'business',
-    })
-  );
+import { signal } from '@angular/core';
+import { clearFieldsWhen, type NgxDeepPartial } from 'ngx-vest-forms';
+
+type ProfileFormModel = NgxDeepPartial<{
+  mode: 'business' | 'personal';
+  businessOnlyField: string;
+}>;
+
+export class ProfileFormComponent {
+  protected readonly formValue = signal<ProfileFormModel>({});
+
+  protected handleFormChange(value: ProfileFormModel): void {
+    this.formValue.set(
+      clearFieldsWhen(value, {
+        businessOnlyField: value.mode !== 'business',
+      })
+    );
+  }
 }
 ```
 
@@ -129,10 +141,14 @@ protected handleFormChange(value: ProfileFormModel): void {
 Spy on `console.warn` and assert the code so intentional warning tests stay quiet:
 
 ```ts
-const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
+import { expect, it, vi } from 'vitest';
 
-// Exercise the warning path
+it('warns with NGX-100', () => {
+  const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
 
-expect(warnSpy).toHaveBeenCalledWith(expect.stringContaining('[NGX-100]'));
-warnSpy.mockRestore();
+  // Exercise the warning path
+
+  expect(warnSpy).toHaveBeenCalledWith(expect.stringContaining('[NGX-100]'));
+  warnSpy.mockRestore();
+});
 ```

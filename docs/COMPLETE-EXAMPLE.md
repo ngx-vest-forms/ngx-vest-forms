@@ -216,12 +216,18 @@ export class UserFormWithSummaryComponent {
 If you only need a single derived signal, a plain `computed()` is simpler:
 
 ```ts
-import { computed } from '@angular/core';
-import { createEmptyFormState } from 'ngx-vest-forms';
+import { computed, viewChild } from '@angular/core';
+import { createEmptyFormState, FormDirective } from 'ngx-vest-forms';
 
-protected readonly formState = computed(
-  () => this.vestForm()?.formState() ?? createEmptyFormState<UserFormModel>()
-);
+type UserFormModel = { name: string };
+
+export class UserSummaryComponent {
+  protected readonly vestForm = viewChild(FormDirective<UserFormModel>);
+
+  protected readonly formState = computed(
+    () => this.vestForm()?.formState() ?? createEmptyFormState<UserFormModel>()
+  );
+}
 ```
 
 ## Next steps
@@ -230,7 +236,7 @@ protected readonly formState = computed(
 - [ValidationConfig vs root-form](./VALIDATION-CONFIG-VS-ROOT-FORM.md) - Cross-field dependencies and form-level rules
 - [Child components](./CHILD-COMPONENTS.md) - Split large templates with `vestFormsViewProviders`
 - [Custom control wrappers](./CUSTOM-CONTROL-WRAPPERS.md) - Theme wrappers or build custom ones
-- [Field clearing utilities](./FIELD-CLEARING-UTILITIES.md) - Handle conditional sections cleanly
+- [Dynamic forms](./DYNAMIC-FORMS.md) - Handle conditional sections cleanly
 
 ## Runnable examples in this repository
 

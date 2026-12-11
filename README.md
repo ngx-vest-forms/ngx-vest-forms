@@ -152,6 +152,7 @@ See [ValidationConfig vs root-form](./docs/VALIDATION-CONFIG-VS-ROOT-FORM.md) an
 
 Pass a [Standard Schema v1](https://standardschema.dev) schema (such as Zod v4 or Valibot) or an `NgxDeepRequired<T>` object via `provideFormContract(...)` (or `[formContract]` when it varies per instance). In development mode, ngx-vest-forms warns in the console when a control `name` or value shape drifts from the contract, without affecting runtime validity or production bundles.
 
+<!-- snippet-check: fragment placeholder names: MyFormModel, mySuite and myZodSchema are not defined here -->
 ```ts
 @Component({
   imports: [NgxVestForms],
@@ -178,7 +179,7 @@ export class AddressFormComponent {
 
 ### Dynamic forms and Signal Forms controls
 
-- **Dynamic fields:** Clear hidden model fields inside `(formValueChange)` with `clearFieldsWhen()`, purge removed fields from Vest 6 state with `vestForm().removeField(path)`, and call `triggerFormValidation()` when switching between form controls and static text without a value change. See [Field clearing utilities](./docs/FIELD-CLEARING-UTILITIES.md) and [Structure change detection](./docs/STRUCTURE_CHANGE_DETECTION.md).
+- **Dynamic fields:** Clear hidden model fields inside `(formValueChange)` with `clearFieldsWhen()`, purge removed fields from Vest 6 state with `vestForm().removeField(path)`, and call `triggerFormValidation()` when switching between form controls and static text without a value change. See [Dynamic forms](./docs/DYNAMIC-FORMS.md).
 - **Signal Forms custom controls:** Components implementing Angular Signal Forms `FormValueControl` or `FormCheckboxControl` work with `[ngModel]` inside `<form ngxVestForm>` without a `ControlValueAccessor`. See [Custom control wrappers](./docs/CUSTOM-CONTROL-WRAPPERS.md#signal-forms-controls-inside-a-wrapper) and `/signal-forms-interop` in `apps/examples`.
 
 ## Documentation
@@ -192,8 +193,7 @@ export class AddressFormComponent {
 
 - [ValidationConfig vs root-form](./docs/VALIDATION-CONFIG-VS-ROOT-FORM.md) - Choose between `validationConfig`, `ROOT_FORM`, and `triggerFormValidation()`
 - [ValidationConfig builder](./docs/VALIDATION-CONFIG-BUILDER.md) - Type-safe fluent API for dependent-field revalidation
-- [Field clearing utilities](./docs/FIELD-CLEARING-UTILITIES.md) - Clear hidden fields with `clearFieldsWhen`, `clearFields`, `keepFieldsWhen`, and `removeField()`
-- [Structure change detection](./docs/STRUCTURE_CHANGE_DETECTION.md) - Re-evaluate validity when templates switch between controls and static content
+- [Dynamic forms](./docs/DYNAMIC-FORMS.md) - Field Clearing, `removeField()` and `triggerFormValidation()` when an `@if` branch removes a control
 - [Clear submitted state](./docs/CLEAR-SUBMITTED-STATE.md) - End a submit cycle without resetting values or touched state
 
 ### UI, composition, and patterns

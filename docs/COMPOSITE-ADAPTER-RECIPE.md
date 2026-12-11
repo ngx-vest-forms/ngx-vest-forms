@@ -112,8 +112,8 @@ import {
 } from '@angular/core';
 
 export type DateRangeValue = {
-  departureDate?: string;
-  returnDate?: string;
+  departureDate?: string | undefined;
+  returnDate?: string | undefined;
 };
 
 @Component({
@@ -272,6 +272,7 @@ Hidden `<input>` elements register the real field paths with Angular's form tree
 </form>
 ```
 
+<!-- snippet-check: fragment class members of the host component; they belong in its class body -->
 ```ts
 protected readonly suite = travelValidationSuite;
 protected readonly validationConfig = travelValidationConfig;
@@ -311,6 +312,7 @@ When wrapping a third-party widget that itself uses `ngModel` (such as PrimeNG `
 
 You can also house both the standalone widget and the hidden proxy inputs inside a reusable child component by providing `viewProviders: [vestFormsViewProviders]`:
 
+<!-- snippet-check: fragment imports PrimeNG, a package this workspace does not install -->
 ```ts
 import {
   ChangeDetectionStrategy,

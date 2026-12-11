@@ -72,6 +72,7 @@ Passing `<SignupFormModel>` gives you IDE autocomplete and compile-time checks f
 
 Adds a one-way dependency: when `trigger` changes, revalidate one or more dependent fields.
 
+<!-- snippet-check: fragment method signature of the builder; no call to check -->
 ```ts
 whenChanged(
   trigger: FieldPath<T>,
@@ -80,7 +81,16 @@ whenChanged(
 ```
 
 ```ts
-createValidationConfig<FormModel>()
+import { createValidationConfig, type NgxDeepPartial } from 'ngx-vest-forms';
+
+type FormModel = NgxDeepPartial<{
+  country: string;
+  state: string;
+  zipCode: string;
+  addresses: { billing: { country: string; state: string } };
+}>;
+
+export const formValidationConfig = createValidationConfig<FormModel>()
   .whenChanged('country', ['state', 'zipCode'])
   .whenChanged('addresses.billing.country', 'addresses.billing.state')
   .build();
@@ -92,12 +102,22 @@ Multiple `whenChanged` calls for the same trigger accumulate dependents and dedu
 
 Adds a two-way dependency: changing either field revalidates the other.
 
+<!-- snippet-check: fragment method signature of the builder; no call to check -->
 ```ts
 bidirectional(field1: FieldPath<T>, field2: FieldPath<T>): this
 ```
 
 ```ts
-createValidationConfig<FormModel>()
+import { createValidationConfig, type NgxDeepPartial } from 'ngx-vest-forms';
+
+type FormModel = NgxDeepPartial<{
+  password: string;
+  confirmPassword: string;
+  startDate: string;
+  endDate: string;
+}>;
+
+export const formValidationConfig = createValidationConfig<FormModel>()
   .bidirectional('password', 'confirmPassword')
   .bidirectional('startDate', 'endDate')
   .build();
@@ -107,12 +127,21 @@ createValidationConfig<FormModel>()
 
 Connects every field in the list to every other field in the list.
 
+<!-- snippet-check: fragment method signature of the builder; no call to check -->
 ```ts
 group(fields: ReadonlyArray<FieldPath<T>>): this
 ```
 
 ```ts
-createValidationConfig<FormModel>()
+import { createValidationConfig, type NgxDeepPartial } from 'ngx-vest-forms';
+
+type FormModel = NgxDeepPartial<{
+  email: string;
+  phone: string;
+  alternateEmail: string;
+}>;
+
+export const contactValidationConfig = createValidationConfig<FormModel>()
   .group(['email', 'phone', 'alternateEmail'])
   .build();
 ```
@@ -123,18 +152,27 @@ A group of N fields creates N × (N - 1) entries (for example, 10 fields create 
 
 Merges an existing `ValidationConfigMap<T>` into the builder and deduplicates entries. Useful for composing reusable helper configs or conditional rules.
 
+<!-- snippet-check: fragment method signature of the builder; no call to check -->
 ```ts
 merge(other: ValidationConfigMap<T>): this
 ```
 
 ```ts
+import { createValidationConfig, type NgxDeepPartial } from 'ngx-vest-forms';
+
+type OrderFormModel = NgxDeepPartial<{
+  password: string;
+  confirmPassword: string;
+  billing: { country: string; state: string; zipCode: string };
+}>;
+
 function createAddressConfig() {
   return createValidationConfig<OrderFormModel>()
     .whenChanged('billing.country', ['billing.state', 'billing.zipCode'])
     .build();
 }
 
-protected readonly validationConfig = createValidationConfig<OrderFormModel>()
+export const orderValidationConfig = createValidationConfig<OrderFormModel>()
   .bidirectional('password', 'confirmPassword')
   .merge(createAddressConfig())
   .build();
@@ -144,6 +182,7 @@ protected readonly validationConfig = createValidationConfig<OrderFormModel>()
 
 Returns a fresh copy of the `ValidationConfigMap<T>`. The builder remains reusable if you want to keep chaining and build another copy.
 
+<!-- snippet-check: fragment method signature of the builder; no call to check -->
 ```ts
 build(): ValidationConfigMap<T>
 ```
@@ -153,17 +192,33 @@ build(): ValidationConfigMap<T>
 When dependencies depend on runtime state, wrap the builder in a `computed()` signal. `FormDirective` compares consecutive configs deeply, so rebuilding an identical map does not restart the pipeline.
 
 ```ts
-protected readonly validationConfig = computed(() => {
-  const builder = createValidationConfig<CheckoutFormModel>()
-    .bidirectional('password', 'confirmPassword')
-    .whenChanged('country', 'state');
+import { computed, signal } from '@angular/core';
+import { createValidationConfig, type NgxDeepPartial } from 'ngx-vest-forms';
 
-  if (this.isInternational()) {
-    builder.whenChanged('country', ['customsForm', 'taxId']);
-  }
+type CheckoutFormModel = NgxDeepPartial<{
+  password: string;
+  confirmPassword: string;
+  country: string;
+  state: string;
+  customsForm: string;
+  taxId: string;
+}>;
 
-  return builder.build();
-});
+export class CheckoutValidationComponent {
+  protected readonly isInternational = signal(false);
+
+  protected readonly validationConfig = computed(() => {
+    const builder = createValidationConfig<CheckoutFormModel>()
+      .bidirectional('password', 'confirmPassword')
+      .whenChanged('country', 'state');
+
+    if (this.isInternational()) {
+      builder.whenChanged('country', ['customsForm', 'taxId']);
+    }
+
+    return builder.build();
+  });
+}
 ```
 
 ## Timing, debouncing, and submission

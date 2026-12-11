@@ -41,6 +41,14 @@ import type { NgxDeepPartial, NgxVestSuite } from 'ngx-vest-forms';
 import { create, enforce, omitWhen, test } from 'vest';
 import { addressValidations } from './address.validations';
 
+type AddressModel = {
+  street: string;
+  city: string;
+  zipcode: string;
+  number: string;
+  country: string;
+};
+
 type PurchaseFormModel = NgxDeepPartial<{
   addresses: {
     billingAddress: AddressModel;
@@ -84,6 +92,13 @@ Helpers can compose other helpers and include async tests with Vest's `AbortSign
 ```ts
 import { enforce, skipWhen, test } from 'vest';
 
+async function checkEmailAvailability(
+  email: string | undefined,
+  { signal }: { signal: AbortSignal }
+): Promise<void> {
+  await fetch(`/api/emails/${encodeURIComponent(email ?? '')}`, { signal });
+}
+
 export function emailValidations(
   email: string | undefined,
   field: string,
@@ -114,6 +129,8 @@ Wrap deterministic expensive or remote checks in `memo()` from `vest/memo` so re
 ```ts
 import { create, enforce, skipWhen, test } from 'vest';
 import { memo } from 'vest/memo';
+
+type ProfileModel = { userId?: string };
 
 export function userIdAvailabilityValidations(
   userId: string | undefined,
@@ -151,8 +168,18 @@ Use `memo()` selectively for expensive checks, not around every rule.
 Wrap the helper in a local `create()` call inside your unit test (no Angular `TestBed` needed):
 
 ```ts
+import type { NgxDeepPartial } from 'ngx-vest-forms';
 import { create } from 'vest';
+import { describe, expect, it } from 'vitest';
 import { addressValidations } from './address.validations';
+
+type AddressModel = NgxDeepPartial<{
+  street: string;
+  city: string;
+  zipcode: string;
+  number: string;
+  country: string;
+}>;
 
 describe('addressValidations', () => {
   it('requires street', () => {
@@ -187,12 +214,10 @@ describe('addressValidations', () => {
 When a single suite covers multiple steps using Vest's `group()` blocks, pass `[validationFocus]` to `<form ngxVestForm>` so field validation only runs rules in the active group:
 
 ```ts
-type NgxValidationFocus = {
-  only?: string;
-  skip?: string;
-  onlyGroup?: string | readonly string[];
-  skipGroup?: string | readonly string[];
-};
+import type { NgxValidationFocus } from 'ngx-vest-forms';
+
+// `[validationFocus]` takes a value of this type, for example:
+export const accountFocus: NgxValidationFocus = { onlyGroup: 'account' };
 ```
 
 ngx-vest-forms merges `validationFocus` with each field's focused run (the field's own `only` path is always preserved). Group names in `onlyGroup` and `skipGroup` must match names passed to Vest's `group(...)`:
@@ -200,21 +225,25 @@ ngx-vest-forms merges `validationFocus` with each field's focused run (the field
 ```ts
 import { create, enforce, group, test } from 'vest';
 
+type WizardModel = { email: string; firstName: string; acceptTerms: boolean };
+
 export const wizardSuite = create((model: WizardModel) => {
   group('account', () => {
-    test('email', 'Email is required', () => enforce(model.email).isNotBlank());
+    test('email', 'Email is required', () => {
+      enforce(model.email).isNotBlank();
+    });
   });
 
   group('profile', () => {
-    test('firstName', 'First name is required', () =>
-      enforce(model.firstName).isNotBlank()
-    );
+    test('firstName', 'First name is required', () => {
+      enforce(model.firstName).isNotBlank();
+    });
   });
 
   group('review', () => {
-    test('acceptTerms', 'You must accept the terms', () =>
-      enforce(model.acceptTerms).equals(true)
-    );
+    test('acceptTerms', 'You must accept the terms', () => {
+      enforce(model.acceptTerms).equals(true);
+    });
   });
 });
 ```

@@ -30,6 +30,8 @@ type UserPaths = FieldPath<UserModel>;
 Every path below an array carries a `${number}` index segment (`addresses.0.street`), matching how Angular template-driven forms register array items under numeric `ngModelGroup` keys and how `getAllFormErrors`, `fieldWarnings`, `fieldBlur`, `validationConfig`, and Vest `each()` name fields.
 
 ```ts
+import type { FieldPath } from 'ngx-vest-forms';
+
 type OrderModel = {
   addresses: Array<{ street: string }>;
   tags: string[];
