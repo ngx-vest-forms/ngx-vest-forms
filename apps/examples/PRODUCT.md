@@ -8,7 +8,7 @@ product
 
 Angular developers evaluating `ngx-vest-forms` — landing here to see the library in action, copy trustworthy patterns, and decide whether to adopt it. Primary job: go from "does this do what I need?" to a working integration, fast. Secondary users: existing adopters returning to reference a specific feature or look up an implementation pattern.
 
-Context: developer mindset, terminal open, high bar for "is this production-ready?". They will judge the library partly by how well the demo app itself is built.
+Context: developer mindset, terminal open, high bar for "is this production-ready?". They will judge the library partly by how well the Examples App itself is built.
 
 ## Product Purpose
 
@@ -37,7 +37,7 @@ Emotional goal: developer trust. The interface should signal that the people beh
 
 ## Design Principles
 
-1. **Practice what you preach.** A form library's demo app is the highest-fidelity proof of concept. Form UX must be exemplary: clear labels, accessible errors, keyboard-navigable flows. Anything less undermines the pitch.
+1. **Practice what you preach.** A form library's Examples App is the highest-fidelity proof of concept. Form UX must be exemplary: clear labels, accessible errors, keyboard-navigable flows. Anything less undermines the pitch.
 2. **Code is the hero.** The UI chrome recedes; the running demo and its source are the content. Every layout decision should increase the salience of the form output and reduce friction to understanding it.
 3. **Docs and examples are distinct.** Navigation, hierarchy, and layout should make the surface type legible at a glance — a developer landing on a reference page vs. an interactive demo should instantly know where they are.
 4. **Confident defaults.** Don't apologize for opinions. The teal palette, dark mode, and opinionated spacing are established identity. Evolve them with precision; don't soften them toward generic neutrality.

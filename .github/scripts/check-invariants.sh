@@ -5,9 +5,13 @@
 #    @semantic-release/npm starts the OIDC (Trusted Publisher) token exchange
 #    only on that exact string, so a dropped trailing slash breaks the release
 #    with ENONPMTOKEN (fixed in 94a092c3).
-# 2. The docs and READMEs do not use the "Avoid" terms of GLOSSARY.md that
-#    have no other meaning. The list is short on purpose; extend it when
-#    GLOSSARY.md gains an unambiguous Avoid term.
+# 2. The docs, READMEs and first-party skills do not use the "Avoid" terms of
+#    GLOSSARY.md that have no other meaning. The list is short on purpose;
+#    extend it when GLOSSARY.md gains an unambiguous Avoid term.
+# 3. The repo tracks no plan or archive folder, no plan file, no image outside
+#    an app's assets, and no agent instruction file other than AGENTS.md. Git
+#    history and the issue tracker hold plans and old text; a tracked copy
+#    goes stale and loads into every agent that searches the repo.
 #
 # Textual, like check-action-pins.sh: it reads `KEY: value` and `KEY=value`
 # lines and skips comment lines.
@@ -55,10 +59,13 @@ elif [ -n "$bad" ]; then
   status=1
 fi
 
+# Upstream skills keep their own wording, so their folders are excluded.
 glossary_hits=$(grep -rniE \
-  'sub-form|subform|demo app|companion app|blur save|blur hook|soft error|publishable library|dependency map' \
-  --exclude-dir=migration --exclude-dir=upstream --exclude-dir=adr \
-  docs README.md packages/ngx-vest-forms/README.md AGENTS.md || true)
+  'sub-form|subform|demo app|companion app|blur save([^sd]|$)|blur hook|soft error|publishable library|dependency map' \
+  --include='*.md' \
+  --exclude-dir=migration --exclude-dir=adr --exclude-dir=node_modules \
+  --exclude-dir=angular-developer --exclude-dir='nx-*' --exclude-dir=link-workspace-packages \
+  docs README.md AGENTS.md ACCESSIBILITY.md .agents/skills apps packages || true)
 
 if [ -n "$glossary_hits" ]; then
   echo "::error::These terms are marked Avoid in GLOSSARY.md. Use the term GLOSSARY.md prefers:"
@@ -66,7 +73,37 @@ if [ -n "$glossary_hits" ]; then
   status=1
 fi
 
+# A snapshot without .git has no index to read; the file tree stands in.
+tracked=$(git ls-files 2>/dev/null || find . \
+  \( -name node_modules -o -name dist -o -name coverage -o -name tmp -o -name '.nx' \
+  -o -name '.angular' -o -name test-results -o -name playwright-report \) -prune \
+  -o -type f -print | sed 's|^\./||')
+
+stray_hits=$(printf '%s\n' "$tracked" | grep -iE \
+  '(^|/)(\.?plans?|archives?|archived)/|(^|/)(PLAN|TODO)[^/]*\.md$' || true)
+if [ -n "$stray_hits" ]; then
+  echo "::error::Plans and archives are not tracked. Put open work in an issue, and delete finished plans (git history keeps them):"
+  echo "$stray_hits"
+  status=1
+fi
+
+image_hits=$(printf '%s\n' "$tracked" | grep -iE '\.(png|jpe?g|gif|webp|mp4|mov)$' \
+  | grep -vE '^apps/[^/]+/src/assets/' || true)
+if [ -n "$image_hits" ]; then
+  echo "::error::Images are tracked only as app assets (apps/<app>/src/assets). Attach a screenshot to its pull request instead:"
+  echo "$image_hits"
+  status=1
+fi
+
+instruction_hits=$(printf '%s\n' "$tracked" | grep -E \
+  '(^|/)(CLAUDE\.md|GEMINI\.md|\.cursorrules|\.windsurfrules|copilot-instructions\.md)$|^\.(cursor|windsurf)/|^\.github/(skills|agents)/|^\.claude/settings\.json$' || true)
+if [ -n "$instruction_hits" ]; then
+  echo "::error::AGENTS.md is the one agent instruction file, and .agents/skills holds the skills. Move the rule there and delete:"
+  echo "$instruction_hits"
+  status=1
+fi
+
 if [ "$status" -eq 0 ]; then
-  echo "NPM_CONFIG_REGISTRY is $expected and no Avoid term from GLOSSARY.md is in use."
+  echo "NPM_CONFIG_REGISTRY is $expected, no Avoid term from GLOSSARY.md is in use, and no plan, stray image or second instruction file is tracked."
 fi
 exit "$status"

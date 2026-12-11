@@ -33,7 +33,7 @@ import ts from 'typescript';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const skillRoots = ['.agents/skills/ngx-vest-forms', '.agents/skills/vestjs'];
 const docRoots = ['docs'];
-const docExcluded = ['docs/migration', 'docs/upstream', 'docs/adr'];
+const docExcluded = ['docs/migration', 'docs/adr'];
 const readmes = [
   'README.md',
   'apps/examples-e2e/README.md',
