@@ -1,0 +1,17 @@
+# Files that steer agents, gate CI or publish. A change to one of them needs
+# an owner's review once the ruleset of the branch requires code-owner review.
+
+# Agent instructions and skills
+/AGENTS.md                       @the-ult
+/.agents/                        @the-ult
+/skills-lock.json                @the-ult
+
+# Workflows, their check scripts and the release config
+/.github/                        @the-ult
+/.releaserc                      @the-ult
+
+# Coverage thresholds and lint warning ratchets
+/packages/ngx-vest-forms/project.json  @the-ult
+/apps/examples/project.json            @the-ult
+/apps/examples-e2e/project.json        @the-ult
+/oxlint.config.ts                      @the-ult
