@@ -9,22 +9,30 @@ import type { FormDirective, NgxSubmitSettledEvent } from './form.directive';
 type Model = { username?: string; email?: string };
 
 /**
- * A submit that starts while the async check of the last edit is pending
- * makes Vest runs overlap. After an overlap, Vest reports the suite as
- * invalid although no test fails (ealush/vest#1375). The form takes its
- * validity from Angular and from the errors of each field, so it must still
- * settle as valid.
+ * Each edit of a field starts a Vest run. Two edits while the field's async
+ * check is pending make the runs overlap, and after an overlap Vest reports
+ * the suite as invalid although no test fails (ealush/vest#1375). The form
+ * takes its validity from Angular and from the errors of each field, so a
+ * submit must still settle as valid.
+ *
+ * A submit starts no Vest run here (no Root-Form Rule, no Validation Config);
+ * it waits for the pending check to settle.
  */
-describe('FormDirective: a submit overtakes a pending async check', () => {
-  it('settles as valid when every rule passes', async () => {
+describe('FormDirective: overlapping runs of a pending async check', () => {
+  it('settles a submit as valid when every rule passes', async () => {
+    let releaseCheck!: () => void;
+    const checkGate = new Promise<void>((resolve) => {
+      releaseCheck = resolve;
+    });
+    let checksStarted = 0;
+
     const suite = create((model: Model = {}) => {
       vestTest('username', 'Username is required', () => {
         enforce(model.username).isNotBlank();
       });
       vestTest('username', 'Username is taken', async () => {
-        await new Promise<void>((resolve) => {
-          setTimeout(resolve, 80);
-        });
+        checksStarted += 1;
+        await checkGate;
         enforce(model.username).notEquals('taken');
       });
       vestTest('email', 'Email is required', () => {
@@ -68,16 +76,19 @@ describe('FormDirective: a submit overtakes a pending async check', () => {
 
     await user.type(screen.getByLabelText('Email'), 'a@b.co');
     await user.type(screen.getByLabelText('Username'), 'free');
+    // The gate is still closed, so each edit's check is still pending.
+    await waitFor(() => {
+      expect(checksStarted).toBeGreaterThanOrEqual(2);
+    });
     expect(host.vestForm().pending()).toBe(true);
 
     await user.click(screen.getByRole('button', { name: 'Save' }));
+    expect(host.settled()).toBeNull();
+    releaseCheck();
 
-    await waitFor(
-      () => {
-        expect(host.settled()).not.toBeNull();
-      },
-      { timeout: 3000 }
-    );
+    await waitFor(() => {
+      expect(host.settled()).not.toBeNull();
+    });
     expect(host.settled()?.valid).toBe(true);
     expect(host.settled()?.errors).toEqual({});
     expect(host.vestForm().formState().valid).toBe(true);
