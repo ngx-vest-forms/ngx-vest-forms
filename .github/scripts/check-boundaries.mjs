@@ -323,9 +323,44 @@ export function undeclaredImports(sourceText, fileName, declared) {
 }
 
 /** R6. The runtime exports that no doc names as a whole word. */
+/**
+ * The runtime (non-type) names that an entry point exports, read from its
+ * export declarations. A `type` re-export leaves nothing at runtime.
+ */
+export function runtimeExportNames(sourceText, fileName) {
+  const sourceFile = ts.createSourceFile(fileName, sourceText, ts.ScriptTarget.Latest, true);
+  const names = [];
+  for (const statement of sourceFile.statements) {
+    if (ts.isExportDeclaration(statement)) {
+      if (statement.isTypeOnly) continue;
+      if (!statement.exportClause || !ts.isNamedExports(statement.exportClause)) {
+        throw new Error(`${fileName}: \`export *\` hides its names from the docs check. List the exports by name.`);
+      }
+      for (const element of statement.exportClause.elements) {
+        if (!element.isTypeOnly) names.push(element.name.text);
+      }
+    } else if (
+      ts.canHaveModifiers(statement) &&
+      ts.getModifiers(statement)?.some((mod) => mod.kind === ts.SyntaxKind.ExportKeyword) &&
+      !ts.isInterfaceDeclaration(statement) &&
+      !ts.isTypeAliasDeclaration(statement)
+    ) {
+      if (ts.isVariableStatement(statement)) {
+        for (const declaration of statement.declarationList.declarations) names.push(declaration.name.getText());
+      } else if (statement.name) {
+        names.push(statement.name.getText());
+      }
+    }
+  }
+  return names;
+}
+
+const escapeRegExp = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
 export function undocumentedExports(exportNames, docsText) {
   return exportNames
-    .filter((name) => !new RegExp(`\\b${name}\\b`).test(docsText))
+    // Not \b: `$` is an identifier character but not a word character.
+    .filter((name) => !new RegExp(`(?<![\\w$])${escapeRegExp(name)}(?![\\w$])`).test(docsText))
     .map((name) => ({
       rule: RULE.documentedExport,
       message: `${name} is a public export that no doc names. Describe it in docs/ or in a README under packages/ngx-vest-forms (a utility goes in src/lib/utils/README.md), or remove it from public-api.ts.`,
@@ -475,18 +510,15 @@ function runRepoChecks(root) {
     problems.push(...undeclaredImports(text, rel(file), declared));
   }
 
-  // R6: public exports named in the docs. The export list is the one that
-  // public-api.spec.ts guards. Migration guides and ADRs describe the past,
-  // so they do not count as documentation of the current API.
-  const exportList = /const PUBLIC_RUNTIME_EXPORTS = \[([\s\S]*?)\]/.exec(
-    readFileSync(path.join(root, 'packages/ngx-vest-forms/src/public-api.spec.ts'), 'utf8'),
-  );
-  if (!exportList) throw new Error('PUBLIC_RUNTIME_EXPORTS not found in public-api.spec.ts');
-  const exportNames = [...exportList[1].matchAll(/'([^']+)'/g)].map((match) => match[1]);
+  // R6: public exports named in the docs, read from the entry point itself.
+  // Migration guides and ADRs describe the past, so they do not count as
+  // documentation of the current API.
+  const publicApi = path.join(root, 'packages/ngx-vest-forms/src/public-api.ts');
+  const exportNames = runtimeExportNames(readFileSync(publicApi, 'utf8'), publicApi);
   const docFiles = [
     path.join(root, 'README.md'),
     ...listFiles(path.join(root, 'docs'), (f) => f.endsWith('.md') && !/[\\/](migration|adr)[\\/]/.test(f)),
-    ...listFiles(libDir, (f) => f.endsWith('.md')),
+    ...listFiles(path.join(root, 'packages/ngx-vest-forms'), (f) => f.endsWith('.md')),
   ];
   counts.publicExports = exportNames.length;
   problems.push(...undocumentedExports(exportNames, docFiles.map((f) => readFileSync(f, 'utf8')).join('\n')));
