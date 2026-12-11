@@ -232,17 +232,17 @@ Sets the pending text shown by `<ngx-control-wrapper>` and `<ngx-form-group-wrap
 Provide a static string for `$localize` or a `Signal<string>` for runtime language switches:
 
 ```ts
-import { computed, inject } from '@angular/core';
+import { computed, inject, type Provider } from '@angular/core';
 import { NGX_PENDING_LABEL } from 'ngx-vest-forms';
 import { TranslationService } from './translation.service';
 
 // Static translation
-providers: [
+export const staticPendingLabel: Provider[] = [
   { provide: NGX_PENDING_LABEL, useValue: 'Validating…' },
-]
+];
 
 // Reactive runtime language switch
-providers: [
+export const reactivePendingLabel: Provider[] = [
   {
     provide: NGX_PENDING_LABEL,
     useFactory: () => {
@@ -250,7 +250,7 @@ providers: [
       return computed(() => i18n.translate('form.validating'));
     },
   },
-]
+];
 ```
 
 Provide it on a specific component to customize one form (for example `'Checking availability…'` in `/async-username`).

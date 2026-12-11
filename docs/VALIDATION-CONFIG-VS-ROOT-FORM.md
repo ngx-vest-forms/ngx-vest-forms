@@ -148,16 +148,20 @@ When a template switches between form controls and static content (such as repla
 Always clear hidden values inside `(formValueChange)`, not in a separate `(ngModelChange)` handler alongside `(formValueChange)` (which causes `NGX-100` same-tick sync conflicts):
 
 ```ts
-import { signal, viewChild } from '@angular/core';
+import { afterNextRender, inject, Injector, signal, viewChild } from '@angular/core';
 import { clearFieldsWhen, FormDirective } from 'ngx-vest-forms';
 
+// typeA renders the fieldA input; typeB renders static content.
 type DynamicFormModel = { type: 'typeA' | 'typeB'; fieldA?: string };
 
 class DynamicFormComponent {
   private readonly vestForm = viewChild(FormDirective<DynamicFormModel>);
+  private readonly injector = inject(Injector);
   protected readonly formValue = signal<DynamicFormModel>({ type: 'typeA' });
 
   protected handleFormChange(value: DynamicFormModel): void {
+    // This handler runs on every edit; only a switch of `type` changes the structure.
+    const structureChanged = value.type !== this.formValue().type;
     const next = clearFieldsWhen(value, {
       fieldA: value.type !== 'typeA',
     });
@@ -165,7 +169,12 @@ class DynamicFormComponent {
       this.vestForm()?.removeField('fieldA');
     }
     this.formValue.set(next);
-    this.vestForm()?.triggerFormValidation();
+    if (structureChanged) {
+      // After the render, so the removed control is out of the form.
+      afterNextRender(() => this.vestForm()?.triggerFormValidation(), {
+        injector: this.injector,
+      });
+    }
   }
 }
 ```

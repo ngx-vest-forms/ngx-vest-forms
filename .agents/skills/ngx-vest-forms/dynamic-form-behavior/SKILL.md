@@ -35,8 +35,11 @@ protected onDeliveryChange(method: 'ship' | 'pickup'): void {
   );
   if (method === 'pickup') {
     this.vestForm().removeField('shippingAddress');
+    // The address group is gone after the next render, not before it.
+    afterNextRender(() => this.vestForm().triggerFormValidation(), {
+      injector: this.injector,
+    });
   }
-  this.vestForm().triggerFormValidation();
 }
 ```
 

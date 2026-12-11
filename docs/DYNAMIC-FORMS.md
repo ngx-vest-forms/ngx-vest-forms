@@ -15,7 +15,15 @@ A switch between two controls that have the same `name` (for example a change of
 Do all three corrections in the `(formValueChange)` handler. A write to `formValue` from a separate `(ngModelChange)` handler, while `(formValueChange)` is bound, gives two writes in one tick and the [`NGX-100`](./TROUBLESHOOTING.md#ngx-100-divergent-same-tick-formmodel-writes) warning.
 
 ```ts
-import { ChangeDetectionStrategy, Component, signal, viewChild } from '@angular/core';
+import {
+  afterNextRender,
+  ChangeDetectionStrategy,
+  Component,
+  inject,
+  Injector,
+  signal,
+  viewChild,
+} from '@angular/core';
 import {
   clearFieldsWhen,
   FormDirective,
@@ -97,12 +105,19 @@ export class ProcedureFormComponent {
   private readonly vestForm =
     viewChild.required<FormDirective<ProcedureFormModel>>('vestForm');
 
+  private readonly injector = inject(Injector);
+
   protected readonly formValue = signal<ProcedureFormModel>({});
   protected readonly suite = procedureSuite;
 
   protected handleFormChange(value: ProcedureFormModel): void {
     const hideA = value.procedureType !== 'typeA';
     const hideB = value.procedureType !== 'typeB';
+    // Read before the set below: this handler runs on every edit, and only a
+    // switch to Type C replaces a control with static content.
+    const toStaticContent =
+      value.procedureType === 'typeC' &&
+      this.formValue().procedureType !== 'typeC';
 
     // 1. Field Clearing: drop the values of the controls that are gone.
     this.formValue.set(clearFieldsWhen(value, { fieldA: hideA, fieldB: hideB }));
@@ -116,16 +131,21 @@ export class ProcedureFormComponent {
     }
 
     // 3. Type C renders no control, so nothing else starts a validation.
-    this.vestForm().triggerFormValidation();
+    //    Wait for the render, so the removed control is out of the form.
+    if (toStaticContent) {
+      afterNextRender(() => this.vestForm().triggerFormValidation(), {
+        injector: this.injector,
+      });
+    }
   }
 }
 ```
 
-The `/conditional-structure` page of the Examples App (`apps/examples/src/app/pages/conditional-structure-demo`) runs this pattern.
+The `/conditional-structure` page of the Examples App (`apps/examples/src/app/pages/conditional-structure-demo`) shows Field Clearing. Its branches switch between controls through a value change, so it needs neither `removeField()` nor `triggerFormValidation()`.
 
 ## Field Clearing
 
-`clearFieldsWhen()`, `clearFields()` and `keepFieldsWhen()` return a new object and leave their input unchanged. The [utilities reference](../packages/ngx-vest-forms/src/lib/utils/README.md#field-clearing-utilities) has the signature and an example for each.
+`clearFieldsWhen()`, `clearFields()` and `keepFieldsWhen()` return a new object and leave their input unchanged. The [utilities reference](../packages/ngx-vest-forms/src/lib/utils/README.md#field-clearing-utilities) has an example for each.
 
 The three helpers accept top-level keys only (`keyof T`). A dotted path is a type error. To clear a top-level key is to clear its full nested object:
 
