@@ -79,8 +79,6 @@ Thumbs.db
 /.codex/
 /.opencode/
 /opencode.json
-.agents/skills/impeccable/
-.claude/skills/impeccable/
 
 .nx/migrate-runs
 

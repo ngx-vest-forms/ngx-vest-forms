@@ -1,20 +1,17 @@
 {
   "source": "nrwl/nx-ai-agents-config",
   "excluded": {
-    "reason": "this workspace has no Nx Cloud connection",
-    "skills": [
-      "monitor-ci",
-      "nx-cloud-api",
-      "nx-cloud-cache-investigator",
-      "nx-cloud-ci-failure-review"
-    ]
+    "link-workspace-packages": "the apps resolve ngx-vest-forms through tsconfig paths, which this skill tells agents not to do",
+    "monitor-ci": "this workspace has no Nx Cloud connection",
+    "nx-cloud-api": "this workspace has no Nx Cloud connection",
+    "nx-cloud-cache-investigator": "this workspace has no Nx Cloud connection",
+    "nx-cloud-ci-failure-review": "this workspace has no Nx Cloud connection",
+    "nx-import": "this repo does not import other repositories",
+    "nx-plugins": "`pnpm nx list` and `pnpm nx add` need no skill"
   },
   "skills": {
-    "link-workspace-packages": "28a62513af1293c1ca064203a3d6e4dcdbd08f5be6e5ce9a16acc6176bef2ca4",
-    "nx-generate": "457b9fb8c001dfeade092170bbea1ec2959467e054639d01c93cf94153a13269",
-    "nx-import": "11ada1b25edcf0164a76c310e989119c3e0431cae3b7283a6f10d392df9da200",
-    "nx-plugins": "e93d10328f589667d6a7cc71d134c96b3c28ab4a1468eaec7bc29420c950e4e2",
-    "nx-run-tasks": "e42dec15f588268887d88d606187b0fab9cbb3f90fd4ce41d66d2faffc9295c4",
-    "nx-workspace": "93c1a07cb550b8b85ce62ccd2481073b6ab520be86d1a910686054d8096207a7"
+    "nx-generate": "a28129c9a6356d84802e57d721145ec4b3346bfd2d9d0b5b8e5df9377ab847be",
+    "nx-run-tasks": "60b9ce79b342b2b95a56294abe89407884eb18fce0a04c9bb199564201403297",
+    "nx-workspace": "f3353821bc40fef50e72ae05cce3efcf1f187b52d515239e728a2f29c04175e3"
   }
 }

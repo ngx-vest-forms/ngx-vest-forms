@@ -340,9 +340,6 @@ importers:
       playwright:
         specifier: 1.65.1
         version: 1.65.1
-      playwright-ng-schematics:
-        specifier: ^22.1.4
-        version: 22.1.4(@angular-devkit/architect@0.2203.0(chokidar@4.0.1))(@angular-devkit/core@22.3.0(chokidar@4.0.1))(@angular-devkit/schematics@22.3.0(chokidar@4.0.1))
       postcss:
         specifier: ~8.5.34
         version: 8.5.34
@@ -5539,6 +5536,7 @@ packages:
   ng-packagr@22.3.0:
     resolution: {integrity: sha512-hua3iDuY2UCzwQBS7Hdrh7zGi0hS+eoMdnHLTyu6ad7lftZwvRGhJcYPMUJYVKPjppk4pih16AzhemcevQ+pdw==}
     engines: {node: ^22.22.3 || ^24.15.0 || >=26.0.0}
+    deprecated: This package is deprecated. Use the Angular CLI library builder (@angular/build:library) instead.
     hasBin: true
     peerDependencies:
       '@angular/compiler-cli': ^22.0.0 || ^22.3.0-next || ^22.4.0-next
@@ -6001,13 +5999,6 @@ packages:
     resolution: {integrity: sha512-hqPpz7blSMPxWVdoeE1yiBSzXsKiVOd2k+kjCvmUywD2GPO2Dd9HfcWnq9NN0GHbNZDFgZ9JfBFr+X5/BLo0qw==}
     engines: {node: '>=20'}
     hasBin: true
-
-  playwright-ng-schematics@22.1.4:
-    resolution: {integrity: sha512-ZeD5z9BmR+cMJfYuGzYwtIpENE6ix4mwwd6bFAY1uluOYggvoULV6E2jovLYP4NiRIeGVGTv4wKf4023cV/WGA==}
-    peerDependencies:
-      '@angular-devkit/architect': '>= 0.2200.0 < 0.2300.0'
-      '@angular-devkit/core': ^22.0.0
-      '@angular-devkit/schematics': ^22.0.0
 
   playwright@1.65.1:
     resolution: {integrity: sha512-vJ1FuoOrNwOKHUIVEvSt3jT1L+wjjDpwhwIstKtfvTh8XIG4FG4bIFuvNdMxi81LGfAhUgUZleVFaOLY4RIUUw==}
@@ -12728,12 +12719,6 @@ snapshots:
       find-up-simple: 1.0.1
 
   playwright-core@1.65.1: {}
-
-  playwright-ng-schematics@22.1.4(@angular-devkit/architect@0.2203.0(chokidar@4.0.1))(@angular-devkit/core@22.3.0(chokidar@4.0.1))(@angular-devkit/schematics@22.3.0(chokidar@4.0.1)):
-    dependencies:
-      '@angular-devkit/architect': 0.2203.0(chokidar@4.0.1)
-      '@angular-devkit/core': 22.3.0(chokidar@4.0.1)
-      '@angular-devkit/schematics': 22.3.0(chokidar@4.0.1)
 
   playwright@1.65.1:
     dependencies:
