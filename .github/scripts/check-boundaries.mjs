@@ -157,7 +157,7 @@ export function analyzeTemplate(source, fileName, lineOffset = 0) {
     stats.controls += 1;
     const line = lineOf(node);
     const options = attributeNamed(node, 'ngModelOptions');
-    if (options && /standalone/.test(options.text)) {
+    if (options && /\bstandalone\s*:\s*true\b/.test(options.text)) {
       stats.skipped.standalone += 1;
       return;
     }
@@ -239,9 +239,12 @@ export function findComponents(sourceText, fileName) {
             if (key === 'templateUrl' && ts.isStringLiteral(value)) component.templateUrl = value.text;
             if (key === 'viewProviders') {
               component.hasViewProviders = true;
-              if (ts.isArrayLiteralExpression(value)) {
-                component.viewProviders = value.elements.map((element) => element.getText());
-              }
+              // `[vestFormsViewProviders]`, `[...vestFormsViewProviders]` and the
+              // bare identifier all provide the same entries.
+              const elements = ts.isArrayLiteralExpression(value) ? value.elements : [value];
+              component.viewProviders = elements.map((element) =>
+                (ts.isSpreadElement(element) ? element.expression : element).getText(),
+              );
             }
           }
         }
@@ -291,7 +294,9 @@ export function packageNameOf(specifier) {
 export function undeclaredImports(sourceText, fileName, declared) {
   return importSpecifiers(sourceText, fileName).flatMap(({ specifier, line }) => {
     const pkg = packageNameOf(specifier);
-    if (pkg === null || pkg === 'ngx-vest-forms' || declared.has(pkg)) return [];
+    // The library's own name is not declared either: a self-import resolves to
+    // the installed package, not to the workspace source.
+    if (pkg === null || declared.has(pkg)) return [];
     return [{ rule: RULE.declaredImport, line, message: `${fileName}:${line}: ${MESSAGES[RULE.declaredImport](specifier)}` }];
   });
 }
@@ -430,7 +435,8 @@ function runRepoChecks(root) {
     ...Object.keys(pkg.peerDependencies ?? {}),
     ...Object.keys(pkg.dependencies ?? {}),
   ]);
-  const libTs = listFiles(libDir, (f) => f.endsWith('.ts') && !isSpecLike(f));
+  // The entry points (public-api.ts, internal-public-api.ts) sit above lib/.
+  const libTs = listFiles(path.dirname(libDir), (f) => f.endsWith('.ts') && !isSpecLike(f));
   for (const file of libTs) {
     counts.libraryFiles += 1;
     const text = readFileSync(file, 'utf8');

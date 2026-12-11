@@ -82,6 +82,15 @@ describe('R2 field-path-matches-binding', () => {
     assert.equal(stats.checked, 1);
   });
 
+  it('checks a control with standalone: false, which still joins the form', () => {
+    const { violations, stats } = analyzeTemplate(
+      `<input name="nick" [ngModel]="formValue().name" [ngModelOptions]="{ standalone: false }" />`,
+      'demo.html',
+    );
+    assert.equal(stats.skipped.standalone, 0);
+    assert.deepEqual(ruleIds(violations), [RULE.fieldPath]);
+  });
+
   it('counts and skips dynamic names, dynamic groups, and standalone controls', () => {
     const { violations, stats } = analyzeTemplate(
       `<form>
@@ -154,6 +163,13 @@ export class ChildComponent {}
     assert.deepEqual(ruleIds(problems), [RULE.viewProviders]);
   });
 
+  it('reads a spread or a bare identifier as the provider too', () => {
+    for (const form of ['viewProviders: [...vestFormsViewProviders]', 'viewProviders: vestFormsViewProviders']) {
+      const [owner] = findComponents(component(form), 'child.ts');
+      assert.deepEqual(childFormViolations([{ ...childTemplate, owner: { file: 'child.ts', component: owner } }]), [], form);
+    }
+  });
+
   it('is quiet when the owning component lists the provider', () => {
     const [owner] = findComponents(component('viewProviders: [vestFormsViewProviders]'), 'child.ts');
     assert.deepEqual(childFormViolations([{ ...childTemplate, owner: { file: 'child.ts', component: owner } }]), []);
@@ -198,6 +214,11 @@ describe('R5 library-declared-imports', () => {
     assert.equal(problems[0].rule, RULE.declaredImport);
     assert.match(problems[0].message, /"zod" is not declared/);
     assert.match(problems[0].message, /peerDependencies or dependencies/);
+  });
+
+  it('fires on an import of the library by its own package name', () => {
+    const problems = undeclaredImports("import { ROOT_FORM } from 'ngx-vest-forms';\n", 'packages/ngx-vest-forms/src/lib/x.ts', declared);
+    assert.equal(problems.length, 1);
   });
 
   it('is quiet on declared packages and on relative imports', () => {
