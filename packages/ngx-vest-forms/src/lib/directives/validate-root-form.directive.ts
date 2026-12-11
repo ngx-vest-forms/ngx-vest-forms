@@ -32,6 +32,7 @@ import {
 import { scheduleMicrotask } from '../utils/destroy-scheduler';
 import { fastDeepEqual } from '../utils/equality';
 import { copyFormValue } from '../utils/form-utils';
+import type { ValidationOptions } from '../utils/validation-options';
 import type { NgxVestSuite } from '../utils/validation-suite';
 import {
   extractFieldErrors,
@@ -43,7 +44,6 @@ import {
   isSubmitValidationPass,
 } from './form-submitted-state';
 import { announceOnSilentRevalidation } from './revalidation-triggers';
-import type { ValidationOptions } from './validation-options';
 
 /**
  * The Root Form errors when the Suite throws. `vestInternalError` is the key

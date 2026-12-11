@@ -20,10 +20,11 @@
     "format:check": "oxfmt --check \"{apps,packages}/**/*.{ts,js,json,css,scss,html}\"",
     "check:skills": "node .github/scripts/check-agent-skills.mjs && node .github/scripts/check-skill-snippets.mjs",
     "typecheck": "tsc --noEmit -p tsconfig.spec.json && tsc --noEmit -p apps/examples-e2e/tsconfig.json",
-    "check": "pnpm format:check && pnpm typecheck && pnpm lint && pnpm test:affected",
+    "check": "pnpm format:check && pnpm typecheck && pnpm lint && pnpm check:boundaries && pnpm test:affected",
     "check:workflows": "bash .github/scripts/check-action-pins.sh && bash .github/scripts/check-invariants.sh",
+    "check:boundaries": "node .github/scripts/check-boundaries.mjs && node --test .github/scripts/check-boundaries.test.mjs",
     "coverage:gaps": "node .github/scripts/coverage-gaps.mjs",
-    "verify": "pnpm format:check && pnpm check:skills && pnpm check:workflows && pnpm lint && pnpm typecheck && pnpm build:lib && nx run ngx-vest-forms:test --coverage && nx run-many --target=test --exclude=ngx-vest-forms && pnpm build:app",
+    "verify": "pnpm format:check && pnpm check:skills && pnpm check:workflows && pnpm check:boundaries && pnpm lint && pnpm typecheck && pnpm build:lib && nx run ngx-vest-forms:test --coverage && nx run-many --target=test --exclude=ngx-vest-forms && pnpm build:app",
     "semantic-release": "semantic-release",
     "prepare": "husky",
     "test:affected": "vitest run --since-last-run --config vitest.affected.config.ts"

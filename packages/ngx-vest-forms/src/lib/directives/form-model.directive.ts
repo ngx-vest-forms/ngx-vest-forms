@@ -18,6 +18,7 @@ import {
 import { type Observable, tap } from 'rxjs';
 import { scheduleMicrotask } from '../utils/destroy-scheduler';
 import { getFormControlField } from '../utils/form-utils';
+import type { ValidationOptions } from '../utils/validation-options';
 import { runAsyncValidationBridge } from './async-validator-bridge';
 import { registerControlElement } from './field-element-registry';
 import { FormDirective } from './form.directive';
@@ -29,7 +30,6 @@ import {
   reportNotRegistered,
   syncControlValidators,
 } from './signal-control-validators';
-import type { ValidationOptions } from './validation-options';
 
 /**
  * How many microtasks to wait for a form container to register a Signal

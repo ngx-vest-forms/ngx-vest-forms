@@ -1,7 +1,7 @@
 import type {
   NgxErrorDisplayMode,
   NgxWarningDisplayMode,
-} from './form-error-display.directive';
+} from './error-display-mode.token';
 
 /**
  * Pure gates that decide whether a Display Mode shows Errors or Warnings.

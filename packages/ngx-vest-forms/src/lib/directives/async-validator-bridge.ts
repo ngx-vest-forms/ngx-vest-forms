@@ -5,8 +5,8 @@ import {
   logDiagnostic,
   NGX_VEST_FORMS_DIAGNOSTICS,
 } from '../errors/error-catalog';
+import type { ValidationOptions } from '../utils/validation-options';
 import type { FormDirective } from './form.directive';
-import type { ValidationOptions } from './validation-options';
 
 type FieldResolver = (
   control: AbstractControl,

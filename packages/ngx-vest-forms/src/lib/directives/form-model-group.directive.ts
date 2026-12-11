@@ -16,10 +16,10 @@ import {
 } from '@angular/forms';
 import type { Observable } from 'rxjs';
 import { getFormGroupField } from '../utils/form-utils';
+import type { ValidationOptions } from '../utils/validation-options';
 import { runAsyncValidationBridge } from './async-validator-bridge';
 import { registerGroupElement } from './field-element-registry';
 import { FormDirective } from './form.directive';
-import type { ValidationOptions } from './validation-options';
 
 /**
  * Hooks into `ngModelGroup` and runs async group-level validation

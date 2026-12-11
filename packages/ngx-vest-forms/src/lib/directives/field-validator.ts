@@ -12,6 +12,7 @@ import type {
 } from '@angular/forms';
 import { catchError, map, of } from 'rxjs';
 import { mergeValuesAndRawValues, setValueAtPath } from '../utils/form-utils';
+import type { ValidationOptions } from '../utils/validation-options';
 import type { NgxVestSuite } from '../utils/validation-suite';
 import {
   extractFieldErrors,
@@ -22,7 +23,6 @@ import {
 } from '../utils/vest-runner';
 import type { NgxValidationFocus } from './form-directive.types';
 import { announceOnSilentRevalidation } from './revalidation-triggers';
-import type { ValidationOptions } from './validation-options';
 
 /** Field warnings keyed by field path, as `FormDirective.fieldWarnings`. */
 type FieldWarningsMap = Map<string, readonly string[]>;
