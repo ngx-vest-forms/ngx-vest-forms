@@ -56,11 +56,9 @@ export const passwordSuite = create((data: { password?: string }) => {
 
 `group('name', () => { ... })` names a section, such as a step of a multi-step form. A named group can be focused (`suite.focus({ onlyGroup: 'name' })`) and queried: `isValidByGroup`, `hasErrorsByGroup`, `hasWarningsByGroup`, `getErrorsByGroup`, `getWarningsByGroup`.
 
-Name a group only when something focuses or queries it by that name.
-
 ## Dynamic lists
 
-`each(list, (item) => { ... })` declares tests per item. Give every test in it its own stable key as the last argument: the item's identity plus the rule, because Vest throws when two tests share a key.
+`each(list, (item) => { ... })` declares tests per item. Give every test in it its own stable key as the last argument: the item's identity plus the rule. When two tests share a key, Vest throws from a timer after `run()` has returned, so a `try` around the run does not catch it.
 
 ```ts
 each(data.travelers, (traveler) => {
@@ -97,7 +95,3 @@ The exported types are `Suite`, `SuiteResult`, `SuiteSummary` and `SuiteConfig`.
 ## Standard Schema
 
 A suite is a Standard Schema. Pass the suite itself to a library that accepts one; that library calls `suite['~standard'].validate(data)`. For normal runs keep `suite.run()` and `suite.runStatic()`.
-
-## Answer shape
-
-Answer with the one selector that matches the question, and add group or type machinery only when the user's code needs it.

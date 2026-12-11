@@ -37,7 +37,7 @@ export const signupSuite = create((data: Signup) => {
 });
 ```
 
-Tests of one field run in order, and by default the field stops at its first failure, so put the cheapest rule first.
+Tests of one field run in order, and by default the field stops at its first failure.
 
 ## Choose the run
 
@@ -47,13 +47,10 @@ Tests of one field run in order, and by default the field stops at its first fai
 | several fields                              | `suite.only(['email', 'username']).run(data)`                   |
 | one named group, such as a form step        | `suite.focus({ onlyGroup: 'account' }).run(data)`               |
 | submit                                      | `const result = await suite.run(data)`, then `result.isValid()` |
+| submit while an async test is pending       | `await` that run first, then the submit row                     |
 | server request, script, unit test of a rule | `suite.runStatic(data)`                                         |
 | the form is reset                           | `suite.reset()`                                                 |
 
-`suite.run()` and its focused forms keep state: each run merges into the results of earlier runs, which is why a focused run still reports the whole form. `suite.runStatic()` starts from nothing every time.
+`suite.run()` and its focused forms keep state: each run merges into the results of earlier runs, which is why a focused run still reports the whole form. `suite.runStatic()` starts from nothing every time, and it replaces what `suite.get()` returns: read the result that `runStatic` returns.
 
 The run returns the result at once; with async tests it is also a promise for the settled result. [`../results-groups-and-types/SKILL.md`](../results-groups-and-types/SKILL.md) lists the selectors.
-
-## Answer shape
-
-Give one complete suite plus the call that runs it, and say whether the run is stateful or stateless and why.
