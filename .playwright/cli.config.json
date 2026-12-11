@@ -5,7 +5,6 @@
       "viewport": { "width": 1280, "height": 800 }
     }
   },
-  "outputDir": ".playwright-cli",
   "console": { "level": "warning" },
   "network": {
     "allowedOrigins": ["http://127.0.0.1:4317", "http://localhost:4400"]
