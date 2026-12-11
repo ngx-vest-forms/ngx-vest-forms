@@ -8,14 +8,17 @@
 // - Upstream skills belong to their installer and carry no local edits:
 //   - skills-lock.json: installed with the `skills` CLI (Angular).
 //   - .agents/nx-skills-lock.json: installed with `nx configure-ai-agents`.
+//     That installer writes every Nx skill. The lock's `excluded` list names
+//     the ones this repo does not keep, and --write-nx-lock deletes them.
 //   Each lock records the hash the `skills` CLI uses: sha256 over every file's
 //   relative path and content, in sorted order.
 //
 // Usage: node .github/scripts/check-agent-skills.mjs [--write-nx-lock]
-//   --write-nx-lock  record the current Nx skills, after a refresh with
+//   --write-nx-lock  delete the excluded Nx skills and record the others,
+//                    after a refresh with
 //                    `pnpm nx configure-ai-agents --agents codex`
 import { createHash } from 'node:crypto';
-import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -58,6 +61,13 @@ function isInternal(skillFile) {
   return false;
 }
 
+const nxLock = JSON.parse(readFileSync(nxLockPath, 'utf8'));
+const nxExcluded = nxLock.excluded.skills;
+
+if (process.argv.includes('--write-nx-lock')) {
+  for (const name of nxExcluded) rmSync(path.join(skillsDir, name), { recursive: true, force: true });
+}
+
 const skillNames = readdirSync(skillsDir, { withFileTypes: true })
   .filter((entry) => entry.isDirectory() && existsSync(path.join(skillsDir, entry.name, 'SKILL.md')))
   .map((entry) => entry.name)
@@ -72,6 +82,7 @@ if (process.argv.includes('--write-nx-lock')) {
   );
   const lock = {
     source: 'nrwl/nx-ai-agents-config',
+    excluded: nxLock.excluded,
     skills: Object.fromEntries(nxSkills.map((name) => [name, folderHash(path.join(skillsDir, name))])),
   };
   writeFileSync(nxLockPath, `${JSON.stringify(lock, null, 2)}\n`);
@@ -79,7 +90,6 @@ if (process.argv.includes('--write-nx-lock')) {
   process.exit(0);
 }
 
-const nxLock = JSON.parse(readFileSync(nxLockPath, 'utf8'));
 const upstream = {
   ...Object.fromEntries(
     Object.entries(cliLocked).map(([name, entry]) => [
@@ -110,6 +120,15 @@ for (const [name, entry] of Object.entries(upstream)) {
     errors.push(
       `${name}: differs from its recorded upstream content (${entry.source}). Upstream skills carry no local edits: ` +
         `discard the change, or take a new upstream version with ${entry.restore}.`,
+    );
+  }
+}
+
+for (const name of nxExcluded) {
+  if (existsSync(path.join(skillsDir, name))) {
+    errors.push(
+      `${name}: excluded in .agents/nx-skills-lock.json (${nxLock.excluded.reason}) but present. ` +
+        'Delete it with `node .github/scripts/check-agent-skills.mjs --write-nx-lock`.',
     );
   }
 }
@@ -149,7 +168,7 @@ for (const name of Object.keys(upstream)) {
 
 for (const name of skillNames) {
   const internal = isInternal(path.join(skillsDir, name, 'SKILL.md'));
-  if (name in upstream) continue;
+  if (name in upstream || nxExcluded.includes(name)) continue;
   if (publicSkills.has(name) && internal) {
     errors.push(`${name}: a public skill must not set metadata.internal.`);
   } else if (!publicSkills.has(name) && !internal) {
