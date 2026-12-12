@@ -31,9 +31,9 @@ Three questions decide most cases:
 - `suite.only(field)` is the short form of `suite.focus({ only: field })`. Both take one name or an array.
 - `skip` leaves out a field wherever it appears. `skipGroup` leaves out a named `group(...)`. `onlyGroup` runs the named groups and leaves out every test outside a group.
 - Conflicts between groups follow the docs: `skipGroup` wins over `onlyGroup` for the same group, and `only` or `skip` together with `onlyGroup` applies inside that group.
-- For one field in both `only` and `skip`, the docs say `skip` wins, and Vest 6.3.4 runs the field. Keep a field out of one of the two lists.
+- For one field in both `only` and `skip`, the docs say `skip` wins, and Vest 6.3.5 runs the field. Keep a field out of one of the two lists.
 - A focus applies to the next `run()` only.
-- In a schema suite, a focused run validates only the focused part of the schema. Vest 6.3.4 drops the earlier schema error of another field when no test of that field fails, and the docs describe a release that keeps it. Decide a submit from a full `suite.run(data)`, which is correct in both.
+- In a schema suite, a focused run validates only the focused part of the schema and keeps the earlier schema error of another field. Vest 6.3.4 and earlier drop that error when no test of that field fails. Decide a submit from a full `suite.run(data)`, which is correct in every 6.x release.
 
 ## Dependent fields
 
@@ -80,7 +80,7 @@ export const orderSuite = create((data: Order) => {
 
 ## `optional`
 
-`optional('field')` and `optional(['a', 'b'])` treat an empty value as valid. Vest reads the value from the suite's data argument: `undefined`, `null`, `''` and a blank string are empty. In Vest 6.3.4 a key that is absent from the data object is not empty, so the field's tests fail the suite. For data that can lack the key, such as a partial form model, use the function form.
+`optional('field')` and `optional(['a', 'b'])` treat an empty value as valid. Vest reads the value from the suite's data argument: `undefined`, `null`, `''` and a blank string are empty. In Vest 6.3.5 a key that is absent from the data object is not empty, so the field's tests fail the suite. For data that can lack the key, such as a partial form model, use the function form.
 
 `optional({ field: () => data.field == null || data.field === '' })` makes the field optional while your own condition is true, in place of the empty check. Write the condition for the exact empty values: `!data.field` also makes `0` and `false` optional.
 

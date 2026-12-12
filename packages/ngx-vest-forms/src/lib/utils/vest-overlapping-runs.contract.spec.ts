@@ -8,9 +8,7 @@ import { describe, expect, it } from 'vitest';
  *
  * `vest-runner.ts` reads only `getErrors(field)`, `getWarnings(field)` and
  * `isPending()` from a result, and the form takes its validity from Angular.
- * The first test keeps those selectors honest. The second test pins a Vest
- * defect that the library does not depend on, but that the `vestjs` skill
- * warns about.
+ * This test keeps those selectors honest.
  */
 type Model = { username?: string };
 
@@ -49,16 +47,5 @@ describe('Vest contract: overlapping runs', () => {
     const taken = await overlap({ username: 'taken' });
     expect(taken.getErrors('username')).toEqual(['Username is taken']);
     expect(taken.isPending()).toBe(false);
-  });
-
-  // https://github.com/ealush/vest/issues/1375, in Vest 6.3.4 and the 6.3.5
-  // nightly of 2026-12-04. When this test fails, Vest
-  // has corrected the defect: delete this test and the two `isValid()` notes
-  // about overlapping runs in `.agents/skills/vestjs/`.
-  it('still reports the suite as invalid when no test fails (Vest defect)', async () => {
-    const result = await overlap({ username: 'free' });
-    expect(result.hasErrors()).toBe(false);
-    expect(result.isValid('username')).toBe(true);
-    expect(result.isValid()).toBe(false);
   });
 });

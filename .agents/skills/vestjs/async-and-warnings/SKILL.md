@@ -74,7 +74,7 @@ The run returns its result at once: synchronous selectors work immediately, and 
 | a UI update after each test settles       | `suite.afterEach(() => render(suite.get())).run(data)` |
 | the completion of one field               | `suite.afterField('username', cb).run(data)`           |
 
-Register `afterEach` and `afterField` on every run and put any condition inside the callback. When a newer run replaces an older one, awaiting the older run resolves with the newest result. In Vest 6.3.4 that result has `isValid()` `false` after such an overlap, even when no test fails; `isValid(field)`, `hasErrors()` and `isPending()` stay correct, and the next run that starts with nothing pending is correct again. Before a submit, `await` the pending run, then run.
+Register `afterEach` and `afterField` on every run and put any condition inside the callback. When a newer run replaces an older one, awaiting the older run resolves with the newest result.
 
 In ngx-vest-forms v3 the form directive starts a new focused run for every edit, so the stale request is aborted as long as the test passes `signal` on.
 
