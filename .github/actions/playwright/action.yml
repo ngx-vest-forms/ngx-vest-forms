@@ -1,0 +1,38 @@
+name: Install a Playwright browser
+description: >-
+  Installs one Playwright browser and its system packages. The browser
+  binaries are cached by Playwright version and browser. Run the setup
+  action first.
+
+inputs:
+  browser:
+    description: The Playwright browser to install, such as chromium or firefox.
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - name: Get Playwright version
+      id: version
+      shell: bash
+      run: echo "version=$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
+    - name: Cache Playwright browsers
+      id: cache
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ~/.cache/ms-playwright
+        # The browser is in the key, because a cache entry holds only the
+        # browser that the job installed.
+        key: playwright-${{ runner.os }}-${{ steps.version.outputs.version }}-${{ inputs.browser }}
+    - name: Install the browser and its system packages
+      if: steps.cache.outputs.cache-hit != 'true'
+      shell: bash
+      env:
+        BROWSER: ${{ inputs.browser }}
+      run: pnpm exec playwright install --with-deps "$BROWSER"
+    - name: Install the system packages (cache hit)
+      if: steps.cache.outputs.cache-hit == 'true'
+      shell: bash
+      env:
+        BROWSER: ${{ inputs.browser }}
+      run: pnpm exec playwright install-deps "$BROWSER"

@@ -11,16 +11,21 @@
 # checked too, and a block scalar (`uses: >-`) or a flow mapping
 # (`- {uses: ...}`) is not understood. Write refs as plain `uses: owner/repo@sha`.
 #
-# Usage: check-action-pins.sh [dir]   (default: .github/workflows)
+# Usage: check-action-pins.sh [workflows-dir [actions-dir]]
+#        (default: .github/workflows and .github/actions)
+# The actions dir holds local composite actions, one folder each with an
+# action.yml.
 set -euo pipefail
 
 dir="${1:-.github/workflows}"
+actions_dir="${2:-.github/actions}"
 
 shopt -s nullglob
-files=("$dir"/*.yml "$dir"/*.yaml)
+workflows=("$dir"/*.yml "$dir"/*.yaml)
+files=("${workflows[@]}" "$actions_dir"/*/action.yml "$actions_dir"/*/action.yaml)
 shopt -u nullglob
 
-if [ "${#files[@]}" -eq 0 ]; then
+if [ "${#workflows[@]}" -eq 0 ]; then
   echo "::error::SHA-pin check found no workflow files in $dir"
   exit 2
 fi
@@ -38,7 +43,7 @@ unpinned=$(awk -v q="'" '
     }
   }
 ' "${files[@]}") || {
-  echo "::error::SHA-pin scan failed to read the workflow files in $dir"
+  echo "::error::SHA-pin scan failed to read the files in $dir and $actions_dir"
   exit 2
 }
 
@@ -48,4 +53,4 @@ if [ -n "$unpinned" ]; then
   exit 1
 fi
 
-echo "All ${#files[@]} workflow files pin their actions to commit SHAs."
+echo "All ${#files[@]} workflow and action files pin their actions to commit SHAs."

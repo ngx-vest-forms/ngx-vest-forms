@@ -28,19 +28,8 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Install pnpm and Node.js
-        uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
-        with:
-          node-version-file: .node-version
-          install: false
-          cache: true
-          save-cache: false
-      - name: Set up Socket Firewall
-        uses: socketdev/action@ba6de6cc0565af1f42295590380973573297e31f # v1.3.2
-        with:
-          mode: firewall
-      - name: Install
-        run: sfw pnpm install --frozen-lockfile
+      - name: Set up pnpm and install
+        uses: ./.github/actions/setup
       - name: Build examples app
         run: pnpm run build:app
       - name: Add SPA 404 fallback

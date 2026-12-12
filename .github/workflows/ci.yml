@@ -35,23 +35,11 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Install pnpm and Node.js
-        # Reads pnpm from packageManager and Node.js from .node-version, and
-        # verifies the pnpm binary against npm's signature. install: false —
-        # the install step below runs under the Socket firewall. Pull requests
-        # restore the store but never save it (ADR-0011).
-        uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
+      - name: Set up pnpm and install
+        # Pull requests restore the store but never save it (ADR-0011).
+        uses: ./.github/actions/setup
         with:
-          node-version-file: .node-version
-          install: false
-          cache: true
           save-cache: ${{ github.event_name == 'push' }}
-      - name: Set up Socket Firewall
-        uses: socketdev/action@ba6de6cc0565af1f42295590380973573297e31f # v1.3.2
-        with:
-          mode: firewall
-      - name: Install
-        run: sfw pnpm install --frozen-lockfile
       - name: Audit dependencies
         # Fails on any high/critical advisory (audit.level in pnpm-workspace.yaml).
         # The single deferred advisory (braces, GHSA-vfj7-8cjw-p6xm) is listed in
@@ -84,21 +72,10 @@ jobs:
         # catches spec type errors. Library coverage thresholds live in
         # packages/ngx-vest-forms/project.json.
         run: pnpm verify
-      - name: Get Playwright version
-        id: playwright-version
-        run: echo "version=$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
-      - name: Cache Playwright browsers
-        id: playwright-cache
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      - name: Install Playwright (chromium)
+        uses: ./.github/actions/playwright
         with:
-          path: ~/.cache/ms-playwright
-          key: playwright-${{ runner.os }}-${{ steps.playwright-version.outputs.version }}
-      - name: Install Playwright browser (chromium only)
-        if: steps.playwright-cache.outputs.cache-hit != 'true'
-        run: pnpm exec playwright install --with-deps chromium
-      - name: Install Playwright system deps (cache hit)
-        if: steps.playwright-cache.outputs.cache-hit == 'true'
-        run: pnpm exec playwright install-deps chromium
+          browser: chromium
       - name: Browser tests
         run: pnpm nx run ngx-vest-forms:test-browser
       - name: E2E tests
