@@ -1,0 +1,99 @@
+name: pnpm audit fix
+
+# Opens one pull request that fixes what `pnpm audit` reports, transitive
+# packages included. Dependabot cannot do this: it updates a package only
+# within the ranges its parents declare and never adds `overrides:`, so
+# until now each transitive advisory got a hand-written override in
+# pnpm-workspace.yaml. Dependabot keeps the direct bumps and the GitHub
+# Actions updates; this workflow fixes what those leave vulnerable.
+#
+# pnpm/update runs `pnpm audit --fix=update` first, which re-resolves the
+# vulnerable packages to patched versions. For what is left it runs
+# `pnpm audit --fix`, which adds `overrides:` entries. It does not refresh
+# the rest of the lockfile and does not bump pnpm or Node.js.
+#
+# The pull request always uses the branch `chore/fix-vulnerabilities`. Each
+# run rebuilds it from master and force-pushes it, so at most one is open.
+# dependabot-auto-merge.yml does not touch it; a maintainer reviews it.
+#
+# Token: a pull request that GITHUB_TOKEN opens starts no other workflow,
+# so `ci` and `pr-title` would not run on it. A GitHub App opens it instead.
+# Give that App only Contents and Pull requests write access, and keep it
+# off every ruleset bypass list: this job installs newly resolved packages
+# before the token is used. Secrets: DEPS_UPDATE_APP_CLIENT_ID,
+# DEPS_UPDATE_APP_PRIVATE_KEY.
+#
+# Accepted risks:
+#   - pnpm/update calls pnpm itself, so its install does not run under the
+#     Socket Firewall. minimumReleaseAge, trustPolicy and strictDepBuilds in
+#     pnpm-workspace.yaml still apply.
+#   - The App token and the newly installed packages share this job. Only
+#     the packages in allowBuilds run install scripts.
+#   - pnpm/update is new (v0.1.1 came out on 2026-12-12).
+
+on:
+  schedule:
+    # Mondays 05:00 UTC, the day of the weekly Dependabot run.
+    - cron: '0 5 * * 1'
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: pnpm-audit-fix
+  cancel-in-progress: false
+
+jobs:
+  audit-fix:
+    if: github.repository == 'ngx-vest-forms/ngx-vest-forms'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    # The App token pushes the branch and opens the pull request, so the
+    # job token only reads.
+    permissions:
+      contents: read
+    env:
+      # The `prepare` script installs the husky hooks, and the action's
+      # `git commit` would then run commitlint. CI checks the result.
+      HUSKY: '0'
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install pnpm and Node.js
+        # Not .github/actions/setup: pnpm/update installs the dependencies.
+        uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
+        with:
+          node-version-file: .node-version
+          install: false
+          cache: true
+          save-cache: false
+      - name: Create the App token
+        id: app-token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ secrets.DEPS_UPDATE_APP_CLIENT_ID }}
+          private-key: ${{ secrets.DEPS_UPDATE_APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
+      - name: Fix vulnerabilities and open the pull request
+        uses: pnpm/update@5bd0720faaf9d3a74c4f8363b069a602a532ac4b # v0.1.1
+        with:
+          token: ${{ steps.app-token.outputs.token }}
+          base: master
+          update-deps: audit
+          audit-fix: both
+          # The default, `fix:`, makes semantic-release publish a patch.
+          # Overrides and the lockfile do not ship in the package, so `build`
+          # publishes nothing.
+          commit-message: 'build(deps): fix vulnerable dependencies'
+          pr-title: 'build(deps): fix vulnerable dependencies'
+          pr-body: |
+            Fixes what `pnpm audit` reports. `pnpm audit --fix=update` re-resolved what it could, and `pnpm audit --fix` added an override for each of the rest.
+
+            Before you merge:
+            - Check each new `overrides:` entry in `pnpm-workspace.yaml`, and remove any override that a parent package no longer needs.
+            - Run `pnpm audit` to see what is still open.
+
+            Opened by `.github/workflows/pnpm-audit.yml`.

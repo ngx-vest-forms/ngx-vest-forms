@@ -1,3 +1,7 @@
+# Dependabot bumps the direct dependencies and the GitHub Actions.
+# Advisories in transitive packages go to .github/workflows/pnpm-audit.yml,
+# which runs `pnpm audit --fix` and adds `overrides:` where a parent's range
+# holds a vulnerable version back. Dependabot cannot add overrides.
 version: 2
 updates:
   - package-ecosystem: npm
