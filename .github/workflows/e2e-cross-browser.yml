@@ -50,3 +50,29 @@ jobs:
             test-results/
           retention-days: 14
           if-no-files-found: ignore
+
+  report-failure:
+    # A red nightly run otherwise reaches no one. issues: write is scoped to
+    # this job only; the e2e jobs keep contents: read. Same pattern as
+    # angular-next.yml.
+    needs: e2e
+    if: ${{ failure() && github.event_name == 'schedule' }}
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    steps:
+      - name: Open or update the tracking issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          title="E2E cross-browser: nightly run failing"
+          body="The nightly Firefox and WebKit e2e run failed: $RUN_URL"
+          number=$(gh issue list --state open --search "\"$title\" in:title" --json number,title --jq "[.[] | select(.title == \"$title\")][0].number // empty")
+          if [ -n "$number" ]; then
+            gh issue comment "$number" --body "$body"
+          else
+            gh issue create --title "$title" --body "$body"
+          fi
