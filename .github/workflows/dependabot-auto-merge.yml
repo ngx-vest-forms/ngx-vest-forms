@@ -11,7 +11,7 @@ name: Dependabot auto-merge
 # pull_request_target, because a Dependabot-triggered pull_request run gets a
 # read-only GITHUB_TOKEN whatever the job requests. This is safe only while
 # the job checks out and runs no PR code: it reads metadata through the API.
-on: pull_request_target
+on: pull_request_target # zizmor: ignore[dangerous-triggers] -- no checkout, metadata only (see above)
 
 permissions: {}
 

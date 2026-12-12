@@ -35,6 +35,17 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - name: Audit workflows with zizmor
+        # Finds template injection, excessive permissions, dangerous triggers
+        # and cache poisoning in .github/workflows, the composite actions and
+        # dependabot.yml. It runs inside the required `ci` job, so a finding
+        # blocks the merge. Findings show as annotations; nothing goes to
+        # code scanning. Silence a false positive with a
+        # `# zizmor: ignore[<audit>]` comment that gives the reason.
+        uses: zizmorcore/zizmor-action@1b4550e929643b8b26a62303c6bd64814271a4f1 # v0.9.2
+        with:
+          advanced-security: false
+          annotations: true
       - name: Set up pnpm and install
         # Pull requests restore the store but never save it (ADR-0011).
         uses: ./.github/actions/setup
