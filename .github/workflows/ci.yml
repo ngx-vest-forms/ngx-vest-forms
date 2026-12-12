@@ -48,7 +48,7 @@ jobs:
           annotations: true
       - name: Set up pnpm and install
         # Pull requests restore the store but never save it (ADR-0011).
-        uses: ./.github/actions/setup
+        uses: $/.github/actions/setup
         with:
           save-cache: ${{ github.event_name == 'push' }}
       - name: Audit dependencies
@@ -84,7 +84,7 @@ jobs:
         # packages/ngx-vest-forms/project.json.
         run: pnpm verify
       - name: Install Playwright (chromium)
-        uses: ./.github/actions/playwright
+        uses: $/.github/actions/playwright
         with:
           browser: chromium
       - name: Browser tests

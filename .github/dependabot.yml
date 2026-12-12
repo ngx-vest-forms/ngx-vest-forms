@@ -9,11 +9,13 @@ updates:
     schedule:
       interval: weekly
       day: monday
-    # pnpm rejects versions younger than minimumReleaseAge (1440 minutes) in
-    # pnpm-workspace.yaml. Two days leaves a margin, so a Dependabot lockfile
-    # never fails the frozen install.
+    # Wait a week before proposing a new version, so a hijacked release is
+    # likely found and pulled first. This is also well past
+    # minimumReleaseAge (1440 minutes) in pnpm-workspace.yaml, so a
+    # Dependabot lockfile never fails the frozen install. Security updates
+    # ignore the cooldown.
     cooldown:
-      default-days: 2
+      default-days: 7
     open-pull-requests-limit: 10
     labels:
       - dependencies
@@ -55,8 +57,10 @@ updates:
     schedule:
       interval: weekly
       day: monday
+    # Several of these actions run in cd.yml's release job, which holds the
+    # npm OIDC token. A week gives time to find a hijacked release.
     cooldown:
-      default-days: 2
+      default-days: 7
     # Dependabot warns on a label that does not exist in the repository.
     labels:
       - dependencies

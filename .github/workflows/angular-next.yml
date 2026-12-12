@@ -51,7 +51,7 @@ jobs:
       - name: Set up pnpm and install
         # Not --frozen-lockfile: the overrides change the lockfile, which is
         # never committed.
-        uses: ./.github/actions/setup
+        uses: $/.github/actions/setup
         with:
           install-args: --no-frozen-lockfile
       - name: Check the resolved Angular version

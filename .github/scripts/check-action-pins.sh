@@ -36,7 +36,7 @@ unpinned=$(awk -v q="'" '
     sub(/[[:space:]]+#.*$/, "", value)
     sub(/[[:space:]]+$/, "", value)
     gsub("^[\"" q "]|[\"" q "]$", "", value)
-    if (value ~ /^\.\// || value ~ /^docker:\/\//) next
+    if (value ~ /^\$\// || value ~ /^\.\// || value ~ /^docker:\/\//) next
     ref = value
     if (!sub(/^.*@/, "", ref) || length(ref) != 40 || ref ~ /[^0-9a-f]/) {
       print FILENAME ":" FNR ": " value

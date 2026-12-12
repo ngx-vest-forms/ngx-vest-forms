@@ -29,7 +29,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Set up pnpm and install
-        uses: ./.github/actions/setup
+        uses: $/.github/actions/setup
       - name: Build examples app
         run: pnpm run build:app
       - name: Add SPA 404 fallback

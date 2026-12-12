@@ -28,11 +28,11 @@ jobs:
       - name: Set up pnpm and install
         # schedule and workflow_dispatch are trusted events, so this job
         # saves the store (ADR-0011).
-        uses: ./.github/actions/setup
+        uses: $/.github/actions/setup
         with:
           save-cache: 'true'
       - name: Install Playwright (${{ matrix.browser }})
-        uses: ./.github/actions/playwright
+        uses: $/.github/actions/playwright
         with:
           browser: ${{ matrix.browser }}
       - name: E2E tests (${{ matrix.browser }})

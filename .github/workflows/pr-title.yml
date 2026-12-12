@@ -36,7 +36,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Set up pnpm and install
-        uses: ./.github/actions/setup
+        uses: $/.github/actions/setup
         with:
           install-args: --frozen-lockfile --ignore-scripts
       - name: Lint PR title

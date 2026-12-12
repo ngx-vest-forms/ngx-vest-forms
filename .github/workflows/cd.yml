@@ -44,7 +44,7 @@ jobs:
       - name: Set up pnpm and install
         # workflow_dispatch is a trusted event, so this job saves the store
         # (ADR-0011).
-        uses: ./.github/actions/setup
+        uses: $/.github/actions/setup
         with:
           save-cache: 'true'
       - name: Verify
@@ -52,7 +52,7 @@ jobs:
         # package.json.
         run: pnpm verify
       - name: Install Playwright (chromium)
-        uses: ./.github/actions/playwright
+        uses: $/.github/actions/playwright
         with:
           browser: chromium
       - name: E2E tests
@@ -100,7 +100,7 @@ jobs:
           fetch-depth: 0
       - name: Install semantic-release
         # --ignore-scripts: no dependency lifecycle script runs in this job.
-        uses: ./.github/actions/setup
+        uses: $/.github/actions/setup
         with:
           install-args: --frozen-lockfile --ignore-scripts
       - name: Download package
