@@ -32,7 +32,7 @@ concurrency:
 jobs:
   verify:
     name: Verify and build
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     timeout-minutes: 45
     permissions:
       contents: read
@@ -78,7 +78,7 @@ jobs:
   release:
     name: Publish
     needs: verify
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     timeout-minutes: 15
     environment: npm-publish # Needs a maintainer's approval; npm's Trusted Publisher names it
     permissions:
