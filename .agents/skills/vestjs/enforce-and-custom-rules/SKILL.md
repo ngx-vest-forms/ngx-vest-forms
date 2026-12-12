@@ -42,7 +42,7 @@ const result = userSuite.run({ username: 'alice', age: '30', tags: [] });
 - A parser such as `.toNumber()` or `.trim()` gives the field two types: `suite.run(...)` takes the input type (`string | number` for `age`), and the callback and `result.value` use the output type (`number`).
 - When the schema fails, the tests still run and the callback gets the raw input: `data.age` can be `'abc'` in spite of its `number` type. Keep each test safe for a value of the wrong type.
 - A focused run validates and parses only the focused part of the schema, so `suite.only('age').run({ age: '30' })` accepts a partial input, and its `result.value` holds only `age`. Decide a submit, and read the complete `result.value`, from a full `suite.run(data)`.
-- In Vest 6.3.4 a schema violation on a field with no failing test fails that field without a message: `hasErrors(field)` is `true` and `getErrors(field)` is empty. A message for the user comes from a `test`.
+- In Vest 6.3.5 a schema violation on a field with no failing test fails that field without a message: `hasErrors(field)` is `true` and `getErrors(field)` is empty. A message for the user comes from a `test`.
 - `enforce.shape` rejects an unknown key: the suite is invalid, and `getErrors()` has that key with an empty list. `enforce.loose` allows unknown keys. `enforce.record`, `enforce.lazy` and `enforce.tuple` are for dynamic keys, recursive structures and fixed-length arrays.
 
 ## `condition` and `extend`
@@ -95,9 +95,9 @@ export const isValidAge = compose(
 export const personSchema = enforce.shape({ age: isValidAge });
 ```
 
-Each argument is a rule chain that starts from a type rule such as `enforce.isNumber()`; a bare `enforce.greaterThanOrEquals(18)`, as the docs sample has it, does not exist in Vest 6.3.4. `isValidAge.run(20).pass` is `true`.
+Each argument is a rule chain that starts from a type rule such as `enforce.isNumber()`; a bare `enforce.greaterThanOrEquals(18)`, as the docs sample has it, does not exist in Vest 6.3.5. `isValidAge.run(20).pass` is `true`.
 
-Vest 6.3.4 exports `compose` from `n4s`, its `enforce` package, and from no `vest` entry point. `n4s` is a transitive dependency, so add it to the project's dependencies at the version Vest uses (`npm ls n4s` prints it); a strict package manager such as pnpm fails the import otherwise. When composed `shape` rules extend one another, use `enforce.loose` for the parts that must accept extra keys.
+Vest 6.3.5 exports `compose` from `n4s`, its `enforce` package, and from no `vest` entry point. `n4s` is a transitive dependency, so add it to the project's dependencies at the version Vest uses (`npm ls n4s` prints it); a strict package manager such as pnpm fails the import otherwise. When composed `shape` rules extend one another, use `enforce.loose` for the parts that must accept extra keys.
 
 ## `enforce.context()`
 

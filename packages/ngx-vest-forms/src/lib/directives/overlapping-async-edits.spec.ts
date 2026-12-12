@@ -10,10 +10,11 @@ type Model = { username?: string; email?: string };
 
 /**
  * Each edit of a field starts a Vest run. Two edits while the field's async
- * check is pending make the runs overlap, and after an overlap Vest reports
- * the suite as invalid although no test fails (ealush/vest#1375). The form
- * takes its validity from Angular and from the errors of each field, so a
- * submit must still settle as valid.
+ * check is pending make the runs overlap. The form takes its validity from
+ * Angular and from the errors of each field, not from the suite's
+ * `isValid()`, so a submit settles as valid. The peer range still admits
+ * vestjs-runtime 2.0.18, where `isValid()` is false after an overlap although
+ * no test fails (ealush/vest#1375).
  *
  * A submit starts no Vest run here (no Root-Form Rule, no Validation Config);
  * it waits for the pending check to settle.

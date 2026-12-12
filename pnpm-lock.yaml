@@ -211,8 +211,8 @@ importers:
         specifier: ~2.9.1
         version: 2.9.1
       vest:
-        specifier: ~6.3.4
-        version: 6.3.4
+        specifier: ~6.3.5
+        version: 6.3.5
       zod:
         specifier: ^4.6.7
         version: 4.6.7
@@ -384,7 +384,7 @@ importers:
         version: 2.9.1
       vest:
         specifier: '>=6.3.4 <7.0.0'
-        version: 6.3.4
+        version: 6.3.5
     devDependencies:
       '@angular/common':
         specifier: 22.3.0
@@ -3678,6 +3678,9 @@ packages:
   '@types/parse-json@4.0.2':
     resolution: {integrity: sha512-dISoDXWWQwUquiKsyZ4Ng+HX2KsPL7LyHKHQwgGFEA3IaKac4Obd+h2a/a6waisAoepJlBcx9paWqjA8/HVjCw==}
 
+  '@types/validator@13.15.11':
+    resolution: {integrity: sha512-Hpk1k5wmmbVyQSJMDrr6p0BAoXEXQGwrruN6XIINxbN2EAK5RKhajZSWs3xqSSfU4+i/NhtF3EzlHE+KQt6n0Q==}
+
   '@typescript-eslint/eslint-plugin@8.74.0':
     resolution: {integrity: sha512-z3KXk1+Vm+d82ZRplOoC89ho4Rf1da5ju6sx8//92GnN532U62DGPjECXkkVqtYzIv0zoJlpO39SX2Z9tk6LVw==}
     engines: {node: ^18.18.0 || ^20.9.0 || >=21.1.0}
@@ -5500,8 +5503,8 @@ packages:
   mz@2.7.0:
     resolution: {integrity: sha512-z81GNO7nnYMEhrGh9LeymoE4+Yr0Wn5McHIZMK5cfQCl+NDX08sCZgUc9/6MHni9IWuFLm1Z3HTCXu2z9fN62Q==}
 
-  n4s@6.2.2:
-    resolution: {integrity: sha512-uasGNzSesDlOGV/aTpYUWIlVYfX4sAR6lur7BAr2dFSZ7AYI/2u525zmIQWM92sTvpTJKYJUr2rbK4wXP2f4cg==}
+  n4s@6.2.3:
+    resolution: {integrity: sha512-tm0Wm8lgpEzBg/jFRjp3r7dqY8q9oPvnfeHtsDEvvtBng6kN21D2L7RQrXoIr/C1UJ6o+VqmTjbji8npK85mnA==}
 
   nanoid@3.3.20:
     resolution: {integrity: sha512-uKdg2G3GNCKQn9byYOpxbGqrT2fGO5KRt5J/8b3pok8rT6qxGWF6hxMyJiEYtAf+FVyYuD9hRaDqX5uPFYJ4ZQ==}
@@ -6937,11 +6940,11 @@ packages:
   vest-utils@2.0.18:
     resolution: {integrity: sha512-Pn897hpDMROyfrycky71azKpToZAlD65gLwj+Zp52laLKLy4m3xinzhuXqilAC2Doon81fFjmcYIggJlaikxAA==}
 
-  vest@6.3.4:
-    resolution: {integrity: sha512-P3Lg3Q4l0DdggdIfr4SxfXGc0xjlzWTQ43363bnchsgP9Bqm1wQpHyD+aP5WVTerVsmy9jEpYP8nxoT2rgwRtQ==}
+  vest@6.3.5:
+    resolution: {integrity: sha512-wx6qX9DVsEGQqkT9Nvs1+wGagCze+UeFapqOhRS4p6+PUNTVQu8jY0jJUHd/vvNRtxTDe98XpdR30ZpLgHXtGw==}
 
-  vestjs-runtime@2.0.18:
-    resolution: {integrity: sha512-OfqQNdeIPaViinLzGolAB0DhxZIDIOokBhbCdlzXpR+TuQFXTPZ1TZbVyXvR50ryyvyNZXzLnX1D8gQay439Dw==}
+  vestjs-runtime@2.0.19:
+    resolution: {integrity: sha512-omqK0ViwrDNVSnzi213A78qYpcKsOywJgVdU82r/fW3W7DvBnQ/yLMFqGEj3dGqprayp8hxWvAQKp2BF0+yeQw==}
 
   vite@8.4.0:
     resolution: {integrity: sha512-X2nUJg+9cutlz3hzqyO6p+WTwk9H257DjwAEf9EQYUFrQbDItmetadi9gYmb+l7VDy4r3VXLUnmLTwuPmzejDw==}
@@ -10220,6 +10223,8 @@ snapshots:
 
   '@types/parse-json@4.0.2': {}
 
+  '@types/validator@13.15.11': {}
+
   '@typescript-eslint/eslint-plugin@8.74.0(@typescript-eslint/parser@8.74.0(@typescript/typescript6@6.0.2)(eslint@10.16.0(jiti@2.7.0)(supports-color@8.1.1))(supports-color@8.1.1)(typescript@7.0.2))(@typescript/typescript6@6.0.2)(eslint@10.16.0(jiti@2.7.0)(supports-color@8.1.1))(supports-color@8.1.1)(typescript@7.0.2)':
     dependencies:
       '@eslint-community/regexpp': 4.12.2
@@ -12050,8 +12055,9 @@ snapshots:
       object-assign: 4.1.1
       thenify-all: 1.6.0
 
-  n4s@6.2.2:
+  n4s@6.2.3:
     dependencies:
+      '@types/validator': 13.15.11
       context: 4.0.18
       vest-utils: 2.0.18
 
@@ -13636,14 +13642,14 @@ snapshots:
 
   vest-utils@2.0.18: {}
 
-  vest@6.3.4:
+  vest@6.3.5:
     dependencies:
       context: 4.0.18
-      n4s: 6.2.2
+      n4s: 6.2.3
       vest-utils: 2.0.18
-      vestjs-runtime: 2.0.18
+      vestjs-runtime: 2.0.19
 
-  vestjs-runtime@2.0.18:
+  vestjs-runtime@2.0.19:
     dependencies:
       context: 4.0.18
       vest-utils: 2.0.18
