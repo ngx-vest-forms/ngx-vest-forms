@@ -13,7 +13,9 @@ trustPolicyExclude:
   - tsrs@7.1.0-beta.tsrs4
 blockExoticSubdeps: true
 audit:
-  level: high
+  # moderate: the weekly pnpm-audit.yml job fixes moderate advisories too.
+  # The CI gate in ci.yml passes --audit-level high (ADR-0008 amendment).
+  level: moderate
   ignorePrune: true
 # Experimental (https://pnpm.io/git-worktrees): one shared content-addressable store
 # for every git worktree on this machine, so each agent worktree's node_modules is

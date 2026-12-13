@@ -52,10 +52,10 @@ jobs:
         with:
           save-cache: ${{ github.event_name == 'push' }}
       - name: Audit dependencies
-        # Fails on any high/critical advisory (audit.level in pnpm-workspace.yaml).
-        # The single deferred advisory (braces, GHSA-vfj7-8cjw-p6xm) is listed in
-        # audit.ignore there with a review date; it is reported as ignored.
-        run: sfw pnpm audit
+        # Fails on any high or critical advisory. audit.level in
+        # pnpm-workspace.yaml is moderate for the weekly pnpm-audit.yml job,
+        # so the gate sets its own level (ADR-0008 amendment).
+        run: sfw pnpm audit --audit-level high
       - name: Verify package signatures
         # Verifies the ECDSA registry signatures of installed packages against the
         # keys each registry publishes at /-/npm/v1/keys.
