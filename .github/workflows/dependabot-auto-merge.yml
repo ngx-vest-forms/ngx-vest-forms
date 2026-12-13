@@ -12,9 +12,14 @@ name: Dependabot auto-merge
 # in public repositories by default since 2026-12-02. A run that Dependabot
 # starts can read only Dependabot secrets, so the App's secrets
 # AUTOMERGE_APP_CLIENT_ID and AUTOMERGE_APP_PRIVATE_KEY live under
-# Settings > Secrets and variables > Dependabot. The job runs only when
-# Dependabot both opened the PR and started the run; a person who pushes to
-# a Dependabot branch gets no Dependabot secrets, so the job skips.
+# Settings > Secrets and variables > Dependabot.
+#
+# The job checks the PR author, not github.actor: github.actor is the last
+# actor on the PR and can be spoofed (zizmor bot-conditions). fetch-metadata
+# checks only the first commit. A run that a person starts, for example by a
+# push to a Dependabot branch, reads Actions secrets, not Dependabot secrets.
+# So keep the App secrets out of this repo's Actions secrets: then the token
+# step fails in such a run and nothing merges.
 on: pull_request
 
 permissions: {}
@@ -23,7 +28,6 @@ jobs:
   auto-merge:
     if: >-
       github.event.pull_request.user.login == 'dependabot[bot]' &&
-      github.actor == 'dependabot[bot]' &&
       github.repository == 'ngx-vest-forms/ngx-vest-forms'
     runs-on: ubuntu-26.04
     timeout-minutes: 5
