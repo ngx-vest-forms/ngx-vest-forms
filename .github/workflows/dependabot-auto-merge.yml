@@ -6,12 +6,21 @@ name: Dependabot auto-merge
 # A GitHub App installed on this repo enables auto-merge, because the
 # ruleset on master refuses GITHUB_TOKEN ("not authorized for this protected
 # branch"). Its merge also starts push CI, which a GITHUB_TOKEN merge would
-# not. Secrets: AUTOMERGE_APP_CLIENT_ID, AUTOMERGE_APP_PRIVATE_KEY.
+# not.
 #
-# pull_request_target, because a Dependabot-triggered pull_request run gets a
-# read-only GITHUB_TOKEN whatever the job requests. This is safe only while
-# the job checks out and runs no PR code: it reads metadata through the API.
-on: pull_request_target
+# pull_request, not pull_request_target: GitHub blocks pull_request_target
+# in public repositories by default since 2026-12-02. A run that Dependabot
+# starts can read only Dependabot secrets, so the App's secrets
+# AUTOMERGE_APP_CLIENT_ID and AUTOMERGE_APP_PRIVATE_KEY live under
+# Settings > Secrets and variables > Dependabot.
+#
+# The job checks the PR author, not github.actor: github.actor is the last
+# actor on the PR and can be spoofed (zizmor bot-conditions). fetch-metadata
+# checks only the first commit. A run that a person starts, for example by a
+# push to a Dependabot branch, reads Actions secrets, not Dependabot secrets.
+# So keep the App secrets out of this repo's Actions secrets: then the token
+# step fails in such a run and nothing merges.
+on: pull_request
 
 permissions: {}
 
@@ -20,7 +29,7 @@ jobs:
     if: >-
       github.event.pull_request.user.login == 'dependabot[bot]' &&
       github.repository == 'ngx-vest-forms/ngx-vest-forms'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     timeout-minutes: 5
     permissions:
       contents: read

@@ -55,7 +55,9 @@ The realistic vulnerability classes for this package are:
   `pnpm audit signatures` on every pull request to the maintained branches
   (`master`, `release/**`, `beta`, `rc`), and `pnpm-workspace.yaml`
   enforces a 24-hour `minimumReleaseAge`, `no-downgrade` trust policy, and a
-  strict install-script allowlist.
+  strict install-script allowlist. Every Monday, a workflow opens a pull
+  request that fixes what `pnpm audit` reports, and adds an override when a
+  parent package holds a vulnerable version back.
 
 Client-side validation is **not** a security boundary. Vest suites and
 `ngx-vest-forms` improve UX and data quality in the browser; always validate
