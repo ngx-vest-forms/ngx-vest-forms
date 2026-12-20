@@ -20,16 +20,12 @@ name: pnpm audit fix
 # so `ci` and `pr-title` would not run on it. A GitHub App opens it instead.
 # Give that App only Contents and Pull requests write access, and keep it
 # off every ruleset bypass list: this job installs newly resolved packages
-# before the token is used. Secrets: DEPS_UPDATE_APP_CLIENT_ID,
-# DEPS_UPDATE_APP_PRIVATE_KEY.
+# before the token is used. Store DEPS_UPDATE_APP_PRIVATE_KEY in the
+# master-only deps-update environment. Set the repository variable
+# DEPS_UPDATE_APP_CLIENT_ID last to enable the job.
 #
-# Accepted risks:
-#   - pnpm/update calls pnpm itself, so its install does not run under the
-#     Socket Firewall. minimumReleaseAge, trustPolicy and strictDepBuilds in
-#     pnpm-workspace.yaml still apply.
-#   - The App token and the newly installed packages share this job. Only
-#     the packages in allowBuilds run install scripts.
-#   - pnpm/update is new (v0.1.1 came out on 2026-12-12).
+# The App token and newly installed packages share a job. Keep the
+# allowBuilds list small and review each override before merging.
 
 on:
   schedule:
@@ -45,7 +41,13 @@ concurrency:
 
 jobs:
   audit-fix:
-    if: github.repository == 'ngx-vest-forms/ngx-vest-forms'
+    if: >-
+      github.repository == 'ngx-vest-forms/ngx-vest-forms' &&
+      github.ref == 'refs/heads/master' &&
+      vars.DEPS_UPDATE_APP_CLIENT_ID != ''
+    environment:
+      name: deps-update
+      deployment: false
     runs-on: ubuntu-26.04
     timeout-minutes: 15
     # The App token pushes the branch and opens the pull request, so the
@@ -67,13 +69,32 @@ jobs:
         with:
           node-version-file: .node-version
           install: false
-          cache: true
-          save-cache: false
+          cache: false
+      - name: Set up Socket Firewall
+        uses: socketdev/action@ba6de6cc0565af1f42295590380973573297e31f # v1.3.2
+        with:
+          mode: firewall
+
+      # pnpm/update calls `pnpm` from PATH and gives no way to prefix it. This
+      # `pnpm` comes first on PATH and runs `sfw pnpm`, with the real pnpm's
+      # directory put first so that `sfw` finds the real pnpm, not this one.
+      - name: Route pnpm through Socket Firewall
+        run: |
+          real="$(dirname "$(command -v pnpm)")"
+          shim="$RUNNER_TEMP/sfw-pnpm"
+          mkdir -p "$shim"
+          cat > "$shim/pnpm" <<EOF
+          #!/usr/bin/env bash
+          PATH="$real:\$PATH" exec sfw pnpm "\$@"
+          EOF
+          chmod +x "$shim/pnpm"
+          echo "$shim" >> "$GITHUB_PATH"
+
       - name: Create the App token
         id: app-token
         uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         with:
-          client-id: ${{ secrets.DEPS_UPDATE_APP_CLIENT_ID }}
+          client-id: ${{ vars.DEPS_UPDATE_APP_CLIENT_ID }}
           private-key: ${{ secrets.DEPS_UPDATE_APP_PRIVATE_KEY }}
           permission-contents: write
           permission-pull-requests: write

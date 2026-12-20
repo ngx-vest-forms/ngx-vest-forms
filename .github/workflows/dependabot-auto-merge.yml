@@ -8,18 +8,9 @@ name: Dependabot auto-merge
 # branch"). Its merge also starts push CI, which a GITHUB_TOKEN merge would
 # not.
 #
-# pull_request, not pull_request_target: GitHub blocks pull_request_target
-# in public repositories by default since 2026-12-02. A run that Dependabot
-# starts can read only Dependabot secrets, so the App's secrets
-# AUTOMERGE_APP_CLIENT_ID and AUTOMERGE_APP_PRIVATE_KEY live under
-# Settings > Secrets and variables > Dependabot.
-#
-# The job checks the PR author, not github.actor: github.actor is the last
-# actor on the PR and can be spoofed (zizmor bot-conditions). fetch-metadata
-# checks only the first commit. A run that a person starts, for example by a
-# push to a Dependabot branch, reads Actions secrets, not Dependabot secrets.
-# So keep the App secrets out of this repo's Actions secrets: then the token
-# step fails in such a run and nothing merges.
+# Store AUTOMERGE_APP_PRIVATE_KEY only in Dependabot secrets. Enable
+# the job by setting the repository variable AUTOMERGE_APP_CLIENT_ID.
+# A human push must never have access to this key.
 on: pull_request
 
 permissions: {}
@@ -28,7 +19,10 @@ jobs:
   auto-merge:
     if: >-
       github.event.pull_request.user.login == 'dependabot[bot]' &&
-      github.repository == 'ngx-vest-forms/ngx-vest-forms'
+      github.repository == 'ngx-vest-forms/ngx-vest-forms' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.base_ref == 'master' &&
+      vars.AUTOMERGE_APP_CLIENT_ID != ''
     runs-on: ubuntu-26.04
     timeout-minutes: 5
     permissions:
@@ -39,7 +33,7 @@ jobs:
         id: app-token
         uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         with:
-          client-id: ${{ secrets.AUTOMERGE_APP_CLIENT_ID }}
+          client-id: ${{ vars.AUTOMERGE_APP_CLIENT_ID }}
           private-key: ${{ secrets.AUTOMERGE_APP_PRIVATE_KEY }}
           permission-contents: write
           permission-pull-requests: write
