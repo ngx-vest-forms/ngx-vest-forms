@@ -13,6 +13,9 @@ name: Dependabot auto-merge
 on: pull_request
 
 permissions: {}
+concurrency:
+  group: dependabot-policy-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
 
 jobs:
   auto-merge:
@@ -40,6 +43,7 @@ jobs:
         uses: dependabot/fetch-metadata@25dd0e34f4fe68f24cc83900b1fe3fe149efef98 # v3.1.0
       - name: Check packages and commit signatures
         id: policy
+        shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
           PR: ${{ github.event.pull_request.number }}
@@ -75,6 +79,11 @@ jobs:
           SHA: ${{ github.event.pull_request.head.sha }}
           ELIGIBLE: ${{ steps.policy.outputs.eligible }}
         run: |
+          current=$(gh pr view "$PR_URL" --json headRefOid --jq .headRefOid)
+          if [[ "$current" != "$SHA" ]]; then
+            echo "The head changed. Leave the decision to the newer run."
+            exit 0
+          fi
           if [[ "$ELIGIBLE" == true ]]; then
             gh pr merge --auto --squash --match-head-commit "$SHA" "$PR_URL"
           else

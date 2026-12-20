@@ -36,6 +36,7 @@ jobs:
           permission-contents: write
           permission-pull-requests: write
       - name: Update one green pull request queued by this App
+        shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
           APP_TOKEN: ${{ steps.app.outputs.token }}
