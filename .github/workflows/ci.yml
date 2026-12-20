@@ -84,6 +84,8 @@ jobs:
         # catches spec type errors. Library coverage thresholds live in
         # packages/ngx-vest-forms/project.json.
         run: pnpm verify
+      - name: Install the tarball in a fresh Angular app and render a form
+        run: pnpm check:consumer
       - name: Get Playwright version
         id: playwright-version
         run: echo "version=$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"

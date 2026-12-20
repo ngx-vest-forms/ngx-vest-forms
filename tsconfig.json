@@ -16,6 +16,7 @@
     "sourceMap": true,
     "skipLibCheck": true,
     "paths": {
+      "ngx-vest-forms/internal": ["./packages/ngx-vest-forms/src/internal-public-api.ts"],
       "ngx-vest-forms": ["./packages/ngx-vest-forms/src/public-api.ts"]
     },
     "declaration": false,
