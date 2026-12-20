@@ -256,26 +256,19 @@ export class ControlWrapperComponent implements AfterContentInit {
     this.regionIds
   );
 
-  /**
-   * Shared MutationObserver + ARIA-association controller. DOM reads/writes
-   * run in the render phase via afterRenderEffect (zoneless-safe). The wrapper
-   * opts into `aria-required` management; group-safe mode is handled inside
-   * the controller.
-   */
-  private readonly aria = createAriaAssociationController({
-    host: this.elementRef.nativeElement,
-    mode: this.ariaAssociationMode,
-    contentInitialized: this.contentInitialized,
-    shouldShowErrors: this.errorDisplay.shouldShowErrors,
-    ariaDescribedBy: this.ariaDescribedBy,
-    ownedDescribedByIds: this.wrapperOwnedDescribedByIds,
-    ariaRequired: this.ariaRequired,
-  });
+  constructor() {
+    createAriaAssociationController({
+      host: this.elementRef.nativeElement,
+      mode: this.ariaAssociationMode,
+      contentInitialized: this.contentInitialized,
+      shouldShowErrors: this.errorDisplay.shouldShowErrors,
+      ariaDescribedBy: this.ariaDescribedBy,
+      ownedDescribedByIds: this.wrapperOwnedDescribedByIds,
+      ariaRequired: this.ariaRequired,
+    });
+  }
 
   ngAfterContentInit(): void {
     this.contentInitialized.set(true);
-
-    // ARIA wiring + observer setup is managed by the shared controller so the
-    // wrapper can opt out (ariaAssociationMode="none").
   }
 }

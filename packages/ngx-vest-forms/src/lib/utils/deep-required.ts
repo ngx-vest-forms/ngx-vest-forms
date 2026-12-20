@@ -1,6 +1,6 @@
 // Helper types adapted from ts-essentials (MIT, https://github.com/ts-essentials/ts-essentials).
 // Inlined to avoid a runtime dependency. See https://www.npmjs.com/package/ts-essentials.
-/* eslint-disable @typescript-eslint/no-unsafe-function-type, @typescript-eslint/no-empty-object-type, @typescript-eslint/array-type */
+/* oxlint-disable @typescript-eslint/no-unsafe-function-type, @typescript-eslint/no-empty-object-type, @typescript-eslint/array-type */
 type _Primitive =
   | string
   | number
