@@ -27,6 +27,8 @@ concurrency:
 
 jobs:
   unit-tests-next:
+    outputs:
+      test-outcome: ${{ steps.tests.outcome }}
     runs-on: ubuntu-26.04
     timeout-minutes: 30
     steps:
@@ -35,19 +37,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Override Angular packages with the next dist-tag
-        # pnpm overrides also reach the copies pinned in packages/ngx-vest-forms.
-        # The release-age embargo stays on; only @angular/* is exempt from it.
-        run: |
-          for pkg in core forms common compiler platform-browser router compiler-cli; do
-            sed -i "/^overrides:/a\\  '@angular/$pkg': next" pnpm-workspace.yaml
-          done
-          sed -i "s|^minimumReleaseAgeExclude:.*|&\n  - '@angular/*'|" pnpm-workspace.yaml
-          git diff pnpm-workspace.yaml
-          # A silent no-op must not go green.
-          for pkg in core forms common compiler platform-browser router compiler-cli; do
-            grep -qF "'@angular/$pkg': next" pnpm-workspace.yaml || { echo "::error::override for @angular/$pkg was not inserted"; exit 1; }
-          done
-          grep -qF "  - '@angular/*'" pnpm-workspace.yaml || { echo "::error::minimumReleaseAgeExclude entry was not inserted"; exit 1; }
+        run: node .github/scripts/peer-versions.mjs next configure
       - name: Set up pnpm and install
         # Not --frozen-lockfile: the overrides change the lockfile, which is
         # never committed.
@@ -79,6 +69,7 @@ jobs:
             exit 1
           fi
       - name: Test library (includes the private API contract spec)
+        id: tests
         run: pnpm nx run ngx-vest-forms:test
 
   report-failure:
@@ -95,10 +86,13 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
+          TEST_OUTCOME: ${{ needs.unit-tests-next.outputs.test-outcome }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           title="Angular next: library tests failing"
-          body="The weekly run against the Angular next dist-tag failed: $RUN_URL"
+          stage="setup before the tests ran"
+          if [[ "$TEST_OUTCOME" == failure ]]; then stage="library tests"; fi
+          body="Angular next failed during $stage. $RUN_URL"
           number=$(gh issue list --state open --search "\"$title\" in:title" --json number,title --jq "[.[] | select(.title == \"$title\")][0].number // empty")
           if [ -n "$number" ]; then
             gh issue comment "$number" --body "$body"
