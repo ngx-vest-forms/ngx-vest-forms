@@ -76,6 +76,8 @@ jobs:
             echo "$matches"
             exit 1
           fi
+      - name: Install the tarball in a fresh Angular app and render a form
+        run: pnpm build:lib && pnpm check:consumer
       - name: Verify
         # The one list of checks, shared with releases and local use; see the
         # `verify` script in package.json. It runs before the browser
@@ -84,8 +86,6 @@ jobs:
         # catches spec type errors. Library coverage thresholds live in
         # packages/ngx-vest-forms/project.json.
         run: pnpm verify
-      - name: Install the tarball in a fresh Angular app and render a form
-        run: pnpm check:consumer
       - name: Get Playwright version
         id: playwright-version
         run: echo "version=$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
