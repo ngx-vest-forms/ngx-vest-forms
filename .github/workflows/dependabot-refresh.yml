@@ -1,0 +1,70 @@
+name: Refresh Dependabot branches
+on:
+  push:
+    branches: [master]
+  schedule:
+    - cron: '17 */6 * * *'
+  workflow_dispatch:
+
+permissions: {}
+concurrency:
+  group: dependabot-refresh
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    if: >-
+      github.repository == 'ngx-vest-forms/ngx-vest-forms' &&
+      github.ref == 'refs/heads/master' &&
+      vars.AUTOMERGE_APP_CLIENT_ID != ''
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    environment:
+      name: dependabot-refresh
+      deployment: false
+    permissions:
+      contents: read
+      pull-requests: read
+      checks: read
+    steps:
+      - name: Create the update token
+        id: app
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ vars.AUTOMERGE_APP_CLIENT_ID }}
+          private-key: ${{ secrets.AUTOMERGE_APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
+      - name: Update one green pull request queued by this App
+        env:
+          GH_TOKEN: ${{ github.token }}
+          APP_TOKEN: ${{ steps.app.outputs.token }}
+          APP: ${{ steps.app.outputs.app-slug }}[bot]
+        run: |
+          api="repos/$GITHUB_REPOSITORY"
+          queue=$(gh api --paginate "$api/pulls?base=master&state=open&sort=created&direction=asc&per_page=100" |
+            jq -r --arg app "$APP" --arg repo "$GITHUB_REPOSITORY" '.[] |
+              select(.user.login == "dependabot[bot]" and .head.repo.full_name == $repo
+                and .auto_merge.enabled_by.login == $app and (.draft | not)) |
+              "\(.number) \(.head.sha)"')
+          while read -r pr sha; do
+            [[ -n "$pr" ]] || continue
+            behind=$(gh api "$api/compare/master...$sha" --jq .behind_by)
+            [[ "$behind" -gt 0 ]] || continue
+            trusted=$(gh api --paginate "$api/pulls/$pr/commits?per_page=100" |
+              jq -s --arg app "$APP" --arg sha "$sha" 'add | last.sha == $sha and all(.[];
+                .commit.verification.verified and (.author.login == "dependabot[bot]"
+                  or (.author.login == $app and (.parents | length) == 2)))')
+            [[ "$trusted" == true ]] || continue
+            green=$(gh api --paginate "$api/commits/$sha/check-runs?filter=latest&per_page=100" |
+              jq -s '[.[].check_runs[]] |
+                all(.[]; .conclusion | IN("success","skipped","neutral")) and
+                ([.[] | select(.app.slug == "github-actions" and .conclusion == "success") |
+                  .name] | contains(["ci","pr-title"]))')
+            [[ "$green" == true ]] || continue
+            if GH_TOKEN="$APP_TOKEN" gh api -X PUT "$api/pulls/$pr/update-branch" -f expected_head_sha="$sha"; then
+              echo "Updated #$pr. GitHub will run the required checks again."
+              break
+            fi
+            echo "::warning::Could not update #$pr. Check for conflicts."
+          done <<< "$queue"

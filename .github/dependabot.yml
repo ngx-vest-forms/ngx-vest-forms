@@ -16,7 +16,7 @@ updates:
     # ignore the cooldown.
     cooldown:
       default-days: 7
-    open-pull-requests-limit: 10
+    open-pull-requests-limit: 15
     labels:
       - dependencies
     commit-message:
@@ -45,12 +45,26 @@ updates:
           - '@nx/*'
           - 'nx'
         update-types: [minor, patch]
-      dev-dependencies:
-        dependency-type: development
+      analogjs:
+        patterns: ['@analogjs/*']
         update-types: [minor, patch]
-      production-dependencies:
-        dependency-type: production
+      playwright:
+        patterns: ['playwright', '@playwright/*']
         update-types: [minor, patch]
+      vitest:
+        patterns: ['vitest', '@vitest/*']
+        update-types: [minor, patch]
+      lint-tooling:
+        patterns: ['oxlint', 'oxfmt', 'eslint', 'typescript-eslint', '@eslint/*']
+        update-types: [minor, patch]
+      release-tooling:
+        patterns: ['semantic-release', '@semantic-release/*']
+        update-types: [minor, patch]
+      # Leave tsrs and all remaining minors in separate pull requests.
+      patch-updates:
+        patterns: ['*']
+        exclude-patterns: ['tsrs']
+        update-types: [patch]
 
   - package-ecosystem: github-actions
     directory: /

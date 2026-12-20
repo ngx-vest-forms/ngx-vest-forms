@@ -25,7 +25,7 @@ This codebase is yours to shape and keep improving: follow the boy scout rule an
 - `release/v2.x` and `release/v1.x` are maintenance-only for their major: bug fixes and security patches.
 - `beta` and `rc` are prerelease branches. They only ever fast-forward to `master` and never get commits of their own.
 - Merging never publishes. Every release, stable or prerelease, goes out through a manual `workflow_dispatch` of `.github/workflows/cd.yml`, dispatched with `--ref` set to the branch being released, and waits for approval on the `npm-publish` environment. Branch-to-channel mapping lives in `.releaserc`; `docs/RELEASE.md` has the steps.
-- Dependabot npm PRs with no semver-major update merge automatically once the required checks pass. GitHub Actions updates always wait for a human, because some of those actions run in the publishing job.
+- Dependabot npm patches and minors can merge after checks pass. Review Playwright, tsrs and semantic-release updates manually. GitHub Actions updates always wait for a human, because some of those actions run in the publishing job.
 
 ## Stops
 

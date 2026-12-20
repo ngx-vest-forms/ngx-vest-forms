@@ -1,6 +1,5 @@
 name: Dependabot auto-merge
-# Enables auto-merge on every Dependabot npm PR whose update is semver minor
-# or patch. Required status checks still gate the merge; anything else stays
+# Enables auto-merge on eligible Dependabot npm patches and minors. Required status checks still gate the merge; anything else stays
 # open for a human. Needs "Allow auto-merge" in the repository settings.
 #
 # A GitHub App installed on this repo enables auto-merge, because the
@@ -8,7 +7,7 @@ name: Dependabot auto-merge
 # branch"). Its merge also starts push CI, which a GITHUB_TOKEN merge would
 # not.
 #
-# Store AUTOMERGE_APP_PRIVATE_KEY only in Dependabot secrets. Enable
+# Store AUTOMERGE_APP_PRIVATE_KEY in Dependabot secrets. Enable
 # the job by setting the repository variable AUTOMERGE_APP_CLIENT_ID.
 # A human push must never have access to this key.
 on: pull_request
@@ -29,7 +28,38 @@ jobs:
       contents: read
       pull-requests: read # fetch-metadata lists the PR's commits
     steps:
+      # App refreshes and human pushes have no Dependabot secrets.
+      - name: Check whether Dependabot supplied the key
+        id: credentials
+        env:
+          HAS_KEY: ${{ secrets.AUTOMERGE_APP_PRIVATE_KEY != '' }}
+        run: echo "available=$HAS_KEY" >> "$GITHUB_OUTPUT"
+      - name: Fetch Dependabot metadata
+        if: steps.credentials.outputs.available == 'true'
+        id: meta
+        uses: dependabot/fetch-metadata@25dd0e34f4fe68f24cc83900b1fe3fe149efef98 # v3.1.0
+      - name: Check packages and commit signatures
+        id: policy
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+          SHA: ${{ github.event.pull_request.head.sha }}
+          NAMES: ${{ steps.meta.outputs.dependency-names }}
+          TYPE: ${{ steps.meta.outputs.update-type }}
+          ECOSYSTEM: ${{ steps.meta.outputs.package-ecosystem }}
+        run: |
+          eligible=false
+          if [[ "$ECOSYSTEM" == npm_and_yarn && "$TYPE" =~ ^version-update:semver-(minor|patch)$ ]] &&
+             [[ -n "$NAMES" && ! "$NAMES" =~ (playwright|semantic-release|tsrs) ]]; then
+            eligible=$(gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$PR/commits?per_page=100" |
+              jq -s --arg sha "$SHA" 'add | last.sha == $sha and all(.[];
+                .commit.verification.verified and .author.login == "dependabot[bot]")')
+          fi
+          echo "eligible=$eligible" >> "$GITHUB_OUTPUT"
       - name: Create app token
+        if: >-
+          steps.credentials.outputs.available == 'true' &&
+          (steps.policy.outputs.eligible == 'true' || github.event.pull_request.auto_merge != null)
         id: app-token
         uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         with:
@@ -37,19 +67,16 @@ jobs:
           private-key: ${{ secrets.AUTOMERGE_APP_PRIVATE_KEY }}
           permission-contents: write
           permission-pull-requests: write
-      - name: Fetch Dependabot metadata
-        id: meta
-        uses: dependabot/fetch-metadata@25dd0e34f4fe68f24cc83900b1fe3fe149efef98 # v3.1.0
-      - name: Enable auto-merge
-        # For a grouped PR, update-type is the largest update in the group.
-        # An allow-list, so an empty or unknown update-type stays manual.
-        # GitHub Actions updates always stay manual: several of these actions
-        # run in cd.yml's release job, which holds the npm OIDC token.
-        if: >-
-          steps.meta.outputs.package-ecosystem == 'npm_and_yarn' &&
-          (steps.meta.outputs.update-type == 'version-update:semver-minor' ||
-          steps.meta.outputs.update-type == 'version-update:semver-patch')
+      - name: Apply auto-merge policy
+        if: steps.app-token.outcome == 'success'
         env:
-          PR_URL: ${{ github.event.pull_request.html_url }}
           GH_TOKEN: ${{ steps.app-token.outputs.token }}
-        run: gh pr merge --auto --squash "$PR_URL"
+          PR_URL: ${{ github.event.pull_request.html_url }}
+          SHA: ${{ github.event.pull_request.head.sha }}
+          ELIGIBLE: ${{ steps.policy.outputs.eligible }}
+        run: |
+          if [[ "$ELIGIBLE" == true ]]; then
+            gh pr merge --auto --squash --match-head-commit "$SHA" "$PR_URL"
+          else
+            gh pr merge --disable-auto "$PR_URL"
+          fi
