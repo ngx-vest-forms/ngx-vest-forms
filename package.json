@@ -18,6 +18,8 @@
     "e2e": "nx run examples-e2e:e2e",
     "format": "oxfmt \"{apps,packages}/**/*.{ts,js,json,css,scss,html}\"",
     "format:check": "oxfmt --check \"{apps,packages}/**/*.{ts,js,json,css,scss,html}\"",
+    "api:update": "pnpm build:lib && node .github/scripts/check-consumer.mjs --update",
+    "check:consumer": "node .github/scripts/check-consumer.mjs",
     "check:skills": "node .github/scripts/check-agent-skills.mjs && node .github/scripts/check-skill-snippets.mjs",
     "typecheck": "tsc --noEmit -p tsconfig.spec.json && tsc --noEmit -p apps/examples-e2e/tsconfig.json",
     "check": "pnpm format:check && pnpm typecheck && pnpm lint && pnpm check:boundaries && pnpm test:affected",

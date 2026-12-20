@@ -1,0 +1,7 @@
+import { AbstractControl, FormGroup } from "@angular/forms";
+export declare function shallowEqual(obj1: unknown, obj2: unknown): boolean;
+export declare function fastDeepEqual(obj1: unknown, obj2: unknown): boolean;
+export declare function parseFieldPath(path: string): Array<string | number>;
+export declare function getFormControlField(rootForm: FormGroup, control: AbstractControl): string;
+export declare function getFormGroupField(rootForm: FormGroup, control: AbstractControl): string;
+export declare function mergeValuesAndRawValues<T>(form: FormGroup): T;
