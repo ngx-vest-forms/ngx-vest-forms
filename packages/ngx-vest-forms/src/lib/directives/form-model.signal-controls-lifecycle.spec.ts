@@ -6,6 +6,7 @@ import {
   model,
   output,
   signal,
+  VERSION,
 } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import {
@@ -227,7 +228,12 @@ describe('FormModelDirective with Signal Forms controls: lifecycle', () => {
         true
       );
     });
-    expect(warn).toHaveBeenCalledWith(expect.stringContaining('NG01354'));
+    // Angular 22.2 introduced the warning. Earlier versions stay silent.
+    if (VERSION.major === '22' && Number(VERSION.minor) < 2) {
+      expect(warn).not.toHaveBeenCalled();
+    } else {
+      expect(warn).toHaveBeenCalledWith(expect.stringContaining('NG01354'));
+    }
   });
 
   it('attaches validators to a control registered in a nested ng-form', async () => {

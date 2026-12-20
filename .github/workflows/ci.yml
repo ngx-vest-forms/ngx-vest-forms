@@ -27,7 +27,7 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  ci:
+  verify:
     runs-on: ubuntu-26.04
     timeout-minutes: 30
     steps:
@@ -38,7 +38,7 @@ jobs:
       - name: Audit workflows with zizmor
         # Finds template injection, excessive permissions, dangerous triggers
         # and cache poisoning in .github/workflows, the composite actions and
-        # dependabot.yml. It runs inside the required `ci` job, so a finding
+        # dependabot.yml. It runs in the verify job, so a finding
         # blocks the merge. Findings show as annotations; nothing goes to
         # code scanning. Silence a false positive with a
         # `# zizmor: ignore[<audit>]` comment that gives the reason.
@@ -83,12 +83,36 @@ jobs:
         # catches spec type errors. Library coverage thresholds live in
         # packages/ngx-vest-forms/project.json.
         run: pnpm verify
+
+  browser:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: $/.github/actions/setup
       - name: Install Playwright (chromium)
         uses: $/.github/actions/playwright
         with:
           browser: chromium
       - name: Browser tests
         run: pnpm nx run ngx-vest-forms:test-browser
+
+  e2e:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: $/.github/actions/setup
+      - name: Install Playwright (chromium)
+        uses: $/.github/actions/playwright
+        with:
+          browser: chromium
       - name: E2E tests
         run: pnpm nx run examples-e2e:e2e -- --project=chromium
       - name: Upload Playwright report
@@ -103,3 +127,31 @@ jobs:
             test-results/
           retention-days: 14
           if-no-files-found: ignore
+
+  lowest-peers:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: node .github/scripts/peer-versions.mjs lowest configure
+      - uses: $/.github/actions/setup
+        with:
+          install-args: --no-frozen-lockfile
+      - name: Verify the resolved peers and run the library tests
+        run: |
+          node .github/scripts/peer-versions.mjs lowest check
+          pnpm nx run ngx-vest-forms:test --skip-nx-cache
+
+  ci:
+    if: always()
+    needs: [verify, browser, e2e, lowest-peers]
+    runs-on: ubuntu-26.04
+    timeout-minutes: 2
+    steps:
+      - name: Require every job to pass
+        env:
+          RESULTS: ${{ toJSON(needs) }}
+        run: jq -e 'all(.[]; .result == "success")' <<< "$RESULTS"
