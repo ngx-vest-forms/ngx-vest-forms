@@ -24,7 +24,7 @@ if (!globalThis[GUARD]) {
 
   // Applied as a plain call: decorator syntax would pull in an oxc runtime
   // helper that Vite cannot resolve from this file.
-  // eslint-disable-next-line @typescript-eslint/no-extraneous-class -- Angular needs a module class here
+  // oxlint-disable-next-line @typescript-eslint/no-extraneous-class -- Angular needs a module class here
   class TestModule {}
   NgModule({ providers: [provideZonelessChangeDetection()] })(TestModule);
 

@@ -1,5 +1,5 @@
 import type { DestroyRef } from '@angular/core';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, expectTypeOf, it, vi } from 'vitest';
 import type { NgxSuiteRunResult, NgxVestSuite } from './validation-suite';
 import {
   extractFieldErrors,
@@ -9,13 +9,10 @@ import {
   type RunnableVestSuite,
 } from './vest-runner';
 
-// Compile-time check that `NgxVestSuite` is assignable to `RunnableVestSuite`.
-// No runtime assertion is needed: if the assignment fails type-checking, the
-// build breaks. Kept at module scope so the check runs once per file.
-const _assertAssignable: (
-  suite: NgxVestSuite<{ username: string }>
-) => RunnableVestSuite<{ username: string }> = (suite) => suite;
-void _assertAssignable;
+it('accepts a public validation suite in the runner', () => {
+  type Model = { username: string };
+  expectTypeOf<NgxVestSuite<Model>>().toExtend<RunnableVestSuite<Model>>();
+});
 
 function createMockDestroyRef(): {
   destroyRef: DestroyRef;

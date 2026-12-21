@@ -1,0 +1,594 @@
+import { AbstractControl, AsyncValidator, AsyncValidatorFn, FormsModule, NgForm, NgModel, NgModelGroup, ValidationErrors } from "@angular/forms";
+import * as i0 from "@angular/core";
+import { AfterContentInit, AfterViewInit, DoCheck, InjectionToken, Injector, InputSignal, OnInit, Provider, Signal } from "@angular/core";
+import { Observable } from "rxjs";
+import { StandardSchemaV1, StandardSchemaV1 as StandardSchemaV1$1 } from "@standard-schema/spec";
+type VestValidationErrors = {
+    errors?: readonly string[];
+    warnings?: readonly string[];
+} & ValidationErrors;
+type FormControlStatus = "VALID" | "INVALID" | "PENDING" | "DISABLED";
+type FormControlState = {
+    readonly status: FormControlStatus | null;
+    readonly isValid: boolean;
+    readonly isInvalid: boolean;
+    readonly isPending: boolean;
+    readonly isDisabled: boolean;
+    readonly isTouched: boolean;
+    readonly isDirty: boolean;
+    readonly isPristine: boolean;
+    readonly errors: VestValidationErrors | null;
+};
+export declare class FormControlStateDirective {
+    #private;
+    protected readonly contentNgModel: Signal<NgModel | undefined>;
+    protected readonly contentNgModelGroup: Signal<NgModelGroup | undefined>;
+    constructor();
+    readonly controlState: Signal<FormControlState>;
+    readonly errorMessages: Signal<string[]>;
+    readonly updateOn: Signal<"change" | "blur" | "submit">;
+    readonly isValidTouched: Signal<boolean>;
+    readonly isInvalidTouched: Signal<boolean>;
+    readonly shouldShowErrors: Signal<boolean>;
+    readonly warningMessages: Signal<string[]>;
+    readonly hasPendingValidation: Signal<boolean>;
+    readonly isValid: Signal<boolean>;
+    readonly isInvalid: Signal<boolean>;
+    readonly isPending: Signal<boolean>;
+    readonly isTouched: Signal<boolean>;
+    readonly isDirty: Signal<boolean>;
+    readonly isPristine: Signal<boolean>;
+    readonly isDisabled: Signal<boolean>;
+    readonly hasErrors: Signal<boolean>;
+    readonly hasBeenValidated: Signal<boolean>;
+    static ɵfac: i0.ɵɵFactoryDeclaration<FormControlStateDirective, never>;
+    static ɵdir: i0.ɵɵDirectiveDeclaration<FormControlStateDirective, "[ngxControlState]", [
+        "ngxControlState"
+    ], {}, {}, [
+        "contentNgModel",
+        "contentNgModelGroup"
+    ], never, true, never>;
+}
+type NgxErrorDisplayMode = "on-blur" | "on-submit" | "on-blur-or-submit" | "on-dirty" | "always";
+type NgxWarningDisplayMode = "on-touch" | "on-validated-or-touch" | "on-dirty" | "always";
+export declare const NGX_ERROR_DISPLAY_MODE_TOKEN: InjectionToken<NgxErrorDisplayMode>;
+export declare const NGX_WARNING_DISPLAY_MODE_TOKEN: InjectionToken<NgxWarningDisplayMode>;
+export declare class FormErrorDisplayDirective {
+    #private;
+    readonly errorDisplayMode: import("@angular/core").InputSignal<NgxErrorDisplayMode>;
+    readonly warningDisplayMode: import("@angular/core").InputSignal<NgxWarningDisplayMode>;
+    readonly controlState: Signal<FormControlState>;
+    readonly errorMessages: Signal<string[]>;
+    readonly warningMessages: Signal<string[]>;
+    readonly hasPendingValidation: Signal<boolean>;
+    readonly isTouched: Signal<boolean>;
+    readonly isDirty: Signal<boolean>;
+    readonly isValid: Signal<boolean>;
+    readonly isInvalid: Signal<boolean>;
+    readonly hasBeenValidated: Signal<boolean>;
+    readonly updateOn: Signal<"change" | "blur" | "submit">;
+    readonly formSubmitted: Signal<boolean>;
+    constructor();
+    readonly shouldShowErrors: Signal<boolean>;
+    readonly errors: Signal<string[]>;
+    readonly warnings: Signal<string[]>;
+    readonly isPending: Signal<boolean>;
+    readonly shouldShowWarnings: Signal<boolean>;
+    static ɵfac: i0.ɵɵFactoryDeclaration<FormErrorDisplayDirective, never>;
+    static ɵdir: i0.ɵɵDirectiveDeclaration<FormErrorDisplayDirective, "[ngxErrorDisplay]", [
+        "ngxErrorDisplay"
+    ], {
+        "errorDisplayMode": {
+            "alias": "errorDisplayMode";
+            "required": false;
+            "isSignal": true;
+        };
+        "warningDisplayMode": {
+            "alias": "warningDisplayMode";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {}, never, never, true, [
+        {
+            directive: typeof FormControlStateDirective;
+            inputs: {};
+            outputs: {};
+        }
+    ]>;
+}
+type AriaAssociationMode = "all-controls" | "single-control" | "none";
+export declare function parseAriaIdTokens(value: string | null): string[];
+export declare function mergeAriaDescribedBy(existing: string | null, activeIds: readonly string[], ownedIds: readonly string[]): string | null;
+export declare function resolveAssociationTargets(controls: readonly HTMLElement[], mode: AriaAssociationMode): HTMLElement[];
+export declare class ControlWrapperComponent implements AfterContentInit {
+    protected readonly errorDisplay: FormErrorDisplayDirective;
+    private readonly elementRef;
+    readonly ariaAssociationMode: import("@angular/core").InputSignal<AriaAssociationMode>;
+    readonly ariaRequired: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    protected readonly uniqueId: string;
+    protected readonly errorId: string;
+    protected readonly warningId: string;
+    protected readonly pendingId: string;
+    private readonly regionIds;
+    private readonly contentInitialized;
+    readonly pendingDebounce: import("@angular/core").InputSignal<{
+        showAfter: number;
+        minimumDisplay: number;
+    }>;
+    private readonly pendingState;
+    protected readonly showPendingMessage: import("@angular/core").Signal<boolean>;
+    protected readonly pendingLabel: import("@angular/core").Signal<string>;
+    protected readonly shouldShowWarnings: import("@angular/core").Signal<boolean>;
+    protected readonly ariaDescribedBy: import("@angular/core").Signal<string | null>;
+    private readonly wrapperOwnedDescribedByIds;
+    constructor();
+    ngAfterContentInit(): void;
+    static ɵfac: i0.ɵɵFactoryDeclaration<ControlWrapperComponent, never>;
+    static ɵcmp: i0.ɵɵComponentDeclaration<ControlWrapperComponent, "ngx-control-wrapper, [ngxControlWrapper]", never, {
+        "ariaAssociationMode": {
+            "alias": "ariaAssociationMode";
+            "required": false;
+            "isSignal": true;
+        };
+        "ariaRequired": {
+            "alias": "ariaRequired";
+            "required": false;
+            "isSignal": true;
+        };
+        "pendingDebounce": {
+            "alias": "pendingDebounce";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {}, never, [
+        "*"
+    ], true, [
+        {
+            directive: typeof FormErrorDisplayDirective;
+            inputs: {
+                "errorDisplayMode": "errorDisplayMode";
+                "warningDisplayMode": "warningDisplayMode";
+            };
+            outputs: {};
+        }
+    ]>;
+}
+export declare class FormGroupWrapperComponent {
+    #private;
+    protected readonly errorDisplay: FormErrorDisplayDirective;
+    readonly pendingDebounce: import("@angular/core").InputSignal<{
+        showAfter: number;
+        minimumDisplay: number;
+    }>;
+    protected readonly uniqueId: string;
+    readonly errorId: string;
+    readonly warningId: string;
+    readonly pendingId: string;
+    private readonly pendingState;
+    protected readonly showPendingMessage: import("@angular/core").Signal<boolean>;
+    protected readonly pendingLabel: import("@angular/core").Signal<string>;
+    readonly describedByIds: import("@angular/core").Signal<string | null>;
+    static ɵfac: i0.ɵɵFactoryDeclaration<FormGroupWrapperComponent, never>;
+    static ɵcmp: i0.ɵɵComponentDeclaration<FormGroupWrapperComponent, "ngx-form-group-wrapper, [ngxFormGroupWrapper]", [
+        "ngxFormGroupWrapper"
+    ], {
+        "pendingDebounce": {
+            "alias": "pendingDebounce";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {}, never, [
+        "*"
+    ], true, [
+        {
+            directive: typeof FormErrorDisplayDirective;
+            inputs: {
+                "errorDisplayMode": "errorDisplayMode";
+                "warningDisplayMode": "warningDisplayMode";
+            };
+            outputs: {};
+        }
+    ]>;
+}
+export declare class FormErrorControlDirective implements AfterContentInit {
+    #private;
+    protected readonly errorDisplay: FormErrorDisplayDirective;
+    readonly ariaAssociationMode: import("@angular/core").InputSignal<AriaAssociationMode>;
+    protected readonly uniqueId: string;
+    readonly errorId: string;
+    readonly warningId: string;
+    readonly pendingId: string;
+    readonly showPendingMessage: import("@angular/core").Signal<boolean>;
+    readonly pendingLabel: import("@angular/core").Signal<string>;
+    readonly ariaDescribedBy: import("@angular/core").Signal<string | null>;
+    constructor();
+    ngAfterContentInit(): void;
+    static ɵfac: i0.ɵɵFactoryDeclaration<FormErrorControlDirective, never>;
+    static ɵdir: i0.ɵɵDirectiveDeclaration<FormErrorControlDirective, "[ngxErrorControl]", [
+        "ngxErrorControl"
+    ], {
+        "ariaAssociationMode": {
+            "alias": "ariaAssociationMode";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {}, never, never, true, [
+        {
+            directive: typeof FormErrorDisplayDirective;
+            inputs: {
+                "errorDisplayMode": "errorDisplayMode";
+                "warningDisplayMode": "warningDisplayMode";
+            };
+            outputs: {};
+        }
+    ]>;
+}
+type ValidationOptions = {
+    debounceTime: number;
+};
+export declare class FormModelGroupDirective implements AsyncValidator, OnInit {
+    #private;
+    validationOptions: import("@angular/core").InputSignal<ValidationOptions>;
+    ngOnInit(): void;
+    validate(control: AbstractControl): Observable<ValidationErrors | null>;
+    static ɵfac: i0.ɵɵFactoryDeclaration<FormModelGroupDirective, never>;
+    static ɵdir: i0.ɵɵDirectiveDeclaration<FormModelGroupDirective, "[ngModelGroup]", never, {
+        "validationOptions": {
+            "alias": "validationOptions";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {}, never, never, true, never>;
+}
+export declare class FormModelDirective implements AsyncValidator, OnInit, DoCheck {
+    #private;
+    validationOptions: import("@angular/core").InputSignal<ValidationOptions>;
+    ngOnInit(): void;
+    ngDoCheck(): void;
+    validate(control: AbstractControl): Observable<ValidationErrors | null>;
+    static ɵfac: i0.ɵɵFactoryDeclaration<FormModelDirective, never>;
+    static ɵdir: i0.ɵɵDirectiveDeclaration<FormModelDirective, "[ngModel]", never, {
+        "validationOptions": {
+            "alias": "validationOptions";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {}, never, never, true, never>;
+}
+type NgxFieldKey<T> = Extract<keyof T, string> | (string & {});
+type NgxSuiteRunResult = {
+    isPending(field?: string): boolean;
+    isValid(field?: string): boolean;
+    hasErrors(field?: string): boolean;
+    hasWarnings(field?: string): boolean;
+    isTested(field: string): boolean;
+    getErrors(): Record<string, string[]>;
+    getErrors(field: string): string[];
+    getWarnings(): Record<string, string[]>;
+    getWarnings(field: string): string[];
+    then?<TResult1 = NgxSuiteRunResult, TResult2 = never>(onfulfilled?: ((value: NgxSuiteRunResult) => TResult1 | PromiseLike<TResult1>) | null, onrejected?: ((reason: unknown) => TResult2 | PromiseLike<TResult2>) | null): PromiseLike<TResult1 | TResult2>;
+};
+type NgxVestSuite<T = unknown> = {
+    only(match: string | string[] | null | undefined): {
+        run(model: T): NgxSuiteRunResult;
+    };
+    focus?(config: {
+        only?: string | string[] | null | undefined;
+        skip?: string | string[] | null | undefined;
+        onlyGroup?: string | readonly string[] | undefined;
+        skipGroup?: string | readonly string[] | undefined;
+    }): {
+        run(model: T): NgxSuiteRunResult;
+    };
+    run(model: T): NgxSuiteRunResult;
+    get(): NgxSuiteRunResult;
+    reset(): void;
+    resetField(field: string): void;
+    remove(field: string): void;
+    subscribe(callback: () => void): () => void;
+    subscribe(event: string, callback: (payload: unknown) => void): () => void;
+    dump(): unknown;
+    resume(state: unknown): void;
+};
+type NgxSuiteFocusSpec = {
+    only?: string;
+    skip?: string;
+    onlyGroup?: string | readonly string[];
+    skipGroup?: string | readonly string[];
+};
+type _Primitive$1 = string | number | boolean | bigint | symbol | undefined | null;
+type _Builtin$1 = _Primitive$1 | Function | Date | Error | RegExp;
+type _IsNever$1<T> = [
+    T
+] extends [
+    never
+] ? true : false;
+type _IsTuple$1<T> = T extends ReadonlyArray<infer U> ? Array<U> extends T ? _IsNever$1<keyof T & `${number}`> extends true ? never : T : T : never;
+type NgxDeepRequired<T> = T extends Error ? Required<T> : T extends _Builtin$1 ? T : T extends Map<infer K, infer V> ? Map<NgxDeepRequired<K>, NgxDeepRequired<V>> : T extends ReadonlyMap<infer K, infer V> ? ReadonlyMap<NgxDeepRequired<K>, NgxDeepRequired<V>> : T extends WeakMap<infer K, infer V> ? WeakMap<NgxDeepRequired<K>, NgxDeepRequired<V>> : T extends Set<infer U> ? Set<NgxDeepRequired<U>> : T extends ReadonlySet<infer U> ? ReadonlySet<NgxDeepRequired<U>> : T extends WeakSet<infer U> ? WeakSet<NgxDeepRequired<U>> : T extends Promise<infer U> ? Promise<NgxDeepRequired<U>> : T extends ReadonlyArray<infer U> ? _IsNever$1<_IsTuple$1<T>> extends false ? {
+    [K in keyof T]-?: NgxDeepRequired<T[K]>;
+} : T extends Array<U> ? Array<Exclude<NgxDeepRequired<U>, undefined>> : ReadonlyArray<Exclude<NgxDeepRequired<U>, undefined>> : T extends {} ? {
+    [K in keyof T]-?: {} extends Pick<T, K> ? NgxDeepRequired<Exclude<T[K], undefined>> : NgxDeepRequired<T[K]>;
+} : Required<T>;
+type NgxFirstInvalidOptions = {
+    behavior?: ScrollBehavior;
+    block?: ScrollLogicalPosition;
+    inline?: ScrollLogicalPosition;
+    focus?: boolean;
+    preventScrollOnFocus?: boolean;
+    openCollapsedParents?: boolean;
+    invalidSelector?: string;
+    focusSelector?: string;
+};
+export declare const DEFAULT_INVALID_SELECTOR: string;
+export declare const DEFAULT_FOCUS_SELECTOR: string;
+type NgxFormState<TModel = unknown> = {
+    valid: boolean;
+    errors: Record<string, string[]>;
+    value: TModel | null;
+};
+type NgxFormFeedbackSource<TModel = unknown> = {
+    formState: Signal<NgxFormState<TModel>>;
+    fieldWarnings: Signal<ReadonlyMap<string, readonly string[]>>;
+    touchedFieldPaths: Signal<readonly string[]>;
+    pending: Signal<boolean>;
+};
+type NgxFormFeedbackSignals<TModel = unknown> = {
+    formState: Signal<NgxFormState<TModel>>;
+    warnings: Signal<Record<string, string[]>>;
+    validatedFields: Signal<readonly string[]>;
+    pending: Signal<boolean>;
+};
+export declare function fieldWarningsToRecord(warningEntries: ReadonlyMap<string, readonly string[]>): Record<string, string[]>;
+export declare function createEmptyFormState<TModel = unknown>(): NgxFormState<TModel>;
+export declare function createFormFeedbackSignals<TModel = unknown>(sourceSignal: Signal<NgxFormFeedbackSource<TModel> | undefined>, options?: {
+    formState?: Signal<NgxFormState<TModel> | null | undefined>;
+}): NgxFormFeedbackSignals<TModel>;
+export declare const ROOT_FORM = "rootForm";
+type Primitive = string | number | boolean | bigint | symbol | Date | null | undefined;
+type FieldPathInternal<T, Leaves extends boolean, Prefix extends string = "", Depth extends readonly number[] = [
+]> = Depth["length"] extends 10 ? never : T extends Primitive ? never : T extends ReadonlyArray<infer U> ? ArrayElementPaths<U, Leaves, Prefix, [
+    ...Depth,
+    1
+]> : {
+    [K in keyof T & string]: T[K] extends Primitive ? `${Prefix}${K}` : T[K] extends ReadonlyArray<infer U> ? (Leaves extends true ? never : `${Prefix}${K}`) | ArrayElementPaths<U, Leaves, `${Prefix}${K}.`, [
+        ...Depth,
+        1
+    ]> : (Leaves extends true ? never : `${Prefix}${K}`) | FieldPathInternal<T[K], Leaves, `${Prefix}${K}.`, [
+        ...Depth,
+        1
+    ]>;
+}[keyof T & string];
+type ArrayElementPaths<U, Leaves extends boolean, Prefix extends string, Depth extends readonly number[]> = 0 extends 1 & U ? `${Prefix}${number}` | `${Prefix}${number}.${string}` : unknown extends U ? `${Prefix}${number}` | `${Prefix}${number}.${string}` : ([
+    Extract<NonNullable<U>, Primitive>
+] extends [
+    never
+] ? Leaves extends true ? never : `${Prefix}${number}` : `${Prefix}${number}`) | FieldPathInternal<U, Leaves, `${Prefix}${number}.`, Depth>;
+type FieldPath<T> = FieldPathInternal<T, false>;
+type ValidationConfigMap<T> = Partial<Record<FieldPath<T>, Array<FieldPath<T>>>>;
+type FormFieldName<T> = FieldPath<T> | typeof ROOT_FORM;
+type FieldPathValue<T, Path extends string> = Exclude<FieldPathValueRaw<T, Path>, undefined>;
+type FieldPathValueRaw<T, Path extends string> = NonNullable<T> extends (infer NT) ? Path extends `[${number}]${infer Rest}` ? NT extends ReadonlyArray<infer U> ? Rest extends `.${infer AfterDot}` ? FieldPathValueRaw<U, AfterDot> : Rest extends "" ? U : FieldPathValueRaw<U, Rest> : never : Path extends keyof NT ? NT[Path] : Path extends `${infer K}.${infer Rest}` ? K extends `${infer Base}[${number}]` ? Base extends keyof NT ? NonNullable<NT[Base]> extends ReadonlyArray<infer U> ? FieldPathValueRaw<U, Rest> : never : never : K extends keyof NT ? FieldPathValueRaw<NonNullable<NT[K]>, Rest> : NT extends ReadonlyArray<infer U> ? K extends `${number}` ? FieldPathValueRaw<U, Rest> : FieldPathValueRaw<U, Path> : never : Path extends `${infer Base}[${number}]` ? Base extends keyof NT ? NonNullable<NT[Base]> extends ReadonlyArray<infer U> ? U : never : never : NT extends ReadonlyArray<infer U> ? Path extends `${number}` ? U : FieldPathValueRaw<U, Path> : never : never;
+type ValidateFieldPath<T, Path extends string> = Path extends FieldPath<T> ? Path : never;
+type LeafFieldPath<T> = FieldPathInternal<T, true>;
+type NgxValidationConfig<T = unknown> = ValidationConfigMap<T> | null;
+type NgxValidationFocus = NgxSuiteFocusSpec;
+type NgxFieldBlurEvent<T = unknown> = {
+    field: string;
+    value: unknown;
+    formValue: T | null;
+    dirty: boolean;
+    touched: boolean;
+    valid: boolean;
+    pending: boolean;
+};
+type NgxSubmitSettledEvent<T = unknown> = {
+    valid: boolean;
+    value: T | null;
+    errors: Record<string, string[]>;
+};
+export declare class FormDirective<T extends Record<string, unknown>> {
+    #private;
+    readonly ngForm: NgForm;
+    readonly fieldWarnings: import("@angular/core").WritableSignal<Map<string, readonly string[]>>;
+    readonly status: import("@angular/core").Signal<import("@angular/forms").FormControlStatus>;
+    readonly pending: import("@angular/core").Signal<boolean>;
+    readonly valid: import("@angular/core").Signal<boolean>;
+    readonly invalid: import("@angular/core").Signal<boolean>;
+    readonly touchedFieldPaths: import("@angular/core").Signal<readonly string[]>;
+    readonly validatedFields: import("@angular/core").Signal<readonly string[]>;
+    readonly formState: import("@angular/core").Signal<NgxFormState<T>>;
+    readonly formValue: InputSignal<T | null>;
+    readonly suite: InputSignal<NgxVestSuite<NoInfer<T>> | null>;
+    readonly formContract: InputSignal<StandardSchemaV1$1<NoInfer<T>, NoInfer<T>> | NgxDeepRequired<T> | null | undefined>;
+    readonly validationConfig: InputSignal<NgxValidationConfig<T>>;
+    readonly validationFocus: InputSignal<NgxSuiteFocusSpec | null>;
+    readonly focusFirstInvalidOnSubmit: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly idle$: import("rxjs").Observable<"VALID" | "INVALID" | "DISABLED">;
+    readonly formValueChange: import("@angular/core").OutputRef<T>;
+    readonly errorsChange: import("@angular/core").OutputRef<Record<string, string[]>>;
+    readonly dirtyChange: import("@angular/core").OutputRef<boolean>;
+    readonly validChange: import("@angular/core").OutputRef<boolean>;
+    readonly submitSettled: import("@angular/core").OutputRef<NgxSubmitSettledEvent<T>>;
+    readonly fieldBlur: import("@angular/core").OutputEmitterRef<NgxFieldBlurEvent<T>>;
+    constructor();
+    triggerFormValidation(path?: string): void;
+    markAllAsTouched(): void;
+    clearSubmittedState(): void;
+    focusFirstInvalidControl(options?: NgxFirstInvalidOptions): HTMLElement | null;
+    scrollToFirstInvalidControl(options?: NgxFirstInvalidOptions): HTMLElement | null;
+    protected onFormFocusOut(event: FocusEvent): void;
+    resetForm(value?: T | null): void;
+    resetField(field: string): void;
+    removeField(field: string): void;
+    createAsyncValidator(field: string, validationOptions: ValidationOptions): AsyncValidatorFn;
+    static ɵfac: i0.ɵɵFactoryDeclaration<FormDirective<any>, never>;
+    static ɵdir: i0.ɵɵDirectiveDeclaration<FormDirective<any>, "form[ngxVestForm]", [
+        "ngxVestForm"
+    ], {
+        "formValue": {
+            "alias": "formValue";
+            "required": false;
+            "isSignal": true;
+        };
+        "suite": {
+            "alias": "suite";
+            "required": false;
+            "isSignal": true;
+        };
+        "formContract": {
+            "alias": "formContract";
+            "required": false;
+            "isSignal": true;
+        };
+        "validationConfig": {
+            "alias": "validationConfig";
+            "required": false;
+            "isSignal": true;
+        };
+        "validationFocus": {
+            "alias": "validationFocus";
+            "required": false;
+            "isSignal": true;
+        };
+        "focusFirstInvalidOnSubmit": {
+            "alias": "focusFirstInvalidOnSubmit";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {
+        "formValueChange": "formValueChange";
+        "errorsChange": "errorsChange";
+        "dirtyChange": "dirtyChange";
+        "validChange": "validChange";
+        "submitSettled": "submitSettled";
+        "fieldBlur": "fieldBlur";
+    }, never, never, true, never>;
+}
+export declare class ValidateRootFormDirective<T> implements AsyncValidator, AfterViewInit {
+    #private;
+    validationOptions: import("@angular/core").InputSignal<ValidationOptions>;
+    readonly formValue: import("@angular/core").InputSignal<T | null>;
+    readonly suite: import("@angular/core").InputSignal<NgxVestSuite<T> | null>;
+    readonly ngxValidateRootForm: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
+    readonly ngxValidateRootFormMode: import("@angular/core").InputSignal<"submit" | "live" | undefined>;
+    constructor();
+    ngAfterViewInit(): void;
+    validate(control: AbstractControl): Observable<ValidationErrors | null>;
+    createAsyncValidator(field: typeof ROOT_FORM, validationOptions: ValidationOptions): AsyncValidatorFn;
+    static ɵfac: i0.ɵɵFactoryDeclaration<ValidateRootFormDirective<any>, never>;
+    static ɵdir: i0.ɵɵDirectiveDeclaration<ValidateRootFormDirective<any>, "form[ngxValidateRootForm]", never, {
+        "validationOptions": {
+            "alias": "validationOptions";
+            "required": false;
+            "isSignal": true;
+        };
+        "formValue": {
+            "alias": "formValue";
+            "required": false;
+            "isSignal": true;
+        };
+        "suite": {
+            "alias": "suite";
+            "required": false;
+            "isSignal": true;
+        };
+        "ngxValidateRootForm": {
+            "alias": "ngxValidateRootForm";
+            "required": false;
+            "isSignal": true;
+        };
+        "ngxValidateRootFormMode": {
+            "alias": "ngxValidateRootFormMode";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {}, never, never, true, never>;
+}
+export declare const vestFormsViewProviders: import("@angular/core").FactoryProvider[];
+export declare const NgxVestForms: readonly [
+    typeof ValidateRootFormDirective,
+    typeof ControlWrapperComponent,
+    typeof FormGroupWrapperComponent,
+    typeof FormControlStateDirective,
+    typeof FormErrorDisplayDirective,
+    typeof FormErrorControlDirective,
+    typeof FormDirective,
+    typeof FormsModule,
+    typeof FormModelDirective,
+    typeof FormModelGroupDirective
+];
+type _IsAny<T> = 0 extends 1 & T ? true : false;
+type _IsUnknown<T> = _IsAny<T> extends true ? false : unknown extends T ? true : false;
+type _Primitive = string | number | boolean | bigint | symbol | undefined | null;
+type _Builtin = _Primitive | Function | Date | Error | RegExp;
+type _IsNever<T> = [
+    T
+] extends [
+    never
+] ? true : false;
+type _IsTuple<T> = T extends ReadonlyArray<infer U> ? U[] extends T ? _IsNever<keyof T & `${number}`> extends true ? never : T : T : never;
+type NgxDeepPartial<T> = T extends Exclude<_Builtin, Error> ? T : T extends Map<infer K, infer V> ? Map<NgxDeepPartial<K>, NgxDeepPartial<V>> : T extends ReadonlyMap<infer K, infer V> ? ReadonlyMap<NgxDeepPartial<K>, NgxDeepPartial<V>> : T extends WeakMap<infer K, infer V> ? WeakMap<NgxDeepPartial<K>, NgxDeepPartial<V>> : T extends Set<infer U> ? Set<NgxDeepPartial<U>> : T extends ReadonlySet<infer U> ? ReadonlySet<NgxDeepPartial<U>> : T extends WeakSet<infer U> ? WeakSet<NgxDeepPartial<U>> : T extends Promise<infer U> ? Promise<NgxDeepPartial<U>> : _IsNever<_IsTuple<T>> extends false ? {
+    [K in keyof T]?: NgxDeepPartial<T[K]>;
+} : T extends Array<infer U> ? Array<NgxDeepPartial<U>> : T extends ReadonlyArray<infer U> ? ReadonlyArray<NgxDeepPartial<U>> : string extends keyof T ? T : number extends keyof T ? T : T extends {} ? {
+    [K in keyof T]?: NgxDeepPartial<T[K]> | undefined;
+} : _IsUnknown<T> extends true ? unknown : Partial<T>;
+export declare class ValidationConfigBuilder<T> {
+    private config;
+    whenChanged(trigger: FieldPath<T>, revalidate: FieldPath<T> | ReadonlyArray<FieldPath<T>>): this;
+    bidirectional(field1: FieldPath<T>, field2: FieldPath<T>): this;
+    group(fields: ReadonlyArray<FieldPath<T>>): this;
+    merge(other: ValidationConfigMap<T>): this;
+    build(): ValidationConfigMap<T>;
+}
+export declare function createValidationConfig<T>(): ValidationConfigBuilder<T>;
+type DeepArrayToObject<T> = T extends ReadonlyArray<infer U> ? Record<number, DeepArrayToObject<U>> : T extends Date | RegExp | Error | ((...args: never[]) => unknown) ? T : T extends ReadonlyMap<infer _K, infer _V> | WeakMap<infer _WK, infer _WV> | ReadonlySet<infer _S> | WeakSet<infer _WS> | Promise<infer _P> ? T : T extends object ? {
+    [K in keyof T]: DeepArrayToObject<T[K]>;
+} : T;
+export declare function arrayToObject<T>(array: readonly T[]): Record<number, T>;
+export declare function deepArrayToObject<T>(array: readonly T[]): Record<number, DeepArrayToObject<T>>;
+export declare function objectToArray(object: object, keys: readonly string[]): unknown;
+export declare function clearFieldsWhen<T extends Record<string, unknown>>(currentState: T, conditions: Readonly<Partial<Record<keyof T, boolean>>>): T;
+export declare function clearFields<T extends Record<string, unknown>>(currentState: T, fieldsToClear: ReadonlyArray<keyof T>): T;
+export declare function keepFieldsWhen<T extends Record<string, unknown>>(currentState: T, conditions: Readonly<Partial<Record<keyof T, boolean>>>): Partial<T>;
+export declare function toFieldPath(segments: ReadonlyArray<string | number>): string;
+export declare function stringifyFieldPath(path: ReadonlyArray<string | number>): string;
+type NgxFormErrorsByPath = {
+    errors: Record<string, string[]>;
+    warnings: Record<string, string[]>;
+};
+export declare function setValueAtPath(obj: object, path: string, value: unknown): void;
+export declare function getAllFormErrors(form?: AbstractControl): NgxFormErrorsByPath;
+type DebouncedPendingStateOptions = {
+    showAfter?: number;
+    minimumDisplay?: number;
+};
+type DebouncedPendingStateOptionsInput = DebouncedPendingStateOptions | Signal<DebouncedPendingStateOptions>;
+type DebouncedPendingStateResult = {
+    showPendingMessage: Signal<boolean>;
+    cleanup: () => void;
+};
+export declare function createDebouncedPendingState(isPending: Signal<boolean>, options?: DebouncedPendingStateOptionsInput, config?: {
+    injector?: Injector;
+}): DebouncedPendingStateResult;
+export declare function toFormContract<T>(shape: NgxDeepRequired<T>): StandardSchemaV1$1<NgxDeepPartial<T>>;
+export declare const NGX_VALIDATION_CONFIG_DEBOUNCE_DEFAULT: 100;
+export declare const NGX_VALIDATION_CONFIG_DEBOUNCE_TOKEN: InjectionToken<number>;
+type NgxEqualityFn = (a: unknown, b: unknown) => boolean;
+export declare const NGX_EQUALITY_FN: InjectionToken<NgxEqualityFn>;
+type NgxFormContract<T> = StandardSchemaV1$1<T> | NgxDeepRequired<T>;
+type NgxFormContractSource<T> = NgxFormContract<T> | Signal<NgxFormContract<T> | null> | null;
+export declare const NGX_FORM_CONTRACT: InjectionToken<NgxFormContractSource<unknown>>;
+export declare function provideFormContract<T>(contract: NgxFormContractSource<T>): Provider;
+export declare function provideFormContractFactory<T>(factory: () => NgxFormContractSource<T>): Provider;
+type NgxPendingLabel = string | Signal<string>;
+export declare const NGX_PENDING_LABEL: InjectionToken<NgxPendingLabel>;
+export declare const NGX_VALIDATION_DEBOUNCE_PRESETS: {
+    readonly immediate: 0;
+    readonly fast: 100;
+    readonly default: 100;
+    readonly relaxed: 150;
+    readonly typing: 300;
+    readonly async: 500;
+};
+type NgxValidationDebouncePreset = keyof typeof NGX_VALIDATION_DEBOUNCE_PRESETS;
+export type { AriaAssociationMode, DebouncedPendingStateOptions, DebouncedPendingStateOptionsInput, DebouncedPendingStateResult, FieldPath, FieldPathValue, FormFieldName, LeafFieldPath, NgxDeepPartial, NgxDeepRequired, NgxEqualityFn, NgxErrorDisplayMode, NgxFieldBlurEvent, NgxFieldKey, NgxFirstInvalidOptions, NgxFormContract, NgxFormContractSource, NgxFormErrorsByPath, NgxFormFeedbackSignals, NgxFormFeedbackSource, NgxFormState, NgxPendingLabel, NgxSubmitSettledEvent, NgxSuiteRunResult, NgxValidationConfig, NgxValidationDebouncePreset, NgxValidationFocus, NgxVestSuite, NgxWarningDisplayMode, StandardSchemaV1, ValidateFieldPath, ValidationConfigMap, ValidationOptions };

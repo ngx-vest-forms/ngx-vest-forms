@@ -9,6 +9,10 @@ export default defineConfig(({ mode }) => ({
   plugins: [angular()],
   resolve: {
     alias: {
+      'ngx-vest-forms/internal': resolve(
+        __dirname,
+        'packages/ngx-vest-forms/src/internal-public-api.ts'
+      ),
       'ngx-vest-forms': resolve(
         __dirname,
         'packages/ngx-vest-forms/src/public-api.ts'
