@@ -60,7 +60,7 @@
           "packages/ngx-vest-forms/**/*.ts",
           "packages/ngx-vest-forms/**/*.html"
         ],
-        "eslintConfig": "packages/ngx-vest-forms/eslint.config.mjs"
+        "eslintConfig": "eslint.config.mjs"
       },
       "outputs": ["{options.outputFile}"]
     }

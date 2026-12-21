@@ -121,7 +121,7 @@ export declare class ControlWrapperComponent implements AfterContentInit {
     protected readonly shouldShowWarnings: import("@angular/core").Signal<boolean>;
     protected readonly ariaDescribedBy: import("@angular/core").Signal<string | null>;
     private readonly wrapperOwnedDescribedByIds;
-    private readonly aria;
+    constructor();
     ngAfterContentInit(): void;
     static ɵfac: i0.ɵɵFactoryDeclaration<ControlWrapperComponent, never>;
     static ɵcmp: i0.ɵɵComponentDeclaration<ControlWrapperComponent, "ngx-control-wrapper, [ngxControlWrapper]", never, {
@@ -201,7 +201,7 @@ export declare class FormErrorControlDirective implements AfterContentInit {
     readonly showPendingMessage: import("@angular/core").Signal<boolean>;
     readonly pendingLabel: import("@angular/core").Signal<string>;
     readonly ariaDescribedBy: import("@angular/core").Signal<string | null>;
-    private readonly aria;
+    constructor();
     ngAfterContentInit(): void;
     static ɵfac: i0.ɵɵFactoryDeclaration<FormErrorControlDirective, never>;
     static ɵdir: i0.ɵɵDirectiveDeclaration<FormErrorControlDirective, "[ngxErrorControl]", [

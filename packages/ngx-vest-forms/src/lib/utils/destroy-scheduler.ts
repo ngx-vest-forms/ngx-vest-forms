@@ -17,7 +17,7 @@ export function scheduleTimeout(
 ): () => void {
   let cancelled = false;
   let unregisterCalled = false;
-  // eslint-disable-next-line prefer-const -- assigned after onDestroy returns
+  // oxlint-disable-next-line prefer-const -- assigned after onDestroy returns
   let unregisterDestroy: (() => void) | undefined;
 
   // Idempotent unregister wrapper so all paths (timer-fires, explicit-cancel,

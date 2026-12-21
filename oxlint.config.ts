@@ -81,6 +81,44 @@ export default defineConfig({
     'test-results',
   ],
   rules: {
+    // Keep the errors previously supplied by ESLint's recommended and
+    // TypeScript strict and stylistic presets outside the default categories.
+    'no-case-declarations': 'error',
+    'no-empty': 'error',
+    'no-fallthrough': 'error',
+    'no-prototype-builtins': 'error',
+    'no-regex-spaces': 'error',
+    'no-useless-assignment': 'error',
+    'no-var': 'error',
+    'prefer-const': 'error',
+    'prefer-rest-params': 'error',
+    'prefer-spread': 'error',
+    'no-array-constructor': 'error',
+    'no-empty-function': 'error',
+    'typescript/ban-ts-comment': ['error', { minimumDescriptionLength: 10 }],
+    'typescript/no-dynamic-delete': 'error',
+    'typescript/no-empty-object-type': 'error',
+    'typescript/no-invalid-void-type': 'error',
+    'typescript/no-namespace': 'error',
+    'typescript/no-require-imports': 'error',
+    'typescript/prefer-literal-enum-member': 'error',
+    'typescript/unified-signatures': 'error',
+    'typescript/adjacent-overload-signatures': 'error',
+    'typescript/array-type': ['error', { default: 'array-simple' }],
+    'typescript/ban-tslint-comment': 'error',
+    'typescript/class-literal-property-style': 'error',
+    'typescript/consistent-generic-constructors': 'error',
+    'typescript/consistent-indexed-object-style': ['error', 'record'],
+    'typescript/consistent-type-assertions': 'error',
+    'typescript/consistent-type-definitions': ['error', 'type'],
+    'typescript/no-inferrable-types': 'error',
+    'typescript/prefer-for-of': 'error',
+    'typescript/prefer-function-type': 'error',
+    'typescript/explicit-member-accessibility': [
+      'error',
+      { accessibility: 'no-public' },
+    ],
+
     // Opt-ins from the `restriction` category (kept off as a whole).
     '@typescript-eslint/no-explicit-any': 'warn',
     '@typescript-eslint/no-non-null-assertion': 'warn',
@@ -135,6 +173,23 @@ export default defineConfig({
   },
   overrides: [
     {
+      files: ['apps/examples/**/*.ts'],
+      rules: {
+        'typescript/explicit-member-accessibility': 'off',
+        'typescript/consistent-indexed-object-style': 'off',
+      },
+    },
+    {
+      files: LIBRARY_TEST_GLOBS,
+      rules: {
+        'no-empty-function': 'off',
+        'typescript/array-type': 'off',
+        'typescript/consistent-indexed-object-style': 'off',
+        'typescript/consistent-type-definitions': 'off',
+        'typescript/no-inferrable-types': 'off',
+      },
+    },
+    {
       // Test files — match the leniency of the previous eslint config.
       files: [
         '**/*.spec.ts',
@@ -159,8 +214,9 @@ export default defineConfig({
         'unicorn/no-thenable': 'off',
         'unicorn/no-useless-spread': 'warn',
         'import/no-unassigned-import': 'off',
-        // oxlint owns these three rules; the ESLint test block turns them
-        // off so one problem is not reported twice.
+        'vitest/no-focused-tests': 'error',
+        'vitest/no-identical-title': 'error',
+        'vitest/valid-expect': 'error',
         'vitest/no-conditional-expect': 'error',
         'vitest/expect-expect': [
           'error',
