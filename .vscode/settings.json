@@ -1,1 +1,8 @@
-{}
+{
+  "oxc.fmt.configPath": ".oxfmtrc.json",
+  "oxc.typeAware": true,
+  "[typescript][javascript][html][css][scss][json][jsonc]": {
+    "editor.defaultFormatter": "oxc.oxc-vscode"
+  },
+  "eslint.validate": ["typescript", "html"]
+}

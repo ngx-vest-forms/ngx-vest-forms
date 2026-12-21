@@ -100,18 +100,16 @@ export class FormErrorControlDirective implements AfterContentInit {
 
   readonly #ownedDescribedByIds = messageRegionIdList(this.#regionIds);
 
-  /**
-   * Shared MutationObserver + ARIA-association controller. DOM reads/writes
-   * run in the render phase via afterRenderEffect (see the controller).
-   */
-  private readonly aria = createAriaAssociationController({
-    host: this.#elementRef.nativeElement,
-    mode: this.ariaAssociationMode,
-    contentInitialized: this.#contentInitialized,
-    shouldShowErrors: this.errorDisplay.shouldShowErrors,
-    ariaDescribedBy: this.ariaDescribedBy,
-    ownedDescribedByIds: this.#ownedDescribedByIds,
-  });
+  constructor() {
+    createAriaAssociationController({
+      host: this.#elementRef.nativeElement,
+      mode: this.ariaAssociationMode,
+      contentInitialized: this.#contentInitialized,
+      shouldShowErrors: this.errorDisplay.shouldShowErrors,
+      ariaDescribedBy: this.ariaDescribedBy,
+      ownedDescribedByIds: this.#ownedDescribedByIds,
+    });
+  }
 
   ngAfterContentInit(): void {
     this.#contentInitialized.set(true);

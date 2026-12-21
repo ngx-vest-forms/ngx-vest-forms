@@ -72,7 +72,7 @@
           "apps/examples/**/*.ts",
           "apps/examples/**/*.html"
         ],
-        "eslintConfig": "apps/examples/eslint.config.mjs"
+        "eslintConfig": "eslint.config.mjs"
       }
     },
     "serve": {

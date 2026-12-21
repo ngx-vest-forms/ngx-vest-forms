@@ -1,5 +1,5 @@
+import * as internalApi from 'ngx-vest-forms/internal';
 import { describe, expect, it } from 'vitest';
-import * as internalApi from './internal-public-api';
 import * as publicApi from './public-api';
 
 // A change to these lists is a change to the published API. Follow
