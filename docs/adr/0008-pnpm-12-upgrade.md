@@ -10,6 +10,7 @@ Accepted
 
 ## Amendments
 
+- 2026-12-22: the pin is now 12.30.1. pnpm 12.13.0 could link two copies of `vitest` from the global virtual store (see the [ADR-0011](0011-trusted-ref-pnpm-store-cache.md) amendments); 12.17.0 fixed that.
 - 2026-12-13: `audit.level` is now `moderate`, so the weekly `pnpm-audit.yml` job also fixes moderate advisories. The pnpm/update action has no level input and reads the config; at `high` it skipped css-what alert #452. The CI audit step passes `--audit-level high` again, so a moderate advisory does not block every pull request.
 
 ## Context
