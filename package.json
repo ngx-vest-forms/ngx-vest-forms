@@ -75,7 +75,7 @@
     "angular-eslint": "22.8.0",
     "eslint": "^10.16.0",
     "husky": "~9.1.7",
-    "jsdom": "^31.0.1",
+    "jsdom": "^31.3.0",
     "ng-packagr": "~22.3.0",
     "ngx-mask": "~22.3.2",
     "npm": "^12.2.3",

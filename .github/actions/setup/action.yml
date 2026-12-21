@@ -32,6 +32,12 @@ runs:
         mode: firewall
         # The install step calls sfw directly.
         shims: 'false'
+    - name: Use a project virtual store
+      # pnpm before 12.17 can link two copies of vitest from a restored global
+      # virtual store (pnpm/pnpm#17466, ADR-0011 amendment). GITHUB_ENV, because
+      # later pnpm commands must see the same layout as the install.
+      shell: bash
+      run: echo 'PNPM_CONFIG_VIRTUAL_STORE_TYPE=project' >> "$GITHUB_ENV"
     - name: Install
       shell: bash
       env:

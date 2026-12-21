@@ -8,6 +8,18 @@ Accepted (supersedes [ADR-0009](0009-narrow-dependency-cache-embargo.md))
 
 2026-10-16
 
+## Amendments
+
+- 2026-12-21: `.github/actions/setup` sets `PNPM_CONFIG_VIRTUAL_STORE_TYPE=project`,
+  so CI no longer uses the global virtual store from
+  [ADR-0008](0008-pnpm-12-upgrade.md). The cached store includes that virtual store.
+  pnpm 12.13.0 reuses a package in a peer cycle when only its cycle partner changed
+  ([pnpm/pnpm#17466](https://github.com/pnpm/pnpm/issues/17466)). After the jsdom
+  31.3.0 update, `@vitest/browser` still linked the old `vitest` copy, and the spec
+  typecheck failed with TS2339 on `expect.element`. Local worktrees keep
+  `virtualStoreType: global` and can hit the same bug. pnpm 12.17.0 fixes it, so
+  remove the override when the pin reaches that version.
+
 ## Context
 
 ADR-0009 kept pull request jobs off the package-manager cache entirely, so every
