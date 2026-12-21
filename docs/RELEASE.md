@@ -5,6 +5,10 @@ Every release, stable or prerelease, runs through one workflow:
 pushing never publishes. The workflow publishes through npm Trusted Publishing
 (OIDC), and the provenance of every published version names this file.
 
+Both jobs use the Node.js version in [`.node-version`](../.node-version).
+semantic-release 26 and its npm and GitHub plugins require Node.js 26.13 or later.
+This requirement applies to the release tools only.
+
 The workflow has two jobs:
 
 - **Verify and build** runs `pnpm verify` and the e2e tests with a read-only

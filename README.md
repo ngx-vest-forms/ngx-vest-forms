@@ -230,10 +230,9 @@ export class AddressFormComponent {
 
 Browse the [live Examples App](https://ngx-vest-forms.github.io/ngx-vest-forms/) or inspect the source in [apps/examples](./apps/examples). It covers starter forms, async validation, warnings, Zod and native Vest schemas, nested repeatable forms, custom `ControlValueAccessor` and Signal Forms controls, composite adapters, auto-save on blur, and a multi-form wizard.
 
-Run it locally:
+To run the examples locally, use the Node.js version in [.node-version](.node-version) and install the pnpm version pinned in [package.json](package.json). Node.js 26 no longer bundles Corepack.
 
 ```bash
-corepack enable
 pnpm install
 pnpm start
 ```
