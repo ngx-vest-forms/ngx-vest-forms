@@ -8,6 +8,10 @@ Accepted
 
 2026-10-14
 
+## Amendments
+
+- 2026-12-13: `audit.level` is now `moderate`, so the weekly `pnpm-audit.yml` job also fixes moderate advisories. The pnpm/update action has no level input and reads the config; at `high` it skipped css-what alert #452. The CI audit step passes `--audit-level high` again, so a moderate advisory does not block every pull request.
+
 ## Context
 
 The workspace was pinned to pnpm 11.4.0 through `packageManager` + Corepack (see

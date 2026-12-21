@@ -1,3 +1,7 @@
+# Dependabot bumps the direct dependencies and the GitHub Actions.
+# Advisories in transitive packages go to .github/workflows/pnpm-audit.yml,
+# which runs `pnpm audit --fix` and adds `overrides:` where a parent's range
+# holds a vulnerable version back. Dependabot cannot add overrides.
 version: 2
 updates:
   - package-ecosystem: npm
@@ -5,12 +9,14 @@ updates:
     schedule:
       interval: weekly
       day: monday
-    # pnpm rejects versions younger than minimumReleaseAge (1440 minutes) in
-    # pnpm-workspace.yaml. Two days leaves a margin, so a Dependabot lockfile
-    # never fails the frozen install.
+    # Wait a week before proposing a new version, so a hijacked release is
+    # likely found and pulled first. This is also well past
+    # minimumReleaseAge (1440 minutes) in pnpm-workspace.yaml, so a
+    # Dependabot lockfile never fails the frozen install. Security updates
+    # ignore the cooldown.
     cooldown:
-      default-days: 2
-    open-pull-requests-limit: 10
+      default-days: 7
+    open-pull-requests-limit: 15
     labels:
       - dependencies
     commit-message:
@@ -39,20 +45,36 @@ updates:
           - '@nx/*'
           - 'nx'
         update-types: [minor, patch]
-      dev-dependencies:
-        dependency-type: development
+      analogjs:
+        patterns: ['@analogjs/*']
         update-types: [minor, patch]
-      production-dependencies:
-        dependency-type: production
+      playwright:
+        patterns: ['playwright', '@playwright/*']
         update-types: [minor, patch]
+      vitest:
+        patterns: ['vitest', '@vitest/*']
+        update-types: [minor, patch]
+      lint-tooling:
+        patterns: ['oxlint', 'oxfmt', 'eslint', 'typescript-eslint', '@eslint/*']
+        update-types: [minor, patch]
+      release-tooling:
+        patterns: ['semantic-release', '@semantic-release/*']
+        update-types: [minor, patch]
+      # Leave tsrs and all remaining minors in separate pull requests.
+      patch-updates:
+        patterns: ['*']
+        exclude-patterns: ['tsrs']
+        update-types: [patch]
 
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: weekly
       day: monday
+    # Several of these actions run in cd.yml's release job, which holds the
+    # npm OIDC token. A week gives time to find a hijacked release.
     cooldown:
-      default-days: 2
+      default-days: 7
     # Dependabot warns on a label that does not exist in the repository.
     labels:
       - dependencies

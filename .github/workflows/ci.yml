@@ -27,36 +27,35 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  ci:
-    runs-on: ubuntu-latest
+  verify:
+    runs-on: ubuntu-26.04
     timeout-minutes: 30
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Install pnpm and Node.js
-        # Reads pnpm from packageManager and Node.js from .node-version, and
-        # verifies the pnpm binary against npm's signature. install: false —
-        # the install step below runs under the Socket firewall. Pull requests
-        # restore the store but never save it (ADR-0011).
-        uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
+      - name: Audit workflows with zizmor
+        # Finds template injection, excessive permissions, dangerous triggers
+        # and cache poisoning in .github/workflows, the composite actions and
+        # dependabot.yml. It runs in the verify job, so a finding
+        # blocks the merge. Findings show as annotations; nothing goes to
+        # code scanning. Silence a false positive with a
+        # `# zizmor: ignore[<audit>]` comment that gives the reason.
+        uses: zizmorcore/zizmor-action@1b4550e929643b8b26a62303c6bd64814271a4f1 # v0.9.2
         with:
-          node-version-file: .node-version
-          install: false
-          cache: true
+          advanced-security: false
+          annotations: true
+      - name: Set up pnpm and install
+        # Pull requests restore the store but never save it (ADR-0011).
+        uses: $/.github/actions/setup
+        with:
           save-cache: ${{ github.event_name == 'push' }}
-      - name: Set up Socket Firewall
-        uses: socketdev/action@ba6de6cc0565af1f42295590380973573297e31f # v1.3.2
-        with:
-          mode: firewall
-      - name: Install
-        run: sfw pnpm install --frozen-lockfile
       - name: Audit dependencies
-        # Fails on any high/critical advisory (audit.level in pnpm-workspace.yaml).
-        # The single deferred advisory (braces, GHSA-vfj7-8cjw-p6xm) is listed in
-        # audit.ignore there with a review date; it is reported as ignored.
-        run: sfw pnpm audit
+        # Fails on any high or critical advisory. audit.level in
+        # pnpm-workspace.yaml is moderate for the weekly pnpm-audit.yml job,
+        # so the gate sets its own level (ADR-0008 amendment).
+        run: sfw pnpm audit --audit-level high
       - name: Verify package signatures
         # Verifies the ECDSA registry signatures of installed packages against the
         # keys each registry publishes at /-/npm/v1/keys.
@@ -86,23 +85,36 @@ jobs:
         # catches spec type errors. Library coverage thresholds live in
         # packages/ngx-vest-forms/project.json.
         run: pnpm verify
-      - name: Get Playwright version
-        id: playwright-version
-        run: echo "version=$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
-      - name: Cache Playwright browsers
-        id: playwright-cache
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+
+  browser:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          path: ~/.cache/ms-playwright
-          key: playwright-${{ runner.os }}-${{ steps.playwright-version.outputs.version }}
-      - name: Install Playwright browser (chromium only)
-        if: steps.playwright-cache.outputs.cache-hit != 'true'
-        run: pnpm exec playwright install --with-deps chromium
-      - name: Install Playwright system deps (cache hit)
-        if: steps.playwright-cache.outputs.cache-hit == 'true'
-        run: pnpm exec playwright install-deps chromium
+          persist-credentials: false
+      - uses: $/.github/actions/setup
+      - name: Install Playwright (chromium)
+        uses: $/.github/actions/playwright
+        with:
+          browser: chromium
       - name: Browser tests
         run: pnpm nx run ngx-vest-forms:test-browser
+
+  e2e:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: $/.github/actions/setup
+      - name: Install Playwright (chromium)
+        uses: $/.github/actions/playwright
+        with:
+          browser: chromium
       - name: E2E tests
         run: pnpm nx run examples-e2e:e2e -- --project=chromium
       - name: Upload Playwright report
@@ -117,3 +129,31 @@ jobs:
             test-results/
           retention-days: 14
           if-no-files-found: ignore
+
+  lowest-peers:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: node .github/scripts/peer-versions.mjs lowest configure
+      - uses: $/.github/actions/setup
+        with:
+          install-args: --no-frozen-lockfile
+      - name: Verify the resolved peers and run the library tests
+        run: |
+          node .github/scripts/peer-versions.mjs lowest check
+          pnpm nx run ngx-vest-forms:test --skip-nx-cache
+
+  ci:
+    if: always()
+    needs: [verify, browser, e2e, lowest-peers]
+    runs-on: ubuntu-26.04
+    timeout-minutes: 2
+    steps:
+      - name: Require every job to pass
+        env:
+          RESULTS: ${{ toJSON(needs) }}
+        run: jq -e 'all(.[]; .result == "success")' <<< "$RESULTS"
