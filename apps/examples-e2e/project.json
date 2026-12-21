@@ -7,7 +7,7 @@
   "targets": {
     "lint": {
       "options": {
-        "args": ["--max-warnings=25"]
+        "args": ["--max-warnings=24"]
       }
     },
     "e2e": {
@@ -15,12 +15,6 @@
         "ci": {
           "reporter": "dot"
         }
-      }
-    },
-    "lint-templates": {
-      "executor": "@angular-eslint/builder:lint",
-      "options": {
-        "lintFilePatterns": ["apps/examples-e2e/**/*.ts"]
       }
     }
   }
