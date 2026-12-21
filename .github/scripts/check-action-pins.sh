@@ -30,7 +30,7 @@ if [ "${#workflows[@]}" -eq 0 ]; then
   exit 2
 fi
 
-unpinned=$(awk -v q="'" '
+violations=$(awk -v q="'" '
   match($0, /^[[:space:]]*(-[[:space:]]+)?uses:[[:space:]]*/) {
     value = substr($0, RLENGTH + 1)
     sub(/[[:space:]]+#.*$/, "", value)
@@ -40,6 +40,15 @@ unpinned=$(awk -v q="'" '
     ref = value
     if (!sub(/^.*@/, "", ref) || length(ref) != 40 || ref ~ /[^0-9a-f]/) {
       print FILENAME ":" FNR ": " value
+      next
+    }
+    action = value
+    sub(/@.*/, "", action)
+    if (action in pins && pins[action] != ref) {
+      print FILENAME ":" FNR ": " value " differs from " sources[action]
+    } else {
+      pins[action] = ref
+      sources[action] = FILENAME ":" FNR " (" ref ")"
     }
   }
 ' "${files[@]}") || {
@@ -47,9 +56,9 @@ unpinned=$(awk -v q="'" '
   exit 2
 }
 
-if [ -n "$unpinned" ]; then
-  echo "::error::Workflow actions must be pinned to a lowercase 40-hex commit SHA (ADR-0001: SHA-Pinned Workflow Actions):"
-  echo "$unpinned"
+if [ -n "$violations" ]; then
+  echo "::error::Each remote action must use the same lowercase 40-hex commit SHA (ADR-0001: SHA-Pinned Workflow Actions):"
+  echo "$violations"
   exit 1
 fi
 
