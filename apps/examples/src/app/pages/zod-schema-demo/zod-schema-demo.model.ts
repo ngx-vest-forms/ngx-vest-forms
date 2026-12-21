@@ -11,7 +11,7 @@ import { z } from 'zod';
  * @see https://zod.dev
  * @see https://standardschema.dev
  */
-export const zodSchemaDemoContract = z.object({
+const schema = z.object({
   firstName: z.string().optional(),
   lastName: z.string().optional(),
   email: z.string().optional(),
@@ -26,11 +26,7 @@ export const zodSchemaDemoContract = z.object({
     .optional(),
 });
 
-export type ZodSchemaDemoModel = NgxDeepPartial<
-  z.infer<typeof zodSchemaDemoContract>
->;
+export type ZodSchemaDemoModel = NgxDeepPartial<z.infer<typeof schema>>;
 
-// Compile-time assertion that the Zod schema satisfies StandardSchemaV1.
-// Compile-time check: Zod v4 schemas implement StandardSchemaV1 natively.
-const _typecheck: StandardSchemaV1<ZodSchemaDemoModel> = zodSchemaDemoContract;
-void _typecheck;
+export const zodSchemaDemoContract =
+  schema satisfies StandardSchemaV1<ZodSchemaDemoModel>;
