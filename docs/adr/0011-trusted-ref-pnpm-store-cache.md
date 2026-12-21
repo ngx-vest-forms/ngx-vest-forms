@@ -10,6 +10,8 @@ Accepted (supersedes [ADR-0009](0009-narrow-dependency-cache-embargo.md))
 
 ## Amendments
 
+- 2026-12-22: the pnpm pin moved to 12.30.1, which includes the fix for
+  pnpm/pnpm#17466, so the `PNPM_CONFIG_VIRTUAL_STORE_TYPE` override below is gone.
 - 2026-12-21: `.github/actions/setup` sets `PNPM_CONFIG_VIRTUAL_STORE_TYPE=project`,
   so CI no longer uses the global virtual store from
   [ADR-0008](0008-pnpm-12-upgrade.md). The cached store includes that virtual store.
