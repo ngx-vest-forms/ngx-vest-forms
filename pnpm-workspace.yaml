@@ -31,7 +31,7 @@ overrides:
   js-yaml: 4.3.2
   'jsdom>undici': 8.12.2
   minimatch: 11.0.10
-  probe-image-size: 7.4.0
+  probe-image-size: 7.5.0
   qs: 6.16.0
   semver: 7.8.6
   source-map-js: 1.2.2
