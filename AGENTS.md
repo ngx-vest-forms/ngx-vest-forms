@@ -2,7 +2,7 @@
 
 Shared instructions for every coding agent in this repo. Skills live in `.agents/skills/`; `.claude/skills` is a symlink to it.
 
-This codebase is yours to shape and keep improving: follow the boy scout rule and leave code you touch or reuse simpler than you found it, changing working code only when that removes real complexity or a real defect.
+This codebase is yours to shape and keep improving. Follow the boy scout rule within the code that your task changes: leave it simpler than you found it. Change working code only when that removes real complexity or a real defect. List simplifications outside the task in your report, and leave that code alone.
 
 ## Pointers
 
