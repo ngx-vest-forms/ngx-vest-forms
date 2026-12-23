@@ -589,6 +589,66 @@ describe('ValidateRootFormDirective', () => {
       }
     );
 
+    it('keeps the ROOT_FORM error for the (ngSubmit) handler while a field is invalid', async () => {
+      const suite = create((data: { name?: string; code?: string } = {}) => {
+        test('name', 'Name is required', () => {
+          enforce(data.name ?? '').isNotBlank();
+        });
+        test(ROOT_FORM, 'Code must be ok', () => {
+          enforce(data.code).equals('ok');
+        });
+      });
+
+      @Component({
+        imports: [NgxVestForms],
+        template: `
+          <form
+            ngxVestForm
+            ngxValidateRootForm
+            [suite]="suite"
+            [formValue]="model()"
+            (formValueChange)="model.set($event)"
+            (ngSubmit)="onSubmit()"
+            #form="ngForm"
+          >
+            <input name="name" [ngModel]="model().name" />
+            <label>Code <input name="code" [ngModel]="model().code" /></label>
+            <button type="submit" data-testid="submit">Submit</button>
+          </form>
+        `,
+      })
+      class TestComponent {
+        @ViewChild('form') form!: NgForm;
+        model = signal<{ name?: string; code?: string }>({});
+        suite = suite;
+        rootErrorsInHandler: string[] | undefined;
+
+        onSubmit(): void {
+          this.rootErrorsInHandler = getAllFormErrors(this.form.control).errors[
+            ROOT_FORM
+          ];
+        }
+      }
+
+      const { fixture } = await render(TestComponent);
+      await whenStable();
+      const component = fixture.componentInstance;
+
+      // The first submit turns submit-mode root validation on. Typing then
+      // validates the root form, while `name` stays invalid.
+      await userEvent.click(screen.getByTestId('submit'));
+      await userEvent.type(screen.getByLabelText('Code'), 'no');
+      await waitFor(() => {
+        expect(
+          getAllFormErrors(component.form.control).errors[ROOT_FORM]
+        ).toEqual(['Code must be ok']);
+      });
+
+      await userEvent.click(screen.getByTestId('submit'));
+
+      expect(component.rootErrorsInHandler).toEqual(['Code must be ok']);
+    });
+
     it('should stop submit-mode root validation after the form is reset', async () => {
       @Component({
         imports: [NgxVestForms],

@@ -58,8 +58,21 @@ export function setAngularFormSubmittedState(
  * runs, {@link isSubmitValidationPass} returns true for the form, so a
  * root-form validator can skip its usual one-task deferral and give the
  * `(ngSubmit)` handler a settled status for synchronous suites.
+ *
+ * Angular runs a group's async validators only while the group is VALID or
+ * PENDING without them. While a field is invalid and none is pending, a
+ * revalidation would therefore reset the form's own errors and run nothing,
+ * so the handler would lose a ROOT_FORM error that is still current. The
+ * pass is skipped then.
  */
 export function runSubmitValidation(ngForm: NgForm): void {
+  const fields = Object.values(ngForm.form.controls);
+  if (
+    fields.some((field) => field.invalid) &&
+    !fields.some((field) => field.pending)
+  ) {
+    return;
+  }
   formsInSubmitValidation.add(ngForm);
   try {
     ngForm.form.updateValueAndValidity();
