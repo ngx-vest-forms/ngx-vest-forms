@@ -12,9 +12,53 @@ v3 raises the peer dependencies of `ngx-vest-forms`:
 
 TypeScript ~6.0 is expected alongside Angular 22. `@standard-schema/spec` (`^1.0.0`) is installed automatically as a regular dependency.
 
+## Upgrade steps
+
+1. Move the application to Angular 22 first, with ngx-vest-forms still on v2. v2 accepts Angular 22, so the application builds and its tests run between the two upgrades.
+
+   ```bash
+   ng update @angular/core@22 @angular/cli@22
+   ```
+
+2. Update ngx-vest-forms. The command also raises `vest` to 6 and runs the v3 migration.
+
+   ```bash
+   ng update ngx-vest-forms@beta   # ngx-vest-forms@3 once 3.0.0 is stable
+   ```
+
+   In an Nx workspace:
+
+   ```bash
+   nx migrate ngx-vest-forms@beta
+   npm install                     # or pnpm install, yarn install
+   nx migrate --run-migrations
+   ```
+
+3. Work through the list that the migration prints. Each entry names a file, a line and the change; the sections below explain them.
+4. Build, run the tests, and read [section 7](#7-other-breaking-behavioral-changes) for the changes that compile unchanged.
+
+If v3 is already installed, run the migration on its own:
+
 ```bash
-npm install ngx-vest-forms@beta vest@^6.3.4
+ng update ngx-vest-forms --migrate-only --from=2.7.0 --to=3.0.0
 ```
+
+### What the migration rewrites
+
+| v2 | v3 |
+| --- | --- |
+| `sc-` elements and attributes, `scVestForm`, `validateRootForm`, `formControlState`, `formErrorDisplay`, `formErrorControl`, in `.html` files and inline templates | the `ngx` names from [SELECTOR-PREFIX-MIGRATION.md](../SELECTOR-PREFIX-MIGRATION.md) |
+| `sc-control-wrapper` and `sc-form-group-wrapper` selectors in `.css` and `.scss` files | the `ngx-` selectors |
+| a bare `ngxModel` or `ngxModelGroup` attribute | removed |
+| `[formShape]` | `[formContract]` |
+| `vestForms`, `ROOT_FORM_CONSTANT`, `DeepPartial`, `DeepRequired`, `NgxTypedVestSuite`, `SC_ERROR_DISPLAY_MODE_TOKEN`, `ScErrorDisplayMode` | the names in [section 2](#2-removed-deprecated-exports-and-aliases) |
+| `set` | imported as `setValueAtPath as set`, so the calls stay as they are |
+| `cloneDeep(value)` | `structuredClone(value)` |
+| the six helpers in [section 4](#4-internal-helpers-moved-to-ngx-vest-formsinternal) | imported from `'ngx-vest-forms/internal'` |
+| `staticSuite(...)` | `create(...)` |
+| `only(field);` and the `field` parameter of the suite callback | removed |
+
+The migration leaves these to you and lists each site: `test.memo`, `promisify`, `validateShape`, `getAllFormErrors`, `FormCompatibleDeepRequired`, a bound `[ngxModel]`, a path with a bracket index such as `'users[0].name'`, and an `only(field)` call that it cannot remove because the callback still reads `field`. It does not list a direct suite call (`suite(model, field)`), a numeric `isNotBlank` or an untyped `validationConfig`; the compiler reports those. Run your formatter and linter afterwards: the migration can leave an import that is no longer used.
 
 ## 1. Rewrite Vest 5 suites to Vest 6 model-only callbacks
 
@@ -44,6 +88,37 @@ const suite: NgxVestSuite<MyFormModel> = create((model) => {
 - Switch `staticSuite(...)` (removed in Vest 6) to `create(...)`. For stateless server-side or script runs outside the directive, call `suite.runStatic(model)`.
 - Replace Vest 5 `test.memo(...)` calls with top-level `memo(() => { test(...); }, deps)` imported from `'vest/memo'`.
 - In async tests, pass Vest 6's `({ signal })` `AbortSignal` into `fetch` or RxJS `takeUntil(fromEvent(signal, 'abort'))` so stale in-flight requests cancel automatically.
+- `enforce` is typed by its value in Vest 6. `isNotBlank()` exists for a string only, so `enforce(model.age).isNotBlank()` on a `number` field fails with TS2722 and TS4111. Convert the value first: `enforce(String(model.age ?? '')).isNotBlank()`.
+
+### Code and tests that call a suite
+
+A Vest 6 suite is an object, so a direct call fails to compile (TS2349: "This expression is not callable"). `.done()` and `promisify()` are removed.
+
+| v2 | v3 |
+| --- | --- |
+| `suite(model, 'email')` | `suite.only('email').run(model)` |
+| `suite(model)` | `suite.run(model)`, or `suite.runStatic(model)` for a run that keeps no state |
+| `suite(model).done((result) => { ... })` | `const result = await suite.run(model);` |
+| `await promisify(suite)(model)` | `await suite.run(model)` |
+
+```ts
+// Before (v2)
+it('rejects a taken email', async () => {
+  const result = await promisify(suite)({ email: 'taken@example.org' });
+  expect(result.hasErrors('email')).toBe(true);
+});
+
+// After (v3)
+beforeEach(() => suite.reset());
+
+it('rejects a taken email', async () => {
+  const result = await suite.only('email').run({ email: 'taken@example.org' });
+  expect(result.hasErrors('email')).toBe(true);
+});
+```
+
+- A suite that you `await` or call with `runStatic` needs the type that `create()` infers. With the annotation `const suite: NgxVestSuite<Model> = create(...)`, `await suite.run(model)` fails with TS1320 and `runStatic` does not exist. Declare such a suite with `satisfies`, which still checks it against the library: `export const suite = create((model: Model) => { ... }) satisfies NgxVestSuite<Model>;`. A factory drops its `NgxVestSuite<Model>` return type the same way.
+- `create()` returns a suite that keeps its result between runs. `staticSuite` did not. Reset a suite that several tests share: `beforeEach(() => suite.reset())`.
 
 ## 2. Removed deprecated exports and aliases
 
@@ -60,7 +135,7 @@ v3 removes every `@deprecated` helper, constant, type alias, and `sc-` selector 
 | `NgxTypedVestSuite<T>` | `NgxVestSuite<T>` | Structurally identical |
 | `FormCompatibleDeepRequired<T>`, `NgxFormCompatibleDeepRequired<T>` | Express `Date` coercion in a Standard Schema | Copy-paste fallback below |
 | `[formShape]` input, `validateShape()` | `[formContract]`, `provideFormContract()`, `toFormContract()` | Accepts Standard Schema v1 or `NgxDeepRequired<T>` |
-| `sc-` selectors, `SC_ERROR_DISPLAY_MODE_TOKEN`, `ScErrorDisplayMode`, `[ngxModel]`, `[ngxModelGroup]` | `ngx-` equivalents | Run the codemod in [SELECTOR-PREFIX-MIGRATION.md](../SELECTOR-PREFIX-MIGRATION.md) |
+| `sc-` selectors, `SC_ERROR_DISPLAY_MODE_TOKEN`, `ScErrorDisplayMode`, `[ngxModel]`, `[ngxModelGroup]` | `ngx-` equivalents | Map in [SELECTOR-PREFIX-MIGRATION.md](../SELECTOR-PREFIX-MIGRATION.md) |
 
 ### `[formShape]` to `[formContract]`
 
@@ -195,6 +270,6 @@ Six `@internal` helpers moved from `'ngx-vest-forms'` to `'ngx-vest-forms/intern
 - **Trigger control recreation under `validationConfig`:** Destroying and recreating a trigger control with `@if` while `validationConfig` stays unchanged is not re-subscribed automatically. See [ADR-0004](../adr/0004-validation-config-trigger-control-recreation-unsupported.md).
 - **Rapid trigger edits during cooldown:** Rapid trigger edits inside the 500 ms re-entry guard are deferred and replayed automatically once the cooldown ends (latest value wins). See [ADR-0003](../adr/0003-validation-config-cooldown-can-drop-rapid-input.md).
 
-## Selector codemod
+## Selector map
 
-For the full list of removed `sc-` selectors and the automated migration script, see [SELECTOR-PREFIX-MIGRATION.md](../SELECTOR-PREFIX-MIGRATION.md).
+For the full list of removed `sc-` selectors and their replacements, see [SELECTOR-PREFIX-MIGRATION.md](../SELECTOR-PREFIX-MIGRATION.md).

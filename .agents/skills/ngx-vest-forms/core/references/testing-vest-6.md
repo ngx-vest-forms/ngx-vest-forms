@@ -11,7 +11,7 @@
 
 Vest 6 removed `staticSuite()` and `promisify()`; their replacements are `create()` + `runStatic()` and `await suite.run()`.
 
-`runStatic` exists on the type `create()` infers, not on `NgxVestSuite<T>`. A suite annotated `const suite: NgxVestSuite<T> = create(…)` fails to compile at `suite.runStatic(…)`; declare a suite that pure tests run with `satisfies` instead, which keeps the inferred type and still checks the library contract:
+`runStatic` and an awaitable `run()` exist on the type `create()` infers, not on `NgxVestSuite<T>`. A suite annotated `const suite: NgxVestSuite<T> = create(…)` fails to compile at `suite.runStatic(…)`, and at `await suite.run(…)` with TS1320. Declare a suite that tests run directly with `satisfies` instead, which keeps the inferred type and still checks the library contract:
 
 ```ts
 export const profileSuite = create((model: NgxDeepPartial<Profile>) => {

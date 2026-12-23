@@ -9,11 +9,15 @@ Work through the steps in order, in the user's project. The migration is done wh
 
 ## 1. Meet the requirements
 
-v3 requires Angular `>=22 <23` (core and forms), Vest `>=6.3.4 <7`, TypeScript `~6.0` and Node `^22.23.4 || ^24.22.1 || ^26.12.1`. If the app is on an older Angular, finish the Angular upgrade first; it is a separate migration. Then install:
+v3 requires Angular `>=22 <23` (core and forms), Vest `>=6.3.4 <7`, TypeScript `~6.0` and Node `^22.23.4 || ^24.22.1 || ^26.12.1`. If the app is on an older Angular, finish the Angular upgrade first; it is a separate migration, and ngx-vest-forms v2 accepts Angular 22 in the meantime. Then update, which also raises `vest` to 6 and runs the v3 migration:
 
 ```bash
-npm install ngx-vest-forms@beta vest@^6.3.4   # use ngx-vest-forms@^3 once 3.0.0 is stable
+ng update ngx-vest-forms@beta   # use ngx-vest-forms@3 once 3.0.0 is stable
 ```
+
+In an Nx workspace run `nx migrate ngx-vest-forms@beta`, install, then `nx migrate --run-migrations`. When v3 is already installed, run the migration alone with `ng update ngx-vest-forms --migrate-only --from=2.7.0 --to=3.0.0`.
+
+The migration does the mechanical part of steps 3 to 6 and prints the sites it leaves, each with file and line. Keep that list. Steps 3 to 6 then only need a check against the inventory, plus the items the list names.
 
 `@standard-schema/spec` is a regular dependency of ngx-vest-forms and installs with it; do not add it to the app. `@angular/common` is no longer a peer.
 
@@ -35,7 +39,7 @@ Also list every `import … from 'ngx-vest-forms'` that names `set`, and every c
 
 ## 3. Rewrite selectors and template refs
 
-Run the codemod in [`SELECTOR-PREFIX-MIGRATION.md`](https://github.com/ngx-vest-forms/ngx-vest-forms/blob/master/docs/SELECTOR-PREFIX-MIGRATION.md), or apply this map by hand:
+The migration applies this map to `.html` files, inline templates and `.css`/`.scss` files. Apply it by hand where the inventory still has a hit, such as the inline `styles` of a component or a selector string in a test:
 
 | v2                                                                                                    | v3                                                      |
 | ----------------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
@@ -50,6 +54,8 @@ Update CSS that targets removed `sc-` host classes.
 Delete any `ngxModel` or `ngxModelGroup` attribute. They were aliases of the directives behind `ngModel` and `ngModelGroup` and are gone in v3; the `ngModel` / `ngModelGroup` next to them carries the validation unchanged.
 
 ## 4. Rename removed exports
+
+The migration renames the first five rows and `cloneDeep`, imports `set` as `setValueAtPath as set`, and moves the last row's imports. The other rows are yours.
 
 | v2                                                                                                                       | v3                                                                                                                      |
 | ------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------- |
@@ -86,9 +92,11 @@ const suite: NgxVestSuite<Model> = create((model) => {
 ```
 
 - `staticSuite(...)` → `create(...)`; outside the form (server code, scripts) run it with `suite.runStatic(model)`. `runStatic` is on the suite's inferred type, not on `NgxVestSuite<T>`, so a suite run that way is declared `create((model: NgxDeepPartial<Model>) => { … }) satisfies NgxVestSuite<Model>` instead of with a type annotation.
-- Drop the `field` parameter and the `only(field)` call. Code outside the form that ran one field calls `suite.only(field).run(model)`.
-- `promisify(suite)(model)` → `await suite.run(model)`.
+- Drop the `field` parameter and the `only(field)` call. The migration does both unless the callback still reads `field`; it lists those.
+- A direct call no longer compiles (TS2349), in app code and in specs: `suite(model, 'email')` → `suite.only('email').run(model)`, and `suite(model)` → `suite.run(model)`.
+- `suite(model).done(cb)` and `promisify(suite)(model)` → `const result = await suite.run(model)`. `await` needs the inferred suite type: on a suite annotated `: NgxVestSuite<Model>` it fails with TS1320, so declare that suite with `satisfies NgxVestSuite<Model>` as above, and drop a `NgxVestSuite<Model>` return type from a suite factory.
 - `test.memo(name, msg, fn, deps)` → `memo(() => { test(name, msg, fn); }, deps)` with `import { memo } from 'vest/memo'`.
+- `enforce(value).isNotBlank()` on a `number` field fails with TS2722 and TS4111, because Vest 6 types `enforce` by its value: `enforce(String(model.age ?? '')).isNotBlank()`.
 - Async tests: pass the `signal` from the test context into `fetch` (or `takeUntil(fromEvent(signal, 'abort'))` for RxJS) so stale requests are cancelled.
 - Tests of the suite: shared `create()` suites need `beforeEach(() => suite.reset())`; see [`../core/references/testing-vest-6.md`](../core/references/testing-vest-6.md).
 
