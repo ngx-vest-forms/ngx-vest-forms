@@ -63,11 +63,13 @@ export function setAngularFormSubmittedState(
  * PENDING without them. While a field is invalid and none is pending, a
  * revalidation would therefore reset the form's own errors and run nothing,
  * so the handler would lose a ROOT_FORM error that is still current. The
- * pass is skipped then.
+ * pass is skipped then, unless the form also has a synchronous validator
+ * of its own, whose result the pass still refreshes.
  */
 export function runSubmitValidation(ngForm: NgForm): void {
   const fields = Object.values(ngForm.form.controls);
   if (
+    !ngForm.form.validator &&
     fields.some((field) => field.invalid) &&
     !fields.some((field) => field.pending)
   ) {

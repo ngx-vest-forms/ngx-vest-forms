@@ -5,7 +5,7 @@ import {
   REMOVED_ATTRIBUTES,
   type MigrationNote,
 } from './tables';
-import { findAll, lineOf } from './text';
+import { findAll, lineOf, replaceCode } from './text';
 
 const TAG_OPEN = /<(\/?)([a-zA-Z][\w:-]*)/y;
 const WHITESPACE = /\s+/y;
@@ -28,6 +28,15 @@ export function migrateTemplate(template: string): string {
   while (index < template.length) {
     const start = template.indexOf('<', index);
     if (start === -1) break;
+    // `<` in an interpolation is a comparison, not a tag.
+    const interpolation = template.indexOf('{{', index);
+    if (interpolation !== -1 && interpolation < start) {
+      const close = template.indexOf('}}', interpolation);
+      const end = close === -1 ? template.length : close + 2;
+      out += template.slice(index, end);
+      index = end;
+      continue;
+    }
     out += template.slice(index, start);
     if (template.startsWith('<!--', start)) {
       const end = template.indexOf('-->', start);
@@ -127,18 +136,19 @@ export function templateNotes(template: string, offset = 0): MigrationNote[] {
   );
 }
 
+/**
+ * Renames the v2 selectors in a stylesheet. Strings, comments and paths such
+ * as `url(/img/sc-control-wrapper.svg)` keep their text.
+ */
 export function migrateStyles(styles: string): string {
-  return styles
-    .replaceAll(
-      /\[(sc-control-wrapper|scControlWrapper|ngx-control-wrapper)\]/g,
-      '[ngxControlWrapper]'
-    )
-    .replaceAll(
-      /\[(sc-form-group-wrapper|scFormGroupWrapper)\]/g,
-      '[ngxFormGroupWrapper]'
-    )
-    .replaceAll(
-      /(?<![\w-])sc-(control|form-group)-wrapper(?![\w-])/g,
-      'ngx-$1-wrapper'
-    );
+  const attributes = replaceCode(
+    styles,
+    /\[(sc-control-wrapper|scControlWrapper|ngx-control-wrapper|sc-form-group-wrapper|scFormGroupWrapper)\]/g,
+    (found) => `[${ATTRIBUTES.get(found[1] ?? '') ?? found[1]}]`
+  );
+  return replaceCode(
+    attributes,
+    /(?<![\w/-])sc-(control|form-group)-wrapper(?![\w-])/g,
+    (found) => `ngx-${found[1]}-wrapper`
+  );
 }

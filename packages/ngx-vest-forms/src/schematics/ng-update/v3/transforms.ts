@@ -17,8 +17,8 @@ import {
   type MigrationResult,
 } from './tables';
 import { migrateStyles, migrateTemplate, templateNotes } from './templates';
-import { endOfString, findAll, lineOf } from './text';
-import { migrateVestSuites } from './vest-suites';
+import { endOfString, findAll, lineOf, maskLiterals } from './text';
+import { fieldFocusNotes, migrateVestSuites } from './vest-suites';
 
 export { MIGRATION_GUIDE_URL } from './tables';
 export type { MigrationNote, MigrationResult } from './tables';
@@ -39,54 +39,66 @@ export function migrateFile(path: string, content: string): MigrationResult {
 }
 
 function migrateTypeScript(source: string): MigrationResult {
-  const notes: MigrationNote[] = [];
-  let content = migrateInlineTemplates(source, notes);
-  content = migrateLibraryImports(content);
-  content = migrateVestSuites(content, notes);
-  collectTypeScriptNotes(content, notes);
+  const suites = migrateVestSuites(
+    migrateLibraryImports(migrateInlineTemplates(source))
+  );
+  // The notes are read from the final text, so their lines match the file.
+  const { content } = suites;
+  const notes = [
+    ...inlineTemplates(content).flatMap(({ start, end }) =>
+      templateNotes(content.slice(start, end), lineOf(content, start) - 1)
+    ),
+    ...fieldFocusNotes(content, suites.kept),
+    ...typeScriptNotes(content),
+  ];
   notes.sort((a, b) => a.line - b.line);
   return { content, notes };
 }
 
-/** Rewrites the string that follows `template:` in a component decorator. */
-function migrateInlineTemplates(
-  source: string,
-  notes: MigrationNote[]
-): string {
+type Range = { start: number; end: number };
+
+/** The text of every string that follows `template:` in code. */
+function inlineTemplates(source: string): Range[] {
+  const ranges: Range[] = [];
   const opener = /\btemplate\s*:\s*([`'"])/g;
-  let out = '';
-  let index = 0;
-  for (let found = opener.exec(source); found; found = opener.exec(source)) {
+  const code = maskLiterals(source);
+  for (let found = opener.exec(code); found; found = opener.exec(code)) {
     const start = found.index + found[0].length;
     const end = endOfString(source, start, found[1] ?? '`');
     if (end === -1) break;
-    const template = migrateTemplate(source.slice(start, end));
-    out += source.slice(index, start) + template;
-    notes.push(
-      ...templateNotes(template, lineOf(out, out.length - template.length) - 1)
-    );
-    index = end;
+    ranges.push({ start, end });
     opener.lastIndex = end;
+  }
+  return ranges;
+}
+
+function migrateInlineTemplates(source: string): string {
+  let out = '';
+  let index = 0;
+  for (const { start, end } of inlineTemplates(source)) {
+    out +=
+      source.slice(index, start) + migrateTemplate(source.slice(start, end));
+    index = end;
   }
   return out + source.slice(index);
 }
 
-function collectTypeScriptNotes(content: string, notes: MigrationNote[]): void {
+function typeScriptNotes(content: string): MigrationNote[] {
+  const notes: MigrationNote[] = [];
   const add = (pattern: RegExp, message: string): void => {
     for (const index of findAll(content, pattern)) {
       notes.push({ line: lineOf(content, index), message });
     }
   };
 
-  const imported = new Set(
-    [...content.matchAll(LIBRARY_IMPORT)].flatMap((found) =>
-      (parseSpecifiers(found[2] ?? '') ?? []).map(({ name }) => name)
-    )
+  const imported = [...content.matchAll(LIBRARY_IMPORT)].flatMap(
+    (found) => parseSpecifiers(found[2] ?? '') ?? []
   );
-  for (const [name, message] of MANUAL_EXPORTS) {
-    if (imported.has(name)) add(new RegExp(`\\b${name}\\s*[(<]`, 'g'), message);
+  for (const { name, alias } of imported) {
+    const message = MANUAL_EXPORTS.get(name);
+    if (message) add(new RegExp(`\\b${alias ?? name}\\s*[(<]`, 'g'), message);
   }
-  if (imported.size > 0) {
+  if (imported.length > 0) {
     add(
       /['"`][\w$.]*\[\d+\][\w$.[\]]*['"`]/g,
       'Reported paths use dots for array indices: users[0].name is now users.0.name.'
@@ -111,4 +123,5 @@ function collectTypeScriptNotes(content: string, notes: MigrationNote[]): void {
     /(?<![\w-])sc-(control|form-group)-wrapper(?![\w-])/g,
     'The sc- selectors and host classes are removed: use the ngx- names.'
   );
+  return notes;
 }

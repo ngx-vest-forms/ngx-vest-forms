@@ -1,6 +1,7 @@
 import {
   identifier,
   parseSpecifiers,
+  type Specifier,
   printSpecifier,
   renameIdentifier,
 } from './imports';
@@ -16,70 +17,108 @@ import {
 
 const VEST_IMPORT = /import\s+(type\s+)?\{([^}]*)\}\s*from\s*(['"])vest\3/;
 const ONLY_STATEMENT = /^[ \t]*only\(\s*([A-Za-z_$][\w$]*)\s*\);?[ \t]*\r?\n/gm;
+const ONLY_CALL = /(?<![\w$.])only\s*\(\s*([A-Za-z_$][\w$]*)\s*\)/g;
+/** The code before a suite callback: `create(`, `create<Model>(`. */
+const SUITE_CALL =
+  /(?<![\w$.])(?:create|staticSuite)\s*(?:<[^;(){}]*>)?\s*\(\s*(?:async\s+)?$/;
 
-export function migrateVestSuites(
-  source: string,
-  notes: MigrationNote[]
-): string {
-  const vestImport = VEST_IMPORT.exec(source);
-  if (!vestImport) return source;
-  const names = parseSpecifiers(vestImport[2] ?? '') ?? [];
+/** `kept` holds, per `only(field);` statement left in place, the reason. */
+export type SuiteMigration = { content: string; kept: string[] };
+
+export function migrateVestSuites(source: string): SuiteMigration {
+  const names = vestImports(source);
   let content = source;
 
   if (names.some(({ name, alias }) => name === 'staticSuite' && !alias)) {
     content = renameIdentifier(content, 'staticSuite', 'create');
   }
 
-  // Last statement first, so that earlier indexes stay valid.
-  const statements = [...content.matchAll(ONLY_STATEMENT)];
-  for (let index = statements.length - 1; index >= 0; index--) {
-    const statement = statements[index];
-    if (statement) content = removeFieldFocus(content, statement, notes);
+  const kept: string[] = [];
+  if (importsOnly(names)) {
+    // A removal also edits the callback header, so every round reads the
+    // statements again. `kept` counts the ones already decided.
+    for (;;) {
+      const code = maskLiterals(content);
+      const statement = [...code.matchAll(ONLY_STATEMENT)][kept.length];
+      if (!statement) break;
+      const result = removeFieldFocus(content, code, statement);
+      if (typeof result === 'string') content = result;
+      else kept.push(result.reason);
+    }
   }
 
-  return rewriteVestImport(content);
+  return { content: rewriteVestImport(content), kept };
+}
+
+/**
+ * Notes for the `only(field)` calls that are still in `content`: the ones
+ * {@link migrateVestSuites} kept, and the ones it does not read, such as a
+ * call that shares its line with other code.
+ */
+export function fieldFocusNotes(
+  content: string,
+  kept: readonly string[]
+): MigrationNote[] {
+  if (!importsOnly(vestImports(content))) return [];
+  const code = maskLiterals(content);
+  const statements = [...code.matchAll(ONLY_STATEMENT)];
+  return [...code.matchAll(ONLY_CALL)].map((call) => {
+    const position = statements.findIndex(
+      (statement) =>
+        statement.index <= call.index &&
+        call.index < statement.index + statement[0].length
+    );
+    const field = call[1] ?? '';
+    const reason =
+      kept[position] ?? 'the migration reads a full statement only';
+    return {
+      line: lineOf(content, call.index),
+      message: `Remove only(${field}) and the ${field} parameter by hand: ${reason}.`,
+    };
+  });
+}
+
+function vestImports(source: string): Specifier[] {
+  return parseSpecifiers(VEST_IMPORT.exec(source)?.[2] ?? '') ?? [];
+}
+
+function importsOnly(names: readonly Specifier[]): boolean {
+  return names.some(({ name, alias }) => name === 'only' && !alias);
 }
 
 /**
  * Removes `only(field);` and the `field` parameter of the suite callback
- * around it. The directive focuses the field itself in v3.
+ * around it. The directive focuses the field itself in v3. Returns the new
+ * source, or the reason why the statement stays.
  */
 function removeFieldFocus(
   source: string,
-  statement: RegExpMatchArray,
-  notes: MigrationNote[]
-): string {
+  code: string,
+  statement: RegExpMatchArray
+): string | { reason: string } {
   const start = statement.index ?? 0;
   const field = statement[1] ?? '';
-  const code = maskLiterals(source);
-  const keep = (reason: string): string => {
-    notes.push({
-      line: lineOf(source, start),
-      message: `Remove only(${field}) and the ${field} parameter by hand: ${reason}.`,
-    });
-    return source;
-  };
 
   const bodyStart = enclosingBrace(code, start);
   const bodyEnd =
     bodyStart === -1 ? -1 : matchingBracket(code, bodyStart, '{', '}');
   if (bodyStart === -1 || bodyEnd === -1)
-    return keep('no suite callback found');
+    return { reason: 'no suite callback found' };
 
   let cursor = lastCodeIndex(code, bodyStart - 1);
   const arrow = code.slice(cursor - 1, cursor + 1) === '=>';
   if (arrow) cursor = lastCodeIndex(code, cursor - 2);
   const open = code[cursor] === ')' ? openingParenthesis(code, cursor) : -1;
-  const named = /\bfunction\s*[\w$]*\s*$/.test(
-    code.slice(0, Math.max(open, 0))
-  );
-  if (open === -1 || !(arrow || named)) {
-    return keep('it is not directly inside the suite callback');
+  const header = code.slice(0, Math.max(open, 0));
+  const keyword = /\bfunction\s*[\w$]*\s*$/.exec(header);
+  const beforeCallback = arrow ? header : header.slice(0, keyword?.index ?? 0);
+  if (open === -1 || !SUITE_CALL.test(beforeCallback)) {
+    return { reason: 'it is not directly inside the suite callback' };
   }
 
   const end = start + statement[0].length;
   const body = code.slice(bodyStart, start) + code.slice(end, bodyEnd);
-  if (identifier(field).test(body)) return keep(`${field} is still used`);
+  if (identifier(field).test(body)) return { reason: `${field} is still used` };
 
   const parameters = splitParameters(source.slice(open + 1, cursor));
   const position = parameters.findIndex(({ text }) =>
@@ -88,7 +127,8 @@ function removeFieldFocus(
     ).test(text)
   );
   const parameter = parameters[position];
-  if (!parameter) return keep(`${field} is not a parameter of the callback`);
+  if (!parameter)
+    return { reason: `${field} is not a parameter of the callback` };
 
   // Drop a blank line that only separated `only(field)` from the tests.
   const blank = /^[ \t]*\r?\n/.exec(source.slice(end));
@@ -112,9 +152,9 @@ function splitParameters(list: string): Parameter[] {
   const parameters: Parameter[] = [];
   let depth = 0;
   let start = 0;
-  for (let index = 0; index <= list.length; index++) {
+  for (let index = 0; index < list.length; index++) {
     const char = list[index];
-    if (index === list.length || (char === ',' && depth === 0)) {
+    if (char === ',' && depth === 0) {
       parameters.push({ text: list.slice(start, index), start, end: index });
       start = index + 1;
     } else if (char === '=' && list[index + 1] === '>') {
@@ -125,6 +165,7 @@ function splitParameters(list: string): Parameter[] {
       depth--;
     }
   }
+  parameters.push({ text: list.slice(start), start, end: list.length });
   return parameters;
 }
 

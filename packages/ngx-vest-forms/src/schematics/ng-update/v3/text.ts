@@ -51,6 +51,17 @@ export function maskLiterals(source: string): string {
         out += '${';
         index += 2;
       }
+    } else if (
+      char === '/' &&
+      opensRegExp(out) &&
+      endOfRegExp(source, index + 1) !== -1
+    ) {
+      const end = endOfRegExp(source, index + 1);
+      out += '/';
+      index++;
+      blank(end);
+      out += '/';
+      index++;
     } else {
       const depth = templates.at(-1);
       if (depth !== undefined && (char === '{' || char === '}')) {
@@ -61,6 +72,44 @@ export function maskLiterals(source: string): string {
     }
   }
   return out;
+}
+
+/** True where a `/` starts a regular expression and not a division. */
+function opensRegExp(before: string): boolean {
+  const previous = before[lastCodeIndex(before, before.length - 1)];
+  return previous === undefined || '(,=:[!&|?{};'.includes(previous);
+}
+
+/** Index of the `/` that closes a regular expression on this line, or -1. */
+function endOfRegExp(source: string, from: number): number {
+  let inClass = false;
+  for (let index = from; index < source.length; index++) {
+    const char = source[index];
+    if (char === '\n') return -1;
+    if (char === '\\') index++;
+    else if (char === '[') inClass = true;
+    else if (char === ']') inClass = false;
+    else if (char === '/' && !inClass) return index;
+  }
+  return -1;
+}
+
+/**
+ * Replaces the matches of `pattern` that are code: a match in a string or a
+ * comment stays as it is.
+ */
+export function replaceCode(
+  source: string,
+  pattern: RegExp,
+  replace: (found: RegExpMatchArray) => string
+): string {
+  let out = '';
+  let index = 0;
+  for (const found of maskLiterals(source).matchAll(pattern)) {
+    out += source.slice(index, found.index) + replace(found);
+    index = found.index + found[0].length;
+  }
+  return out + source.slice(index);
 }
 
 export function findAll(text: string, pattern: RegExp): number[] {
@@ -126,9 +175,26 @@ export function endOfString(
     if (char === '\\') {
       index++;
     } else if (quote === '`' && char === '$' && source[index + 1] === '{') {
-      index = matchingBracket(source, index + 1, '{', '}');
+      index = endOfExpression(source, index + 2);
       if (index === -1) return -1;
     } else if (char === quote) {
+      return index;
+    }
+  }
+  return -1;
+}
+
+/** Index of the `}` that closes a `${` expression starting at `from`. */
+function endOfExpression(source: string, from: number): number {
+  let depth = 0;
+  for (let index = from; index < source.length; index++) {
+    const char = source[index];
+    if (char === '"' || char === "'" || char === '`') {
+      index = endOfString(source, index + 1, char);
+      if (index === -1) return -1;
+    } else if (char === '{') {
+      depth++;
+    } else if (char === '}' && depth-- === 0) {
       return index;
     }
   }

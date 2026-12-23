@@ -136,6 +136,20 @@ export const keys = [ROOT_FORM, ROOT_FORM, shape, suite];
 `);
   });
 
+  it('leaves a name in a string or a comment as it is', () => {
+    const { content } = ts(`import { ROOT_FORM_CONSTANT } from "ngx-vest-forms";
+// ROOT_FORM_CONSTANT is the key of the form-level errors.
+export const key = ROOT_FORM_CONSTANT;
+export const label = "ROOT_FORM_CONSTANT";
+`);
+
+    expect(content).toBe(`import { ROOT_FORM } from "ngx-vest-forms";
+// ROOT_FORM_CONSTANT is the key of the form-level errors.
+export const key = ROOT_FORM;
+export const label = "ROOT_FORM_CONSTANT";
+`);
+  });
+
   it('keeps the local name of set and of an aliased import', () => {
     const { content } =
       ts(`import { set, DeepPartial as Partial } from 'ngx-vest-forms';
