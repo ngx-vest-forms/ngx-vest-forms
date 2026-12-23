@@ -1,0 +1,144 @@
+import {
+  ATTRIBUTES,
+  ELEMENTS,
+  EXPORT_AS,
+  REMOVED_ATTRIBUTES,
+  type MigrationNote,
+} from './tables';
+import { findAll, lineOf } from './text';
+
+const TAG_OPEN = /<(\/?)([a-zA-Z][\w:-]*)/y;
+const WHITESPACE = /\s+/y;
+const ATTRIBUTE_NAME = /[^\s=>"']+/y;
+const ATTRIBUTE_VALUE = /\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/y;
+
+function match(pattern: RegExp, text: string, index: number): string | null {
+  pattern.lastIndex = index;
+  return pattern.exec(text)?.[0] ?? null;
+}
+
+/**
+ * Renames v2 elements, attributes and `exportAs` references in a template.
+ * It reads tags and attribute names only, so a `class="ngx-control-wrapper"`
+ * value or a property named `formControlState` in an expression stays as is.
+ */
+export function migrateTemplate(template: string): string {
+  let out = '';
+  let index = 0;
+  while (index < template.length) {
+    const start = template.indexOf('<', index);
+    if (start === -1) break;
+    out += template.slice(index, start);
+    if (template.startsWith('<!--', start)) {
+      const end = template.indexOf('-->', start);
+      index = end === -1 ? template.length : end + 3;
+      out += template.slice(start, index);
+      continue;
+    }
+    TAG_OPEN.lastIndex = start;
+    const tag = TAG_OPEN.exec(template);
+    if (!tag) {
+      out += '<';
+      index = start + 1;
+      continue;
+    }
+    const [text, slash = '', name = ''] = tag;
+    out += `<${slash}${ELEMENTS.get(name) ?? name}`;
+    index = start + text.length;
+    [out, index] = migrateAttributes(template, index, out);
+  }
+  return out + template.slice(index);
+}
+
+function migrateAttributes(
+  template: string,
+  from: number,
+  written: string
+): [string, number] {
+  let out = written;
+  let index = from;
+  let space = '';
+  while (index < template.length) {
+    const gap = match(WHITESPACE, template, index);
+    if (gap) {
+      space += gap;
+      index += gap.length;
+      continue;
+    }
+    if (template[index] === '>' || template.startsWith('/>', index)) {
+      const close = template[index] === '>' ? '>' : '/>';
+      return [out + space + close, index + close.length];
+    }
+    let name = match(ATTRIBUTE_NAME, template, index);
+    if (!name) {
+      out += space + template[index];
+      space = '';
+      index += 1;
+      continue;
+    }
+    if (name.endsWith('/') && template[index + name.length] === '>') {
+      name = name.slice(0, -1);
+    }
+    if (!name) {
+      out += space + template[index];
+      space = '';
+      index += 1;
+      continue;
+    }
+    index += name.length;
+    const value = match(ATTRIBUTE_VALUE, template, index);
+    index += value?.length ?? 0;
+    if (REMOVED_ATTRIBUTES.has(name) && !value) {
+      space = '';
+      continue;
+    }
+    out += space + renameAttribute(name) + renameReference(name, value ?? '');
+    space = '';
+  }
+  return [out + space, index];
+}
+
+function renameAttribute(name: string): string {
+  const bound = name.startsWith('[') && name.endsWith(']');
+  const bare = bound ? name.slice(1, -1) : name;
+  const renamed = ATTRIBUTES.get(bare);
+  if (!renamed) return name;
+  return bound ? `[${renamed}]` : renamed;
+}
+
+function renameReference(name: string, value: string): string {
+  if (!name.startsWith('#') && !name.startsWith('ref-')) return value;
+  return value.replace(
+    /(["'])([\w$]+)\1$/,
+    (text, quote: string, exportAs: string) =>
+      EXPORT_AS.has(exportAs)
+        ? `${quote}${EXPORT_AS.get(exportAs)}${quote}`
+        : text
+  );
+}
+
+export function templateNotes(template: string, offset = 0): MigrationNote[] {
+  return findAll(template, /\[?\(?ngxModel(Group)?\)?\]?\s*=/g).map(
+    (index) => ({
+      line: lineOf(template, index) + offset,
+      message:
+        'ngxModel and ngxModelGroup are removed: bind ngModel or ngModelGroup instead.',
+    })
+  );
+}
+
+export function migrateStyles(styles: string): string {
+  return styles
+    .replaceAll(
+      /\[(sc-control-wrapper|scControlWrapper|ngx-control-wrapper)\]/g,
+      '[ngxControlWrapper]'
+    )
+    .replaceAll(
+      /\[(sc-form-group-wrapper|scFormGroupWrapper)\]/g,
+      '[ngxFormGroupWrapper]'
+    )
+    .replaceAll(
+      /(?<![\w-])sc-(control|form-group)-wrapper(?![\w-])/g,
+      'ngx-$1-wrapper'
+    );
+}

@@ -1,7 +1,11 @@
 {
   "$schema": "../../node_modules/ng-packagr/ng-package.schema.json",
   "dest": "../../dist/ngx-vest-forms",
-  "assets": ["README.md", "LICENSE"],
+  "assets": [
+    "README.md",
+    "LICENSE",
+    { "input": "src/schematics", "glob": "**/*.json", "output": "schematics" }
+  ],
   "allowedNonPeerDependencies": ["@standard-schema/spec"],
   "lib": {
     "entryFile": "src/public-api.ts"

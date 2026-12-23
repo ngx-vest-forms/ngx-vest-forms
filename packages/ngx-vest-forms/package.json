@@ -33,6 +33,9 @@
     "url": "https://github.com/ngx-vest-forms/ngx-vest-forms.git"
   },
   "sideEffects": false,
+  "ng-update": {
+    "migrations": "./schematics/migrations.json"
+  },
   "devDependencies": {
     "@angular/common": "22.3.4",
     "@angular/compiler": "22.3.4",
