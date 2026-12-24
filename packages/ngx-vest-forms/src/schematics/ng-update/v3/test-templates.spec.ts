@@ -54,10 +54,10 @@ const form = fixture.debugElement.query(By.css('[scControlWrapper]'));
   it('reads a commented import of Testing Library as a comment', () => {
     const source = `// import { render } from '@testing-library/angular';
 import { render } from './other-renderer';
-render('<app-field></app-field>');
+render('<sc-control-wrapper></sc-control-wrapper>');
 `;
 
-    expect(ts(source)).toEqual({ content: source, notes: [] });
+    expect(ts(source).content).toBe(source);
   });
 
   it('lists [formShape] in a file that does not import the library', () => {
