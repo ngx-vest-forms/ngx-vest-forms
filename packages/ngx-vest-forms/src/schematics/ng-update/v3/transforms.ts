@@ -66,9 +66,11 @@ const RENDER_TEMPLATE = String.raw`(?<![\w$.])render\s*\(\s*`;
 function inlineTemplates(source: string): Range[] {
   const ranges: Range[] = [];
   const openers = [COMPONENT_TEMPLATE, OVERRIDE_TEMPLATE];
-  if (/from\s*['"]@testing-library\/angular['"]/.test(source)) {
-    openers.push(RENDER_TEMPLATE);
-  }
+  const rendersTemplates = importsFrom(source, '@testing-library/angular').some(
+    ({ specifiers }) =>
+      specifiers?.some(({ name, alias }) => name === 'render' && !alias)
+  );
+  if (rendersTemplates) openers.push(RENDER_TEMPLATE);
   const opener = new RegExp(`(?:${openers.join('|')})[\`'"]`, 'g');
   const code = maskLiterals(source);
   for (let found = opener.exec(code); found; found = opener.exec(code)) {
@@ -112,7 +114,6 @@ function typeScriptNotes(content: string): MigrationNote[] {
       /['"`][\w$.]*\[\d+\][\w$.[\]]*['"`]/g,
       'Reported paths use dots for array indices: users[0].name is now users.0.name.'
     );
-    add(/\[formShape\]/g, '[formShape] is removed: bind [formContract].');
   }
 
   if (/from\s*['"]vest(\/[\w-]+)?['"]/.test(content)) {
@@ -135,6 +136,7 @@ function typeScriptNotes(content: string): MigrationNote[] {
   );
   // What is left after the rewrite: a selector string in a test, a template
   // in a variable, or the attribute on an element that is not a form.
+  add(/\[formShape\]/g, '[formShape] is removed: bind [formContract].');
   add(
     /(?<![\w$.-])sc(VestForm|ControlWrapper|FormGroupWrapper)(?![\w$-])/g,
     'The sc names are removed: use ngxVestForm, ngxControlWrapper or ngxFormGroupWrapper.'

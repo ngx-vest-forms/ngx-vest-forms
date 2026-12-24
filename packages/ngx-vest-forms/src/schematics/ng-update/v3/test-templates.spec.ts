@@ -50,4 +50,22 @@ const form = fixture.debugElement.query(By.css('[scControlWrapper]'));
       ],
     });
   });
+
+  it('reads a commented import of Testing Library as a comment', () => {
+    const source = `// import { render } from '@testing-library/angular';
+import { render } from './other-renderer';
+render('<app-field></app-field>');
+`;
+
+    expect(ts(source)).toEqual({ content: source, notes: [] });
+  });
+
+  it('lists [formShape] in a file that does not import the library', () => {
+    expect(
+      ts(`const form = fixture.debugElement.query(By.css('[formShape]'));\n`)
+        .notes
+    ).toEqual([
+      { line: 1, message: '[formShape] is removed: bind [formContract].' },
+    ]);
+  });
 });

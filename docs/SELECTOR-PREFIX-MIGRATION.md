@@ -24,7 +24,7 @@ v3.0.0 removes the legacy `sc-` selector family, unprefixed directive aliases, `
 
 ## What the migration does
 
-The migration reads tags and attribute names in `.html` files, in the inline `template` of a component and in a template passed to `TestBed.overrideTemplate()` or to Angular Testing Library's `render()`. It reads selectors in `.css` and `.scss` files. It leaves these alone:
+The migration reads tags and attribute names in `.html` files, in the inline `template` of a component and in a template string written in a call of `TestBed.overrideTemplate()` or of Angular Testing Library's `render()`. A template kept in a variable, or passed to `render` under another name, is yours to change; see the [known limits](./migration/MIGRATION-v2.x-to-v3.0.0.md#known-limits). It reads selectors in `.css` and `.scss` files. It leaves these alone:
 
 - an attribute value, such as `class="ngx-control-wrapper"`;
 - a property of your component with one of the old names, such as `formControlState`;

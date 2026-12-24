@@ -25,7 +25,7 @@ v3 requires Angular `>=22 <23` (core and forms), Vest `>=6.3.4 <7`, TypeScript `
 ng update @angular/core@22 @angular/cli@22
 ```
 
-Done when the app builds and its tests pass on Angular 22 with ngx-vest-forms still on v2. When the user has not asked for the Angular upgrade, stop here and ask.
+Done when the app builds on Angular 22 with ngx-vest-forms still on v2 and its tests fail only where the step 1 baseline did. When the user has not asked for the Angular upgrade, stop here and ask.
 
 ## 3. Run the migration
 
@@ -36,6 +36,8 @@ Done when the app builds and its tests pass on Angular 22 with ngx-vest-forms st
 | v3 was installed by hand | `ng update ngx-vest-forms --migrate-only --from=2.7.0 --to=3.0.0`                                                                                             |
 
 The migration reads `.ts`, `.html`, `.css` and `.scss` files in the whole workspace. It changes text and runs no type-check. A second run changes nothing and prints the worklist again, so re-run the `--migrate-only` command whenever you need the list.
+
+Every `ng update` run wants a clean tree, the first one after step 2 and each re-run. Before the first run, have the step 2 changes committed: commit them when the user wants commits, and ask otherwise. For a re-run over your own uncommitted changes, add `--allow-dirty`.
 
 `@standard-schema/spec` installs with ngx-vest-forms as a regular dependency; leave it out of the app's `package.json`. `@angular/common` is no longer a peer.
 
@@ -129,7 +131,7 @@ Reference for steps 4 to 6. The migration applies the rows marked ✓ itself; ap
 | a bare `ngxModel` or `ngxModelGroup` attribute                                                        | deleted                                                 | ✓   |
 | `[ngxModel]="x"`, `[ngxModelGroup]="x"`                                                               | `[ngModel]="x"`, `[ngModelGroup]="x"`                   |     |
 
-The migration rewrites `.html` files, the `template:` of a component, the template passed to `TestBed.overrideTemplate()`, the template passed to Angular Testing Library's `render()`, and selectors in `.css`/`.scss` files. `ngxModel` and `ngxModelGroup` were aliases of the directives behind `ngModel` and `ngModelGroup`; the `ngModel` next to a bare one carries the validation unchanged. Update CSS that targets removed `sc-` host classes.
+The migration rewrites `.html` files, the `template:` of a component, a template string written in a call of `TestBed.overrideTemplate()` or of Angular Testing Library's `render()`, and selectors in `.css`/`.scss` files. `ngxModel` and `ngxModelGroup` were aliases of the directives behind `ngModel` and `ngModelGroup`; the `ngModel` next to a bare one carries the validation unchanged. Update CSS that targets removed `sc-` host classes.
 
 ### Exports
 

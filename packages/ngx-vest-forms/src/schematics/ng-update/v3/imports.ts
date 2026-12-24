@@ -115,10 +115,14 @@ export function migrateLibraryImports(source: string): string {
   // earlier one already imports: `ROOT_FORM` next to a renamed
   // `ROOT_FORM_CONSTANT`.
   const statements = importsFrom(content, 'ngx-vest-forms');
-  const bound = new Set<string>();
-  const rewrites = statements.map((statement) =>
-    rewriteImport(statement, keepsLocalName, bound)
-  );
+  const code = maskLiterals(content);
+  const boundByBlock = new Map<number, Set<string>>();
+  const rewrites = statements.map((statement) => {
+    const block = enclosingBlock(code, statement.start);
+    const bound = boundByBlock.get(block) ?? new Set<string>();
+    boundByBlock.set(block, bound);
+    return rewriteImport(statement, keepsLocalName, bound);
+  });
   // Write last statement first, so that earlier positions stay valid.
   for (let index = statements.length - 1; index >= 0; index--) {
     const statement = statements[index];
@@ -133,8 +137,21 @@ export function migrateLibraryImports(source: string): string {
 }
 
 /**
+ * Index of the `{` that opens the block around `index`, or -1 at the top
+ * level. Two `declare module` blocks of one file each have their own imports.
+ */
+function enclosingBlock(code: string, index: number): number {
+  let closed = 0;
+  for (let cursor = index - 1; cursor >= 0; cursor--) {
+    if (code[cursor] === '}') closed++;
+    else if (code[cursor] === '{' && closed-- === 0) return cursor;
+  }
+  return -1;
+}
+
+/**
  * The v3 text of a statement, or null when it needs no change. `bound` holds
- * the names that the statements above this one import.
+ * the names that the statements above this one import in the same block.
  */
 function rewriteImport(
   statement: ImportStatement,

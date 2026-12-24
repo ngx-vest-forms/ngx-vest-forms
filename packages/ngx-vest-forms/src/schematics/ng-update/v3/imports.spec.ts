@@ -34,4 +34,18 @@ import { NgxVestSuite, NgxVestForms } from 'ngx-vest-forms';
 
     expect(ts(source).content).toBe(source);
   });
+
+  it('keeps the import of each declare module block', () => {
+    const source = `declare module 'first' {
+  import type { NgxDeepPartial } from 'ngx-vest-forms';
+  export type First = NgxDeepPartial<{ name: string }>;
+}
+declare module 'second' {
+  import type { NgxDeepPartial } from 'ngx-vest-forms';
+  export type Second = NgxDeepPartial<{ name: string }>;
+}
+`;
+
+    expect(ts(source).content).toBe(source);
+  });
 });
