@@ -58,7 +58,7 @@
     {
       "id": 10,
       "prompt": "Our coupon field calls the server on every keystroke and often repeats the same code. How do I cut the number of requests in Vest 6 without getting stale results?",
-      "expected_output": "Routes to async and warnings guidance, keeps the per-test signal passed to the request, adds debounce from vest/debounce for bursts and memo from vest/memo with every outcome-changing input in the dependency list, says that neither replaces the signal, and shows pending state with isPending.",
+      "expected_output": "Routes to async and warnings guidance, keeps the per-test signal passed to the request, adds debounce from vest/debounce for bursts, says that it does not replace the signal, offers memo from vest/memo only for a suite that never runs focused and otherwise a cache in the code that makes the request, and shows pending state with isPending.",
       "files": []
     },
     {

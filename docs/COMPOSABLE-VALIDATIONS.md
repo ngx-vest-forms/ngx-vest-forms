@@ -122,13 +122,12 @@ export function emailValidations(
 }
 ```
 
-## Memoizing expensive checks
+## Remote checks and `memo()`
 
-Wrap deterministic expensive or remote checks in `memo()` from `vest/memo` so repeated runs with the same dependency value reuse the previous result while still honoring `{ signal }` cancellation:
+Write a remote check as a plain async test behind the cheap rules, and pass `{ signal }` to the request so that a newer run cancels a stale one:
 
 ```ts
 import { create, enforce, skipWhen, test } from 'vest';
-import { memo } from 'vest/memo';
 
 type ProfileModel = { userId?: string };
 
@@ -142,8 +141,9 @@ export function userIdAvailabilityValidations(
     enforce(normalizedUserId).isNotBlank();
   });
 
-  skipWhen((res) => res.hasErrors(field) || !normalizedUserId, () => {
-    memo(() => {
+  skipWhen(
+    (res) => res.hasErrors(field) || !normalizedUserId,
+    () => {
       test(field, 'User ID is already taken', async ({ signal }) => {
         const response = await fetch(
           `/api/users/${encodeURIComponent(normalizedUserId!)}`,
@@ -152,8 +152,8 @@ export function userIdAvailabilityValidations(
         const { exists } = await response.json();
         enforce(exists).isFalsy();
       });
-    }, [normalizedUserId]);
-  });
+    }
+  );
 }
 
 export const profileSuite = create((model: ProfileModel) => {
@@ -161,7 +161,11 @@ export const profileSuite = create((model: ProfileModel) => {
 });
 ```
 
-Use `memo()` selectively for expensive checks, not around every rule.
+The form validates one field per run (`suite.only(field).run(model)`), so the check does not repeat while the user edits other fields. It runs again each time its own field is validated, with a changed value or not. That includes a run that `validationConfig` starts when the field depends on another field, each submit for such a field, and `triggerFormValidation()`.
+
+Leave `memo()` from `vest/memo` out of a suite that the form runs. `memo()` stores the tests of its callback under the dependency values. When the first run with those values is a run of another field, the test inside is skipped, and `memo()` stores that skip. Every later run with the same values gets the stored skip, the run of the field itself included, so the check does not run for that value while `memo()` holds the entry (the last 5 values by default). This happens when another field is validated while the value is already in the model: an edit form that loads saved data, a value written by code, or a debounced field whose user moves on to the next field before the debounce ends.
+
+When the same value must not reach the server twice, cache in the service that makes the request.
 
 ## Testing composable helpers in isolation
 

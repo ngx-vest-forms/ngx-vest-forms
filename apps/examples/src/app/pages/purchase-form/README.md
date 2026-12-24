@@ -16,8 +16,7 @@ the reference for "how do all of these pieces fit together in a real form".
   free-text branch), a product and quantity, billing and optional shipping
   addresses, a password pair, and a dynamic list of phone numbers.
 - Validates a **User ID** asynchronously against a mock SWAPI-style service. The
-  test is wrapped in Vest `memo()` and cancels the in-flight request when the
-  validation `signal` aborts.
+  test cancels the in-flight request when the validation `signal` aborts.
 - Enforces **cross-field** rules: passwords must match, and the billing and
   shipping addresses must not be identical when shipping differs.
 - Enforces a **ROOT_FORM** rule ("Brecht is not 30 anymore") that spans
@@ -41,8 +40,7 @@ the reference for "how do all of these pieces fit together in a real form".
 - `FormDirective.resetForm()` and automatic `focusFirstInvalidOnSubmit`
 - `ROOT_FORM` token for form-level errors
 - `NGX_VALIDATION_DEBOUNCE_PRESETS` (`typing` and `async`)
-- `NgxVestSuite` / Vest `create`, `test`, `enforce`, `omitWhen`, `warn`,
-  `memo`
+- `NgxVestSuite` / Vest `create`, `test`, `enforce`, `omitWhen`, `warn`
 
 ## Key files
 

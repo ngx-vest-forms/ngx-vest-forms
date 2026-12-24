@@ -167,7 +167,7 @@ const suite: NgxVestSuite<MyFormModel> = create((model) => {
 ```
 
 - Switch `staticSuite(...)` (removed in Vest 6) to `create(...)`. For stateless server-side or script runs outside the directive, call `suite.runStatic(model)`.
-- Replace Vest 5 `test.memo(...)` calls with top-level `memo(() => { test(...); }, deps)` imported from `'vest/memo'`.
+- Replace a Vest 5 `test.memo(name, message, fn, deps)` call with a plain `test(name, message, fn)`. Vest 6 has `memo()` in `'vest/memo'`, but it does not fit a suite that the form runs: the form validates one field per run, a run of another field skips the test, and `memo()` caches that skip for the dependency values. The check then does not run for that value while `memo()` holds the entry. See [Remote checks and `memo()`](../COMPOSABLE-VALIDATIONS.md#remote-checks-and-memo).
 - In async tests, pass Vest 6's `({ signal })` `AbortSignal` into `fetch` or RxJS `takeUntil(fromEvent(signal, 'abort'))` so stale in-flight requests cancel automatically.
 - `enforce` is typed by its value in Vest 6. `isNotBlank()` exists for a string only, so `enforce(model.age).isNotBlank()` on a `number` field fails with TS2722 and TS4111. Convert the value first: `enforce(String(model.age ?? '')).isNotBlank()`.
 

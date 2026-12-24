@@ -50,22 +50,38 @@ describe('Purchase Validations', () => {
     expect(finalResult.isPending('userId')).toBe(false);
   });
 
-  it('should memoize userId validation across repeated suite.only() runs', async () => {
+  it('should not check userId while another field is validated', async () => {
     const check = deferredExists();
     const suite = createPurchaseValidationSuite(mockSwapiService);
 
     const firstRun = suite.only('userId').run({ userId: '42' });
-    check.resolve(false);
-    const { result: firstResult } = await waitForSuiteResult(firstRun);
-    expect(firstResult.hasErrors('userId')).toBe(false);
+    check.resolve(true);
+    await waitForSuiteResult(firstRun);
 
-    const { result: secondResult } = await waitForSuiteResult(
-      suite.only('userId').run({ userId: '42' })
+    const { result } = await waitForSuiteResult(
+      suite.only('firstName').run({ userId: '42', firstName: 'Ada' })
     );
-    expect(secondResult.hasErrors('userId')).toBe(false);
 
-    // Regression guard: memo() should reuse previous result for unchanged dependency.
     expect(mockSwapiService.userIdExists).toHaveBeenCalledTimes(1);
-    expect(mockSwapiService.userIdExists).toHaveBeenCalledWith('42');
+    expect(result.getErrors('userId')).toContain('userId is already taken');
+  });
+
+  // A userId can be in the model before its field is validated: an edit
+  // form, or a value written by code.
+  it('should check a userId that another field saw first', async () => {
+    const check = deferredExists();
+    const suite = createPurchaseValidationSuite(mockSwapiService);
+
+    await waitForSuiteResult(
+      suite.only('firstName').run({ userId: '42', firstName: 'Ada' })
+    );
+    expect(mockSwapiService.userIdExists).not.toHaveBeenCalled();
+
+    const run = suite.only('userId').run({ userId: '42', firstName: 'Ada' });
+    check.resolve(true);
+    const { result } = await waitForSuiteResult(run);
+
+    expect(mockSwapiService.userIdExists).toHaveBeenCalledTimes(1);
+    expect(result.getErrors('userId')).toContain('userId is already taken');
   });
 });

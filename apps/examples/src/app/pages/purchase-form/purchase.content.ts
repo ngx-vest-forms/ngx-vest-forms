@@ -6,7 +6,7 @@ export const purchaseContent = defineExampleContent({
     title: 'What this demonstrates',
     points: [
       'A full checkout form: identity, age-gated emergency contact, gender, product/quantity, billing & shipping addresses, passwords, and phone numbers',
-      'Async uniqueness check on User ID via Vest memo() with an abort-aware request that cancels on signal',
+      'Async uniqueness check on User ID with an abort-aware request that cancels on signal',
       'Cross-field rules: password ↔ confirm-password match, and a guard that billing and shipping addresses are not identical',
       'Conditional validation with omitWhen: emergency contact under 18, "other" gender detail, justification when quantity exceeds 5, shipping address only when it differs from billing',
       'A ROOT_FORM rule ("Brecht is not 30 anymore") proving form-level validation across multiple fields',
@@ -31,7 +31,7 @@ export const purchaseContent = defineExampleContent({
         title: 'Async & ROOT_FORM rules',
         points: [
           'Debounce async validation with NGX_VALIDATION_DEBOUNCE_PRESETS.async',
-          'Wrap async tests in Vest memo() and abort in-flight requests via the test signal',
+          'Abort in-flight requests of an async test via the test signal',
           'Surface form-level (ROOT_FORM) errors separately from field errors',
         ],
       },

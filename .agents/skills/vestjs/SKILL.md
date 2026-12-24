@@ -28,7 +28,7 @@ Before writing code, read the `version` field of `node_modules/vest/package.json
 | `promisify(suite)(data)`           | `await suite.run(data)`                                                                          |
 | `result.done(cb)`                  | `const result = await suite.run(data)`, then the body of `cb`                                    |
 | `result.done('field', cb)`         | `suite.afterField('field', () => { if (!suite.isPending('field')) cb(suite.get()); }).run(data)` |
-| `test.memo(name, msg, fn, deps)`   | `memo(() => { test(name, msg, fn); }, deps)` with `import { memo } from 'vest/memo'`             |
+| `test.memo(name, msg, fn, deps)`   | `test(name, msg, fn)`; `memo` from `'vest/memo'` only in a suite that never runs focused         |
 | `only(field)` driven by a UI event | `suite.only(field).run(data)`                                                                    |
 
 `suite.afterEach(cb)` and `suite.afterField(field, cb)` are the Vest 6 hooks, but they are no drop-in for `done`: the callback gets no result (read `suite.get()`), and it also runs after the synchronous pass, while async tests are still pending.

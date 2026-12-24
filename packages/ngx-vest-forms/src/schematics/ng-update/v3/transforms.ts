@@ -121,7 +121,7 @@ function typeScriptNotes(content: string): MigrationNote[] {
   if (/from\s*['"]vest(\/[\w-]+)?['"]/.test(content)) {
     add(
       /\btest\.memo\s*\(/g,
-      "test.memo() is removed: wrap the test in memo(() => { test(...); }, deps) from 'vest/memo'."
+      "test.memo() is removed: make it a plain test. memo() from 'vest/memo' caches a test that a run of another field skipped."
     );
     add(
       /\bpromisify\s*\(/g,
