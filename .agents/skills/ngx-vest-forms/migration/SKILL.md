@@ -15,7 +15,7 @@ v3 requires Angular `>=22 <23` (core and forms), Vest `>=6.3.4 <7`, TypeScript `
 ng update ngx-vest-forms@beta   # use ngx-vest-forms@3 once 3.0.0 is stable
 ```
 
-In an Nx workspace run `nx migrate ngx-vest-forms@beta`, install, then `nx migrate --run-migrations`. When v3 is already installed, run the migration alone with `ng update ngx-vest-forms --migrate-only --from=2.7.0 --to=3.0.0`.
+In an Nx workspace run `nx migrate ngx-vest-forms@beta`, install with `vest@^6.3.4` added (`nx migrate` does not raise a peer dependency), then `nx migrate --run-migrations`. When v3 is already installed, run the migration alone with `ng update ngx-vest-forms --migrate-only --from=2.7.0 --to=3.0.0`.
 
 The migration does the mechanical part of steps 3 to 6 and prints the sites it leaves, each with file and line. Keep that list. Steps 3 to 6 then only need a check against the inventory, plus the items the list names.
 

@@ -1,9 +1,10 @@
 import {
+  codeOutsideImports,
   identifier,
-  parseSpecifiers,
-  type Specifier,
+  importsFrom,
   printSpecifier,
   renameIdentifier,
+  type Specifier,
 } from './imports';
 import type { MigrationNote } from './tables';
 import {
@@ -15,7 +16,6 @@ import {
   openingParenthesis,
 } from './text';
 
-const VEST_IMPORT = /import\s+(type\s+)?\{([^}]*)\}\s*from\s*(['"])vest\3/;
 const ONLY_STATEMENT = /^[ \t]*only\(\s*([A-Za-z_$][\w$]*)\s*\);?[ \t]*\r?\n/gm;
 const ONLY_CALL = /(?<![\w$.])only\s*\(\s*([A-Za-z_$][\w$]*)\s*\)/g;
 /** The code before a suite callback: `create(`, `create<Model>(`. */
@@ -29,7 +29,10 @@ export function migrateVestSuites(source: string): SuiteMigration {
   const names = vestImports(source);
   let content = source;
 
-  if (names.some(({ name, alias }) => name === 'staticSuite' && !alias)) {
+  const renamesStatic = names.some(
+    ({ name, alias }) => name === 'staticSuite' && !alias
+  );
+  if (renamesStatic) {
     content = renameIdentifier(content, 'staticSuite', 'create');
   }
 
@@ -47,7 +50,7 @@ export function migrateVestSuites(source: string): SuiteMigration {
     }
   }
 
-  return { content: rewriteVestImport(content), kept };
+  return { content: rewriteVestImports(content, renamesStatic), kept };
 }
 
 /**
@@ -79,7 +82,9 @@ export function fieldFocusNotes(
 }
 
 function vestImports(source: string): Specifier[] {
-  return parseSpecifiers(VEST_IMPORT.exec(source)?.[2] ?? '') ?? [];
+  return importsFrom(source, 'vest').flatMap(
+    ({ specifiers }) => specifiers ?? []
+  );
 }
 
 function importsOnly(names: readonly Specifier[]): boolean {
@@ -99,6 +104,11 @@ function removeFieldFocus(
   const start = statement.index ?? 0;
   const field = statement[1] ?? '';
 
+  const before = code.slice(0, start).trimEnd();
+  if (before.endsWith(')') || /\belse$/.test(before)) {
+    return { reason: 'it can be the body of an if or else' };
+  }
+
   const bodyStart = enclosingBrace(code, start);
   const bodyEnd =
     bodyStart === -1 ? -1 : matchingBracket(code, bodyStart, '{', '}');
@@ -109,16 +119,19 @@ function removeFieldFocus(
   const arrow = code.slice(cursor - 1, cursor + 1) === '=>';
   if (arrow) cursor = lastCodeIndex(code, cursor - 2);
   const open = code[cursor] === ')' ? openingParenthesis(code, cursor) : -1;
-  const header = code.slice(0, Math.max(open, 0));
-  const keyword = /\bfunction\s*[\w$]*\s*$/.exec(header);
-  const beforeCallback = arrow ? header : header.slice(0, keyword?.index ?? 0);
+  const lead = code.slice(0, Math.max(open, 0));
+  const keyword = /\bfunction\s*[\w$]*\s*$/.exec(lead);
+  const beforeCallback = arrow ? lead : lead.slice(0, keyword?.index ?? 0);
   if (open === -1 || !SUITE_CALL.test(beforeCallback)) {
     return { reason: 'it is not directly inside the suite callback' };
   }
 
   const end = start + statement[0].length;
   const body = code.slice(bodyStart, start) + code.slice(end, bodyEnd);
-  if (identifier(field).test(body)) return { reason: `${field} is still used` };
+  const header = code.slice(open + 1, cursor);
+  const uses = (header + body).match(identifier(field))?.length ?? 0;
+  // One use is the parameter itself.
+  if (uses > 1) return { reason: `${field} is still used` };
 
   const parameters = splitParameters(source.slice(open + 1, cursor));
   const position = parameters.findIndex(({ text }) =>
@@ -169,24 +182,36 @@ function splitParameters(list: string): Parameter[] {
   return parameters;
 }
 
-function rewriteVestImport(source: string): string {
-  const usesOnly = /(?<![\w$.])only\s*\(/.test(source);
-  return source.replace(
-    /(import\s+(?:type\s+)?\{)([^}]*)(\}\s*from\s*(['"])vest\4)/,
-    (statement: string, head: string, list: string, tail: string) => {
-      const specifiers = parseSpecifiers(list);
-      if (!specifiers) return statement;
-      const printed = [
-        ...new Set(
-          specifiers
-            .filter(({ name, alias }) => usesOnly || name !== 'only' || !!alias)
-            .map((specifier) => printSpecifier(specifier))
-        ),
-      ];
-      if (printed.length === specifiers.length) return statement;
-      return list.includes('\n')
-        ? `${head}\n${printed.map((name) => `  ${name},`).join('\n')}\n${tail}`
-        : `${head} ${printed.join(', ')} ${tail}`;
-    }
-  );
+/** Drops an `only` import that has no use left, and renames `staticSuite`. */
+function rewriteVestImports(source: string, renamesStatic: boolean): string {
+  const usesOnly = identifier('only').test(codeOutsideImports(source));
+  let content = source;
+  const statements = importsFrom(source, 'vest');
+  for (let index = statements.length - 1; index >= 0; index--) {
+    const statement = statements[index];
+    if (!statement?.specifiers) continue;
+    const { specifiers, listStart, listEnd } = statement;
+    const before = specifiers.map((specifier) => printSpecifier(specifier));
+    const after = [
+      ...new Set(
+        specifiers
+          .filter(({ name, alias }) => usesOnly || name !== 'only' || !!alias)
+          .map((specifier) =>
+            printSpecifier(
+              renamesStatic &&
+                specifier.name === 'staticSuite' &&
+                !specifier.alias
+                ? { ...specifier, name: 'create' }
+                : specifier
+            )
+          )
+      ),
+    ];
+    if (after.join(',') === before.join(',')) continue;
+    const list = source.slice(listStart, listEnd).includes('\n')
+      ? `\n${after.map((name) => `  ${name},`).join('\n')}\n`
+      : ` ${after.join(', ')} `;
+    content = content.slice(0, listStart) + list + content.slice(listEnd);
+  }
+  return content;
 }

@@ -1,5 +1,5 @@
 import { INTERNAL_EXPORTS, RENAMED_EXPORTS } from './tables';
-import { replaceCode } from './text';
+import { maskLiterals, replaceCode } from './text';
 
 export type Specifier = {
   typeOnly: boolean;
@@ -7,8 +7,46 @@ export type Specifier = {
   alias: string | null;
 };
 
-export const LIBRARY_IMPORT =
-  /import\s+(type\s+)?\{([^}]*)\}\s*from\s*(['"])ngx-vest-forms\3[ \t]*;?(\r?\n)?/g;
+/** One `import { … } from '<module>'` statement of a source file. */
+export type ImportStatement = {
+  /** The statement, with the line break that ends it. */
+  start: number;
+  end: number;
+  /** The text between the braces. */
+  listStart: number;
+  listEnd: number;
+  text: string;
+  typeOnly: string;
+  newline: string;
+  /** Null for a list that the migration cannot rewrite safely. */
+  specifiers: Specifier[] | null;
+};
+
+/** The named imports from `module` that are code, not a comment or a string. */
+export function importsFrom(source: string, module: string): ImportStatement[] {
+  const code = maskLiterals(source);
+  const pattern = new RegExp(
+    `import\\s+(type\\s+)?\\{([^}]*)\\}\\s*from\\s*(['"])${module}\\3[ \\t]*;?(\\r?\\n)?`,
+    'g'
+  );
+  return [...source.matchAll(pattern)]
+    .filter((found) => code.startsWith('import', found.index))
+    .map((found) => {
+      const listStart = found.index + found[0].indexOf('{') + 1;
+      const listEnd = listStart + (found[2] ?? '').length;
+      return {
+        start: found.index,
+        end: found.index + found[0].length,
+        listStart,
+        listEnd,
+        text: found[0],
+        typeOnly: found[1] ?? '',
+        newline: found[4] ?? '',
+        // Read from the code view, so a comment in the list is no obstacle.
+        specifiers: parseSpecifiers(code.slice(listStart, listEnd)),
+      };
+    });
+}
 
 /** Reads an import list. Returns null for a list it cannot rewrite safely. */
 export function parseSpecifiers(list: string): Specifier[] | null {
@@ -51,107 +89,148 @@ function printImport(
 }
 
 export function migrateLibraryImports(source: string): string {
-  const imported = [...source.matchAll(LIBRARY_IMPORT)].flatMap(
-    (found) => parseSpecifiers(found[2] ?? '') ?? []
+  const imported = importsFrom(source, 'ngx-vest-forms').flatMap(
+    ({ specifiers }) => specifiers ?? []
   );
   if (imported.length === 0) return source;
 
   // Rename the uses first. A name imported under an alias keeps its uses.
   let content = source;
+  const keepsLocalName = new Set<string>();
   for (const { name, alias } of imported) {
     if (name === 'cloneDeep') {
       content = renameIdentifier(content, alias ?? name, 'structuredClone');
     } else if (!alias && name !== 'set') {
       const renamed = RENAMED_EXPORTS.get(name);
-      if (renamed) content = renameIdentifier(content, name, renamed);
+      if (!renamed) continue;
+      if (isMemberName(codeOutsideImports(content), name)) {
+        keepsLocalName.add(name);
+      } else {
+        content = renameIdentifier(content, name, renamed);
+      }
     }
   }
 
-  return content.replaceAll(
-    LIBRARY_IMPORT,
-    (
-      statement: string,
-      typeOnly: string | undefined,
-      list: string,
-      _quote: string,
-      newline: string | undefined
-    ) => {
-      const specifiers = parseSpecifiers(list);
-      if (!specifiers) return statement;
-      const duplicated =
-        new Set(specifiers.map((specifier) => printSpecifier(specifier)))
-          .size !== specifiers.length;
-      if (
-        !duplicated &&
-        !specifiers.some((specifier) => needsRewrite(specifier))
-      )
-        return statement;
-      const kept: Specifier[] = [];
-      const internal: Specifier[] = [];
-      for (const specifier of specifiers) {
-        const { name, alias } = specifier;
-        // `structuredClone` is a global: the uses are renamed above, and the
-        // import goes.
-        if (name === 'cloneDeep' || name === 'structuredClone') continue;
-        if (INTERNAL_EXPORTS.has(name)) {
-          internal.push(specifier);
-        } else if (name === 'set') {
-          kept.push({
-            ...specifier,
-            name: 'setValueAtPath',
-            alias: alias ?? 'set',
-          });
-        } else {
-          kept.push({ ...specifier, name: RENAMED_EXPORTS.get(name) ?? name });
-        }
-      }
-      const statements = [
-        kept.length > 0
-          ? printImport(statement, typeOnly ?? '', kept, 'ngx-vest-forms')
-          : '',
-        internal.length > 0
-          ? printImport(
-              statement,
-              typeOnly ?? '',
-              internal,
-              'ngx-vest-forms/internal'
-            )
-          : '',
-      ].filter((printed) => printed !== '');
-      return statements.length > 0
-        ? statements.join('\n') + (newline ?? '')
-        : '';
+  // Last statement first, so that earlier positions stay valid.
+  const statements = importsFrom(content, 'ngx-vest-forms');
+  for (let index = statements.length - 1; index >= 0; index--) {
+    const statement = statements[index];
+    if (!statement) continue;
+    const rewritten = rewriteImport(statement, keepsLocalName);
+    if (rewritten === null) continue;
+    content =
+      content.slice(0, statement.start) +
+      rewritten +
+      content.slice(statement.end);
+  }
+  return content;
+}
+
+/** The v3 text of a statement, or null when it needs no change. */
+function rewriteImport(
+  statement: ImportStatement,
+  keepsLocalName: ReadonlySet<string>
+): string | null {
+  const { specifiers, text, typeOnly, newline } = statement;
+  if (!specifiers) return null;
+  const duplicated =
+    new Set(specifiers.map((specifier) => printSpecifier(specifier))).size !==
+    specifiers.length;
+  if (!duplicated && !specifiers.some((specifier) => needsRewrite(specifier))) {
+    return null;
+  }
+  const kept: Specifier[] = [];
+  const internal: Specifier[] = [];
+  for (const specifier of specifiers) {
+    const { name, alias } = specifier;
+    // `structuredClone` is a global: the uses are renamed, the import goes.
+    if (name === 'cloneDeep') continue;
+    const renamed = RENAMED_EXPORTS.get(name);
+    if (INTERNAL_EXPORTS.has(name)) {
+      internal.push(specifier);
+    } else if (name === 'set') {
+      kept.push({
+        ...specifier,
+        name: 'setValueAtPath',
+        alias: alias ?? 'set',
+      });
+    } else if (renamed) {
+      const local = alias ?? (keepsLocalName.has(name) ? name : null);
+      kept.push({ ...specifier, name: renamed, alias: local });
+    } else {
+      kept.push(specifier);
     }
-  );
+  }
+  const printed = [
+    kept.length > 0 ? printImport(text, typeOnly, kept, 'ngx-vest-forms') : '',
+    internal.length > 0
+      ? printImport(text, typeOnly, internal, 'ngx-vest-forms/internal')
+      : '',
+  ].filter((line) => line !== '');
+  return printed.length > 0 ? printed.join('\n') + newline : '';
 }
 
 function needsRewrite({ name }: Specifier): boolean {
   return (
     RENAMED_EXPORTS.has(name) ||
     name === 'cloneDeep' ||
-    name === 'structuredClone' ||
     INTERNAL_EXPORTS.has(name)
   );
 }
 
 /**
- * Renames an identifier. A property access (`form.set`) and the imported
- * name of an aliased import (`cloneDeep as clone`) are left alone; a spread
- * (`...vestForms`) is renamed. Strings and comments are not code, so they
- * keep their text.
+ * Renames an identifier in code. A property access (`form.set`), a string, a
+ * comment and an import or export list are left alone; a spread
+ * (`...vestForms`) is renamed.
  */
 export function renameIdentifier(
   source: string,
   from: string,
   to: string
 ): string {
-  return replaceCode(source, identifier(from), () => to);
+  return replaceCode(
+    source,
+    identifier(from),
+    () => to,
+    codeOutsideImports(source)
+  );
 }
 
 export function identifier(name: string): RegExp {
-  const escaped = name.replaceAll('$', '\\$');
   return new RegExp(
-    `(?<![\\w$])(?<!(?:^|[^.])\\.)${escaped}(?![\\w$])(?!\\s+as\\s)`,
+    `(?<![\\w$])(?<!(?:^|[^.])\\.)${escape(name)}(?![\\w$])`,
     'g'
   );
+}
+
+function escape(name: string): string {
+  return name.replaceAll('$', '\\$');
+}
+
+const IMPORT_LIST =
+  /\b(?:import|export)\s+(?:type\s+)?(?:[\w$]+\s*,\s*)?\{[^}]*\}\s*from\b/g;
+
+/** The code view of a file, with its import and re-export lists blanked. */
+export function codeOutsideImports(source: string): string {
+  return maskLiterals(source).replaceAll(IMPORT_LIST, (list) =>
+    list.replaceAll(/[^\n]/g, ' ')
+  );
+}
+
+/**
+ * True when the file also uses `name` as a member: a class field that
+ * exposes the import to a template, an object key, or a property that is
+ * read. A rename of the import would then break the member's readers, so
+ * the import keeps its local name through an alias.
+ */
+function isMemberName(code: string, name: string): boolean {
+  const escaped = escape(name);
+  return new RegExp(
+    [
+      `(?<!\\.)\\.\\s*${escaped}(?![\\w$])`,
+      `(?<=[{,]\\s*)${escaped}\\s*:`,
+      `(?:^|[;{}]|\\b(?:readonly|static|public|private|protected|override|declare))\\s*${escaped}\\s*[=:(;?!]`,
+    ].join('|'),
+    'm'
+  ).test(code);
 }

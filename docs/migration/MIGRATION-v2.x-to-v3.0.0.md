@@ -26,11 +26,11 @@ TypeScript ~6.0 is expected alongside Angular 22. `@standard-schema/spec` (`^1.0
    ng update ngx-vest-forms@beta   # ngx-vest-forms@3 once 3.0.0 is stable
    ```
 
-   In an Nx workspace:
+   In an Nx workspace, raise `vest` yourself: `nx migrate` does not update a peer dependency.
 
    ```bash
    nx migrate ngx-vest-forms@beta
-   npm install                     # or pnpm install, yarn install
+   npm install vest@^6.3.4         # or pnpm add, yarn add; installs the rest too
    nx migrate --run-migrations
    ```
 

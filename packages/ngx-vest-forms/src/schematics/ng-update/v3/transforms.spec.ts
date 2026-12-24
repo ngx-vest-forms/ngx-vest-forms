@@ -197,15 +197,55 @@ export const copy = (value: object) => structuredClone(value) ?? lodashClone(val
     );
   });
 
-  it('leaves an import list it cannot read as it is', () => {
-    const source = `import {
+  it('reads an import list that holds a comment', () => {
+    const { content } = ts(`import {
   vestForms, // the directive array
   ROOT_FORM,
 } from 'ngx-vest-forms';
+export const imports = [vestForms];
+`);
+
+    expect(content)
+      .toBe(`import { NgxVestForms, ROOT_FORM } from 'ngx-vest-forms';
+export const imports = [NgxVestForms];
+`);
+  });
+
+  it('leaves an import in a comment as it is', () => {
+    const source = `// import { cloneDeep } from 'ngx-vest-forms';
+import { cloneDeep } from 'lodash-es';
+export const copy = cloneDeep(value);
 `;
 
-    expect(ts(source).content).toContain('// the directive array');
-    expect(ts(source).content).toContain('ROOT_FORM,');
+    expect(ts(source).content).toBe(source);
+  });
+
+  it('renames a use that is cast with as', () => {
+    expect(
+      ts(`import { ROOT_FORM_CONSTANT } from 'ngx-vest-forms';
+export const key = ROOT_FORM_CONSTANT as string;
+`).content
+    ).toBe(`import { ROOT_FORM } from 'ngx-vest-forms';
+export const key = ROOT_FORM as string;
+`);
+  });
+
+  it('keeps the local name when a class member carries it too', () => {
+    expect(
+      ts(`import { ROOT_FORM_CONSTANT } from 'ngx-vest-forms';
+
+@Component({ template: '{{ errors()[ROOT_FORM_CONSTANT] }}' })
+class Page {
+  protected readonly ROOT_FORM_CONSTANT = ROOT_FORM_CONSTANT;
+}
+`).content
+    ).toBe(`import { ROOT_FORM as ROOT_FORM_CONSTANT } from 'ngx-vest-forms';
+
+@Component({ template: '{{ errors()[ROOT_FORM_CONSTANT] }}' })
+class Page {
+  protected readonly ROOT_FORM_CONSTANT = ROOT_FORM_CONSTANT;
+}
+`);
   });
 
   it('lists the removed exports that need a decision', () => {

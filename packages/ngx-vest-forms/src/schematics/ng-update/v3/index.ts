@@ -19,8 +19,7 @@ export type MigrationContext = {
   readonly logger: { info(message: string): void; warn(message: string): void };
 };
 
-const SKIPPED_DIRECTORIES: ReadonlySet<string> = new Set([
-  'node_modules',
+const ROOT_OUTPUT_DIRECTORIES: ReadonlySet<string> = new Set([
   'dist',
   'coverage',
   'tmp',
@@ -36,7 +35,11 @@ export function migrateToV3() {
     const notes: string[] = [];
     let changed = 0;
     for (const path of sourceFiles(tree.root)) {
-      const before = tree.readText(path);
+      const before = readText(tree, path);
+      if (before === null) {
+        notes.push(`  ${path.replace(/^\//, '')} is not UTF-8 text: skipped.`);
+        continue;
+      }
       const { content, notes: found } = migrateFile(path, before);
       if (content !== before) {
         tree.overwrite(path, content);
@@ -60,14 +63,25 @@ export function migrateToV3() {
   };
 }
 
-function* sourceFiles(directory: DirEntry): Generator<string> {
+function readText(tree: MigrationTree, path: string): string | null {
+  try {
+    return tree.readText(path);
+  } catch {
+    return null;
+  }
+}
+
+function* sourceFiles(directory: DirEntry, isRoot = true): Generator<string> {
   // The path of the root directory is '/', of any other one '/a/b'.
   const prefix = directory.path.replace(/\/$/, '');
   for (const file of directory.subfiles) {
     if (MIGRATED_FILES.test(file)) yield `${prefix}/${file}`;
   }
   for (const name of directory.subdirs) {
-    if (name.startsWith('.') || SKIPPED_DIRECTORIES.has(name)) continue;
-    yield* sourceFiles(directory.dir(name));
+    if (name.startsWith('.') || name === 'node_modules') continue;
+    // Build output sits at the workspace root; deeper down, a folder with
+    // such a name is a feature of the application.
+    if (isRoot && ROOT_OUTPUT_DIRECTORIES.has(name)) continue;
+    yield* sourceFiles(directory.dir(name), false);
   }
 }

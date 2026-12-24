@@ -6,11 +6,7 @@
  * idempotent: v3 source comes back unchanged.
  */
 
-import {
-  LIBRARY_IMPORT,
-  migrateLibraryImports,
-  parseSpecifiers,
-} from './imports';
+import { importsFrom, migrateLibraryImports } from './imports';
 import {
   MANUAL_EXPORTS,
   type MigrationNote,
@@ -91,8 +87,8 @@ function typeScriptNotes(content: string): MigrationNote[] {
     }
   };
 
-  const imported = [...content.matchAll(LIBRARY_IMPORT)].flatMap(
-    (found) => parseSpecifiers(found[2] ?? '') ?? []
+  const imported = importsFrom(content, 'ngx-vest-forms').flatMap(
+    ({ specifiers }) => specifiers ?? []
   );
   for (const { name, alias } of imported) {
     const message = MANUAL_EXPORTS.get(name);

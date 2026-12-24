@@ -76,8 +76,15 @@ export function maskLiterals(source: string): string {
 
 /** True where a `/` starts a regular expression and not a division. */
 function opensRegExp(before: string): boolean {
-  const previous = before[lastCodeIndex(before, before.length - 1)];
-  return previous === undefined || '(,=:[!&|?{};'.includes(previous);
+  const code = before.trimEnd();
+  const previous = code.at(-1);
+  return (
+    previous === undefined ||
+    '(,=:[!&|?{};<>+-*%~^'.includes(previous) ||
+    /(?<![\w$.])(?:return|typeof|case|in|of|void|delete|throw|await|yield)$/.test(
+      code
+    )
+  );
 }
 
 /** Index of the `/` that closes a regular expression on this line, or -1. */
@@ -101,11 +108,12 @@ function endOfRegExp(source: string, from: number): number {
 export function replaceCode(
   source: string,
   pattern: RegExp,
-  replace: (found: RegExpMatchArray) => string
+  replace: (found: RegExpMatchArray) => string,
+  code = maskLiterals(source)
 ): string {
   let out = '';
   let index = 0;
-  for (const found of maskLiterals(source).matchAll(pattern)) {
+  for (const found of code.matchAll(pattern)) {
     out += source.slice(index, found.index) + replace(found);
     index = found.index + found[0].length;
   }
@@ -192,6 +200,9 @@ function endOfExpression(source: string, from: number): number {
     if (char === '"' || char === "'" || char === '`') {
       index = endOfString(source, index + 1, char);
       if (index === -1) return -1;
+    } else if (char === '/' && source[index + 1] === '*') {
+      index = source.indexOf('*/', index + 2) + 1;
+      if (index === 0) return -1;
     } else if (char === '{') {
       depth++;
     } else if (char === '}' && depth-- === 0) {

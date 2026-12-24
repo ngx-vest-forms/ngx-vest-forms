@@ -26,6 +26,14 @@ export const ATTRIBUTES: ReadonlyMap<string, string> = new Map([
   ['formShape', 'formContract'],
 ]);
 
+/** Attributes and inputs of the directives that match a `<form>` only. */
+export const FORM_ATTRIBUTES: ReadonlySet<string> = new Set([
+  'scVestForm',
+  'formShape',
+  'validateRootForm',
+  'validateRootFormMode',
+]);
+
 /** `exportAs` names read by a template reference such as `#f="scVestForm"`. */
 export const EXPORT_AS: ReadonlyMap<string, string> = new Map([
   ['scVestForm', 'ngxVestForm'],

@@ -2,6 +2,7 @@ import {
   ATTRIBUTES,
   ELEMENTS,
   EXPORT_AS,
+  FORM_ATTRIBUTES,
   REMOVED_ATTRIBUTES,
   type MigrationNote,
 } from './tables';
@@ -54,7 +55,7 @@ export function migrateTemplate(template: string): string {
     const [text, slash = '', name = ''] = tag;
     out += `<${slash}${ELEMENTS.get(name) ?? name}`;
     index = start + text.length;
-    [out, index] = migrateAttributes(template, index, out);
+    [out, index] = migrateAttributes(template, index, out, name);
   }
   return out + template.slice(index);
 }
@@ -62,7 +63,8 @@ export function migrateTemplate(template: string): string {
 function migrateAttributes(
   template: string,
   from: number,
-  written: string
+  written: string,
+  tag: string
 ): [string, number] {
   let out = written;
   let index = from;
@@ -101,17 +103,24 @@ function migrateAttributes(
       space = '';
       continue;
     }
-    out += space + renameAttribute(name) + renameReference(name, value ?? '');
+    out +=
+      space + renameAttribute(name, tag) + renameReference(name, value ?? '');
     space = '';
   }
   return [out + space, index];
 }
 
-function renameAttribute(name: string): string {
+/**
+ * The v2 selectors were `form[scVestForm]`, `form[validateRootForm]` and bare
+ * attributes such as `[formControlState]`. The same name on another element,
+ * or bound on one, is a property of the application's own component.
+ */
+function renameAttribute(name: string, tag: string): string {
   const bound = name.startsWith('[') && name.endsWith(']');
   const bare = bound ? name.slice(1, -1) : name;
   const renamed = ATTRIBUTES.get(bare);
   if (!renamed) return name;
+  if (FORM_ATTRIBUTES.has(bare) ? tag !== 'form' : bound) return name;
   return bound ? `[${renamed}]` : renamed;
 }
 
@@ -148,7 +157,7 @@ export function migrateStyles(styles: string): string {
   );
   return replaceCode(
     attributes,
-    /(?<![\w/-])sc-(control|form-group)-wrapper(?![\w-])/g,
+    /(?<![\w/-])(?<!url\([^)]*)sc-(control|form-group)-wrapper(?![\w-])/g,
     (found) => `ngx-${found[1]}-wrapper`
   );
 }

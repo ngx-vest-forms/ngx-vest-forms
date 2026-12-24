@@ -15,6 +15,7 @@ describe('v3 migration: text that is not code', () => {
 .icon { background: url('/img/sc-control-wrapper.svg'); }
 .icon::after { content: 'sc-control-wrapper'; }
 .logo { background: url(/img/sc-control-wrapper.svg); }
+.mark { background: url(sc-control-wrapper.svg); }
 `;
     expect(migrateStyles(styles)).toBe(styles);
   });
@@ -23,6 +24,24 @@ describe('v3 migration: text that is not code', () => {
     const source = `const example = "template: '<form scVestForm>'";\n`;
 
     expect(ts(source).content).toBe(source);
+  });
+
+  it('reads a regular expression after a keyword as a literal', () => {
+    const source = `function pattern() { return /"/; }
+const example = "template: '<form scVestForm>'";
+`;
+
+    expect(ts(source).content).toBe(source);
+  });
+
+  it('skips a comment in a template expression', () => {
+    expect(
+      ts(
+        '@Component({ template: `<sc-control-wrapper>${/* } */ name}</sc-control-wrapper>` })\nclass A {}\n'
+      ).content
+    ).toBe(
+      '@Component({ template: `<ngx-control-wrapper>${/* } */ name}</ngx-control-wrapper>` })\nclass A {}\n'
+    );
   });
 
   it('finds the end of a template that nests a literal with a brace', () => {
@@ -105,7 +124,7 @@ export const suite = create((model, field) => {
   });
 
   it('leaves an only(field) line inside a string alone', () => {
-    const source = `import { create, only, test } from 'vest';
+    const source = `import { create, test } from 'vest';
 export const suite = create((model) => {
   const text = \`
   only(field);
@@ -138,5 +157,88 @@ export const suite = create((model, field) => { only(field); });
 
     expect(content).toContain('create((model, field) => { only(field); })');
     expect(notes.map(({ line }) => line)).toEqual([3, 5]);
+  });
+
+  it('sees a use of the field after a regular expression in an arrow', () => {
+    const source = `import { create, only, test } from 'vest';
+export const suite = create((model, field) => {
+  only(field);
+  const closes = (value: string) => /[}]/.test(value);
+  test(field, 'bad', () => closes(model));
+});
+`;
+
+    expect(ts(source).content).toBe(source);
+  });
+
+  it('keeps a focus call that is the body of an else', () => {
+    const source = `import { create, only, skip, test } from 'vest';
+export const suite = create((model, field) => {
+  if (model.all) skip('a');
+  else
+    only(field);
+  test('a', 'bad', () => {});
+});
+`;
+    const { content, notes } = ts(source);
+
+    expect(content).toBe(source);
+    expect(notes.map(({ line }) => line)).toEqual([5]);
+  });
+
+  it('keeps a field that a later parameter reads', () => {
+    const source = `import { create, only } from 'vest';
+export const suite = create((model, field, other = field) => {
+  only(field);
+});
+`;
+
+    expect(ts(source).content).toBe(source);
+  });
+
+  it('reads every import from vest', () => {
+    expect(
+      ts(`import type { SuiteResult } from 'vest';
+import { only, staticSuite, test } from 'vest';
+export const suite = staticSuite((model, field) => {
+  only(field);
+  test('a', 'bad', () => {});
+});
+`).content
+    ).toBe(`import type { SuiteResult } from 'vest';
+import { create, test } from 'vest';
+export const suite = create((model) => {
+  test('a', 'bad', () => {});
+});
+`);
+  });
+
+  it('keeps the only import while a reference is left', () => {
+    const source = `import { create, only } from 'vest';
+export const suite = create((model, fields: string[]) => {
+  fields.forEach(only);
+});
+`;
+
+    expect(ts(source).content).toBe(source);
+  });
+});
+
+describe('v3 migration: attributes of other elements', () => {
+  it('leaves an input of an application component alone', () => {
+    const template =
+      '<app-child [formShape]="shape" [formControlState]="state" [validateRootForm]="on" />';
+
+    expect(migrateTemplate(template)).toBe(template);
+  });
+
+  it('renames the form inputs and the bare state attributes', () => {
+    expect(
+      migrateTemplate(
+        '<form scVestForm [formShape]="shape" validateRootForm><div formControlState></div></form>'
+      )
+    ).toBe(
+      '<form ngxVestForm [formContract]="shape" ngxValidateRootForm><div ngxControlState></div></form>'
+    );
   });
 });

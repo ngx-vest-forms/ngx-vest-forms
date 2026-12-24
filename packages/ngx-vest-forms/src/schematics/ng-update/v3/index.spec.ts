@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { migrateToV3, type MigrationTree } from './index';
 
+const BINARY = '<binary>';
+
 /** A workspace as the schematic tree of `ng update` presents it. */
 function workspace(files: Record<string, string>) {
   const directory = (path: string): MigrationTree['root'] => {
@@ -24,7 +26,10 @@ function workspace(files: Record<string, string>) {
   const logged = { info: [] as string[], warn: [] as string[] };
   const tree: MigrationTree = {
     root: directory('/'),
-    readText: (path) => files[path] ?? '',
+    readText: (path) => {
+      if (files[path] === BINARY) throw new Error('not UTF-8');
+      return files[path] ?? '';
+    },
     overwrite: (path, content) => {
       files[path] = content;
     },
@@ -83,5 +88,29 @@ describe('v3 migration: workspace', () => {
       'src/app/suite.ts:4 test.memo() is removed'
     );
     expect(logged.warn[0]).toContain('MIGRATION-v2.x-to-v3.0.0.md');
+  });
+
+  it('migrates a feature folder that is named like build output', () => {
+    const { files, tree, context } = workspace({
+      '/src/app/coverage/coverage.html': `<form scVestForm></form>`,
+    });
+
+    migrateToV3()(tree, context);
+
+    expect(files['/src/app/coverage/coverage.html']).toBe(
+      `<form ngxVestForm></form>`
+    );
+  });
+
+  it('skips a file that is not UTF-8 text and reports it', () => {
+    const { files, tree, context, logged } = workspace({
+      '/src/legacy.css': BINARY,
+      '/src/form.html': `<form scVestForm></form>`,
+    });
+
+    migrateToV3()(tree, context);
+
+    expect(files['/src/form.html']).toBe(`<form ngxVestForm></form>`);
+    expect(logged.warn[0]).toContain('src/legacy.css is not UTF-8 text');
   });
 });
