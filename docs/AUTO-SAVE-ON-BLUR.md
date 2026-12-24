@@ -24,6 +24,8 @@ type DraftFormModel = { title: string; notes: string };
 export type DraftBlurEvent = NgxFieldBlurEvent<DraftFormModel>;
 ```
 
+`value` and `formValue` hold the values that the controls hold, so a range input gives a number and a custom control gives its model value. With `updateOn: 'submit'` the control has not taken the typed value yet, and the event reads a native input or textarea instead.
+
 `field` is the control's full dotted path, including controls inside dynamic `[ngModelGroup]` bindings and custom controls whose inner input blurs.
 
 ```ts

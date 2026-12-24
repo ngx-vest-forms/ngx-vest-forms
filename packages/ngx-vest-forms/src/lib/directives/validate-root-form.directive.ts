@@ -19,6 +19,7 @@ import {
   type AbstractControl,
   type AsyncValidator,
   type AsyncValidatorFn,
+  isFormGroup,
   NG_ASYNC_VALIDATORS,
   NgForm,
   type ValidationErrors,
@@ -31,18 +32,22 @@ import {
 } from '../errors/error-catalog';
 import { scheduleMicrotask } from '../utils/destroy-scheduler';
 import { fastDeepEqual } from '../utils/equality';
-import { copyFormValue } from '../utils/form-utils';
+import { copyFormValue, overlayFormValue } from '../utils/form-utils';
 import type { ValidationOptions } from '../utils/validation-options';
 import type { NgxVestSuite } from '../utils/validation-suite';
 import {
   extractFieldErrors,
+  extractFieldWarnings,
+  FALLBACK_ERROR_MESSAGE,
   reportToErrorHandler,
   runFieldValidation,
 } from '../utils/vest-runner';
+import { setFieldWarnings } from './field-validator';
 import {
   getFormSubmittedSignal,
   isSubmitValidationPass,
 } from './form-submitted-state';
+import { FormDirective } from './form.directive';
 import { announceOnSilentRevalidation } from './revalidation-triggers';
 
 /**
@@ -52,8 +57,8 @@ import { announceOnSilentRevalidation } from './revalidation-triggers';
  */
 function rootFormInternalError(): ValidationErrors {
   return {
-    vestInternalError: 'Validation failed',
-    errors: ['Validation failed'],
+    vestInternalError: FALLBACK_ERROR_MESSAGE,
+    errors: [FALLBACK_ERROR_MESSAGE],
   };
 }
 
@@ -69,7 +74,11 @@ function rootFormInternalError(): ValidationErrors {
  *
  * ### Basic Usage
  * ```html
- * <form ngxVestForm ngxValidateRootForm [suite]="suite" (errorsChange)="errors.set($event)">
+ * <form ngxVestForm ngxValidateRootForm
+ *       [suite]="suite"
+ *       [formValue]="formValue()"
+ *       (formValueChange)="formValue.set($event)"
+ *       (errorsChange)="errors.set($event)">
  *   <!-- form fields -->
  *   @if (errors()['rootForm']) {
  *     <div role="alert">{{ errors()['rootForm'][0] }}</div>
@@ -84,6 +93,15 @@ function rootFormInternalError(): ValidationErrors {
  * ```html
  * <form ngxVestForm ngxValidateRootForm [ngxValidateRootFormMode]="'live'">
  * ```
+ *
+ * ### The model the rules get
+ * The `[formValue]` input with the current value of every control on top.
+ * Rules can read model properties that have no control, and they never see an
+ * older value than the form shows, also when `[formValue]` is not bound.
+ *
+ * ### Warnings
+ * A `warn()` test on `ROOT_FORM` leaves the form valid. Its messages are in
+ * `FormDirective.fieldWarnings()` under `ROOT_FORM`.
  *
  * ### When the Suite throws
  * The Root Form fails closed: it becomes invalid with the message
@@ -279,6 +297,19 @@ export class ValidateRootFormDirective<T>
     });
   }
 
+  /** Stores the ROOT_FORM warnings, or clears them when there are none. */
+  #setWarnings(warnings?: readonly string[]): void {
+    // Looked up here, not in a field: FormDirective injects NgForm, which
+    // injects this directive as an async validator.
+    const formDirective = this.#injector.get(FormDirective, null, {
+      self: true,
+      optional: true,
+    });
+    if (formDirective) {
+      setFieldWarnings(formDirective.fieldWarnings, ROOT_FORM, warnings);
+    }
+  }
+
   validate(control: AbstractControl): Observable<ValidationErrors | null> {
     // Skip validation only if the suite is not set. We deliberately do NOT
     // gate on `formValue()` being falsy: cross-field root-form rules (e.g.
@@ -289,6 +320,7 @@ export class ValidateRootFormDirective<T>
     }
 
     if (!this.ngxValidateRootForm()) {
+      this.#setWarnings();
       return of(null);
     }
 
@@ -296,6 +328,7 @@ export class ValidateRootFormDirective<T>
 
     // In 'submit' mode, skip validation until form is submitted
     if (mode === 'submit' && !this.#lastControl()?.submitted) {
+      this.#setWarnings();
       return of(null);
     }
 
@@ -343,22 +376,22 @@ export class ValidateRootFormDirective<T>
       return () => of(null);
     }
 
-    // Note: AsyncValidatorFn requires (control: AbstractControl) signature,
-    // but root form validation uses formValue input (typed model) instead of control.value.
-    // This is intentional - cross-field validation operates on the complete form model,
-    // not individual control values. The underscore prefix indicates intentional non-use.
-
-    return (_control: AbstractControl) => {
+    return (control: AbstractControl) => {
       const suite = this.suite();
       if (!suite) {
         return of(null);
       }
 
-      // Use the formValue input which contains the actual model data.
-      // A null/undefined model is normalised to an empty object so cross-field
-      // root-form rules still evaluate (they must run precisely when fields
-      // are missing — e.g. "at least one contact method required").
-      const mod = copyFormValue(this.formValue() ?? {}) as T;
+      // The formValue input can hold properties without a control, and it can
+      // lag behind the form (unbound, bound one-way, or not rendered yet), so
+      // the live control values go on top. A null model becomes an empty
+      // object: the rules must also run when every field is missing, e.g.
+      // "at least one contact method required".
+      const model: object = this.formValue() ?? {};
+      const mod = copyFormValue(model) as T & object;
+      if (isFormGroup(control)) {
+        overlayFormValue(mod, control);
+      }
 
       return runFieldValidation(
         suite,
@@ -368,7 +401,10 @@ export class ValidateRootFormDirective<T>
         this.#destroyRef,
         immediate
       ).pipe(
-        map((result) => extractFieldErrors(result, field)),
+        map((result) => {
+          this.#setWarnings(extractFieldWarnings(result, field));
+          return extractFieldErrors(result, field);
+        }),
         // `runFieldValidation` already applies `take(1)` and `takeUntilDestroyed`,
         // so no additional terminal operators are needed here.
         // A suite that throws fails closed, as a field validator does: data

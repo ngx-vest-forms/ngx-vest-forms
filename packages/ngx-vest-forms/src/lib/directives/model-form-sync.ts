@@ -200,7 +200,9 @@ export class ModelFormSync<T> {
         this.#lastSyncedFormValue = formValue;
         this.#lastSyncedModelValue = formValue;
 
-        if (isDevMode()) {
+        // An unbound `[formValue]` is always null. There is no consumer value
+        // to drop then, so nothing to report.
+        if (isDevMode() && (modelValue !== null || modelInputChanged)) {
           logDiagnostic(NGX_VEST_FORMS_DIAGNOSTICS.SYNC_CONFLICT_DROPPED);
         }
       }

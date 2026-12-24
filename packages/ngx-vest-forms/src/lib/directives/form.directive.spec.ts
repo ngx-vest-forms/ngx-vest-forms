@@ -2,8 +2,11 @@
 import {
   ApplicationRef,
   Component,
+  Directive,
+  ElementRef,
   ErrorHandler,
   forwardRef,
+  inject,
   signal,
   type Type,
   viewChild,
@@ -202,13 +205,18 @@ describe('FormDirective - Async Validator', () => {
     formValue = signal({ username: '' });
     // Vest 6: suite.only(field).run(model) pattern
     mockRun = vi.fn().mockReturnValue({
+      hasErrors: () => false,
       getErrors: () => ({}),
       getWarnings: () => ({}),
       isPending: () => false,
       isValid: () => true,
       then: (cb: any) =>
         Promise.resolve().then(() =>
-          cb({ getErrors: () => ({}), getWarnings: () => ({}) })
+          cb({
+            hasErrors: () => false,
+            getErrors: () => ({}),
+            getWarnings: () => ({}),
+          })
         ),
     });
     suite = signal({
@@ -724,6 +732,7 @@ describe('FormDirective - Async Validator', () => {
             return {
               isPending: () => false,
               isValid: () => true,
+              hasErrors: () => false,
               getErrors: () => ({}),
               getWarnings: () => ({}),
             };
@@ -732,6 +741,7 @@ describe('FormDirective - Async Validator', () => {
         get: () => ({
           isPending: () => false,
           isValid: () => true,
+          hasErrors: () => false,
           getErrors: () => ({}),
           getWarnings: () => ({}),
         }),
@@ -4500,5 +4510,196 @@ describe('FormDirective - validationConfig with a re-created trigger', () => {
     expect(host.vestForm().formState().errors['confirmPassword']).toEqual([
       'Passwords must match',
     ]);
+  });
+});
+
+describe('FormDirective - failed rules without a message', () => {
+  type Model = { name?: string };
+
+  async function renderWithSuite(suite: NgxVestSuite<Model>) {
+    @Component({
+      imports: [NgxVestForms],
+      template: `
+        <form
+          ngxVestForm
+          #vestForm="ngxVestForm"
+          [suite]="suite"
+          [formValue]="formValue()"
+          (formValueChange)="formValue.set($event)"
+        >
+          <input aria-label="name" name="name" [ngModel]="formValue().name" />
+        </form>
+      `,
+    })
+    class NoMessageHost {
+      readonly suite = suite;
+      readonly formValue = signal<Model>({ name: '' });
+      readonly vestForm = viewChild.required<FormDirective<Model>>('vestForm');
+    }
+    const { fixture } = await render(NoMessageHost);
+    return fixture.componentInstance.vestForm();
+  }
+
+  it.each<[string, () => NgxVestSuite<Model>]>([
+    [
+      'a test()',
+      () =>
+        create((model: Model) => {
+          vestTest('name', () => {
+            enforce(model.name).isNotBlank();
+          });
+        }),
+    ],
+    [
+      'an enforce.shape() rule',
+      () =>
+        create(
+          () => {},
+          enforce.shape({ name: enforce.isString().isNotBlank() })
+        ) as unknown as NgxVestSuite<Model>,
+    ],
+  ])('keeps the form invalid when %s fails', async (_label, createSuite) => {
+    const vestForm = await renderWithSuite(createSuite());
+
+    await expect
+      .poll(() => vestForm.formState())
+      .toMatchObject({
+        valid: false,
+        errors: { name: ['Validation failed'] },
+      });
+
+    await userEvent.type(screen.getByLabelText('name'), 'Ada');
+    await expect
+      .poll(() => vestForm.formState())
+      .toMatchObject({ valid: true, errors: {} });
+  });
+});
+
+describe('FormDirective - fieldBlur values', () => {
+  @Directive({
+    selector: 'input[ngxTestCents]',
+    providers: [
+      {
+        provide: NG_VALUE_ACCESSOR,
+        useExisting: forwardRef(() => CentsAccessor),
+        multi: true,
+      },
+    ],
+  })
+  class CentsAccessor implements ControlValueAccessor {
+    readonly #element = inject<ElementRef<HTMLInputElement>>(ElementRef);
+
+    writeValue(cents: number | null): void {
+      this.#element.nativeElement.value =
+        cents === null ? '' : String(cents / 100);
+    }
+    registerOnChange(): void {}
+    registerOnTouched(): void {}
+  }
+
+  it('reports the control values, not the raw DOM strings', async () => {
+    const events: Array<NgxFieldBlurEvent> = [];
+    @Component({
+      imports: [NgxVestForms, CentsAccessor],
+      template: `
+        <form ngxVestForm (fieldBlur)="onBlur($event)">
+          <input type="range" aria-label="volume" name="volume" [ngModel]="5" />
+          <input
+            ngxTestCents
+            aria-label="price"
+            name="price"
+            [ngModel]="1200"
+          />
+        </form>
+      `,
+    })
+    class BlurValuesHost {
+      onBlur(event: NgxFieldBlurEvent): void {
+        events.push(event);
+      }
+    }
+    await render(BlurValuesHost);
+    await whenStable();
+
+    screen.getByLabelText('volume').focus();
+    screen.getByLabelText('price').focus();
+    screen.getByLabelText('price').blur();
+
+    const formValue = { volume: 5, price: 1200 };
+    await expect
+      .poll(() => events)
+      .toMatchObject([
+        { field: 'volume', value: 5, formValue },
+        { field: 'price', value: 1200, formValue },
+      ]);
+  });
+
+  it("reads the typed text with updateOn: 'submit'", async () => {
+    const events: Array<NgxFieldBlurEvent> = [];
+    @Component({
+      imports: [NgxVestForms],
+      template: `
+        <form ngxVestForm (fieldBlur)="onBlur($event)">
+          <input
+            aria-label="name"
+            name="name"
+            [ngModel]="''"
+            [ngModelOptions]="{ updateOn: 'submit' }"
+          />
+        </form>
+      `,
+    })
+    class SubmitUpdateHost {
+      onBlur(event: NgxFieldBlurEvent): void {
+        events.push(event);
+      }
+    }
+    await render(SubmitUpdateHost);
+    await whenStable();
+
+    await userEvent.type(screen.getByLabelText('name'), 'Ada');
+    await userEvent.tab();
+
+    await expect
+      .poll(() => events)
+      .toMatchObject([{ value: 'Ada', formValue: { name: 'Ada' } }]);
+  });
+});
+
+describe('FormDirective - without [formValue]', () => {
+  it('does not report a sync conflict while the user types during slow validation', async () => {
+    const consoleWarnSpy = vi
+      .spyOn(console, 'warn')
+      .mockImplementation(() => {});
+    onTestFinished(() => {
+      consoleWarnSpy.mockRestore();
+    });
+    const suite = create((_model: { name?: string }) => {
+      vestTest('name', 'Taken', async () => {
+        await new Promise((resolve) => {
+          setTimeout(resolve, 200);
+        });
+      });
+    });
+    @Component({
+      imports: [NgxVestForms],
+      template: `
+        <form ngxVestForm [suite]="suite">
+          <input aria-label="name" name="name" [ngModel]="'a'" />
+        </form>
+      `,
+    })
+    class UnboundHost {
+      readonly suite = suite;
+    }
+    await render(UnboundHost);
+    await whenStable();
+
+    await userEvent.type(screen.getByLabelText('name'), 'bcd', {});
+    await whenStable();
+
+    expect(consoleWarnSpy).not.toHaveBeenCalledWith(
+      expect.stringContaining('[NGX-100]')
+    );
   });
 });

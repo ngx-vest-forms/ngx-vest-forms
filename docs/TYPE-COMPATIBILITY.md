@@ -53,7 +53,7 @@ export class UserFormComponent {
 
 ## Schema-typed suites
 
-Vest 6 types a suite from a schema passed as the second argument of `create()`. With `enforce.shape(...)` (or any Standard Schema), the callback receives the schema output type, `run()` takes the schema input type, and `only()`, `focus()`, `afterField()`, `getErrors()`, `hasErrors()`, and `isValid()` accept only the schema's top-level field names.
+Vest 6 types a suite from a schema passed as the second argument of `create()`. With `enforce.shape(...)`, the callback receives the schema output type, `run()` takes the schema input type, and `only()`, `focus()`, `afterField()`, `getErrors()`, `hasErrors()`, and `isValid()` accept only the schema's top-level field names.
 
 Annotating `const suite: NgxVestSuite<Model> = create(...)` widens those field names back to `string`. To keep strict field-name checking while verifying compatibility with `[suite]`, use `satisfies NgxVestSuite<Model>`:
 
@@ -82,6 +82,12 @@ signupSuite.only('email').run({ email: 'a@b.c' }); // Valid
 // @ts-expect-error 'emial' is not a field of the schema
 signupSuite.only('emial');
 ```
+
+Write a `test()` for every rule the user must see. The schema alone does not cover these cases in Vest 6.3.5:
+
+- A schema rule on a nested path, such as `address.city`, gives no result in a focused run. The form validates each field with a focused run, so the form stays valid when only that rule fails.
+- A schema rule without `.message()` makes the field invalid with the generic message `'Validation failed'`.
+- A Zod schema as the second argument of `create()` throws on invalid input. Pass a Zod schema to `[formContract]` instead.
 
 The checked union covers top-level schema keys. Nested paths such as `'address.city'` still work in `test()` and appear on `result.getErrors()`. See `apps/examples/src/app/pages/native-schema-demo/native-schema-demo.validations.ts` for a runnable example.
 

@@ -879,15 +879,17 @@ export class FormDirective<T extends Record<string, unknown>> {
   /**
    * Resets validation state for a specific field in the Vest suite.
    *
-   * This clears all accumulated errors and warnings for the given field
-   * without affecting other fields. Useful when a field's value is
-   * programmatically reset or cleared. A pending async test for the field is
+   * This drops the field's stored results without affecting other fields, then
+   * validates its current value again. Useful when a field's value is
+   * programmatically reset or cleared. The control keeps its value and its
+   * touched/dirty state, so a touched field that is still invalid shows its
+   * errors again. A pending async test for the field is
    * cancelled, so its late result cannot bring the errors back (Vest >= 6.3.4).
    *
    * **What it does:**
    * 1. Calls Vest 6's `suite.resetField(field)` to clear accumulated validation state
    * 2. Clears any stored warnings for the field
-   * 3. Resets the Angular control to clear validation errors
+   * 3. Validates the Angular control again
    *
    * **When to use:**
    * - Resetting individual field values programmatically

@@ -21,14 +21,13 @@ export function fieldBlurEvent<T>(
   }
   const { field, control, element } = resolved;
 
-  // Read the latest value directly from the DOM element when it can be
-  // trusted. Radio groups and `<select>` controls fall back to `control.value`
-  // because Angular keeps the bound control value in sync with the selected
-  // option(s), whereas raw DOM values break unchecked radios, `[ngValue]`
-  // options (such as `"0: Object"`), and `<select multiple>`. For text inputs
-  // and textareas we prefer the element value to avoid
-  // `ngModelOptions.updateOn: 'submit'` staleness.
-  const domValue = readElementValueForBlur(element);
+  // `control.value` is the value the model gets, parsed by the control's
+  // value accessor. Only with `updateOn: 'submit'` is it stale at blur time;
+  // then read the DOM element where its value can be trusted.
+  const domValue =
+    control.updateOn === 'submit'
+      ? readElementValueForBlur(element)
+      : undefined;
   const value = domValue !== undefined ? domValue : control.value;
 
   const formValue = mergeValuesAndRawValues<T>(ngForm.form);

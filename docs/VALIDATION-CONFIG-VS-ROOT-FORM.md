@@ -112,6 +112,8 @@ protected readonly errors = signal<Record<string, string[]>>({});
 - `'submit'` (default): runs `suite.only(ROOT_FORM).run(model)` only after the form is submitted.
 - `'live'`: runs on every form value change.
 
+The rules get the `[formValue]` model with the current value of every control on top, so they can read model properties that have no control. A `warn()` test on `ROOT_FORM` leaves the form valid. Read its messages from `fieldWarnings()` on the directive, under `ROOT_FORM`.
+
 ### Checking validity on submit (sync and async)
 
 With `ngxVestForm`, listen to `(submitSettled)` to decide whether to submit:

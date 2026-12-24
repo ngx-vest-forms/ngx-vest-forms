@@ -328,6 +328,9 @@ Six `@internal` helpers moved from `'ngx-vest-forms'` to `'ngx-vest-forms/intern
 - **`NgxDeepPartial<T>` allows explicit `undefined`:** Properties are typed `prop?: X | undefined`, which aligns with `exactOptionalPropertyTypes`. Type helpers that accept partial slices as `NgxDeepPartial<X>` instead of `Partial<X>`.
 - **`NgxVestSuite<T>` removes `any`:** `subscribe` returns `() => void`, `dump()` returns `unknown`, and `resume()` accepts `unknown`.
 - **A Suite that throws during Root Form validation blocks submit:** v2 kept the Root Form valid when the Suite threw for `ROOT_FORM`. v3 makes the Root Form invalid with `'Validation failed'` under `ROOT_FORM` in `formState().errors`, as a field already did, and still reports the error to `ErrorHandler`. Fix the rule that throws, usually a nested read such as `model.address.street`; see [ADR 0014](../adr/0014-root-form-rule-errors-fail-closed.md).
+- **A failed rule without a message blocks submit:** v2 treated a field as valid when its failed `test()` or schema rule had no message. v3 makes the field, or the Root Form, invalid with `'Validation failed'`. Give each rule its own message.
+- **Root-Form Rules get the live control values:** the rules run against the `[formValue]` model with the current value of every control on top. v2 used only the `[formValue]` input, so a form without that binding ran its Root-Form Rules against an empty object.
+- **`fieldBlur` reports the control's value:** `value` and `formValue` no longer hold the raw DOM string of a range input or a custom control. With `updateOn: 'submit'` the event still reads native inputs.
 
 ## 8. Key v3 additions and v4 deprecations
 

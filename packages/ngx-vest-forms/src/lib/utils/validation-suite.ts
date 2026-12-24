@@ -94,8 +94,9 @@ export type NgxSuiteRunResult = {
  *
  * This is a structural type rather than an alias of Vest's `Suite`, because
  * Vest's schema generic leaks into its `SuiteResult` and `run` types. Any
- * `create(...)` suite satisfies it, including one built on a Standard Schema
- * provider such as Zod, Valibot or `enforce.shape`.
+ * `create(...)` suite satisfies it, including one built on an
+ * `enforce.shape(...)` schema. Vest 6.3.5 throws on invalid input when the
+ * schema is a Zod schema, so pass that to `[formContract]` instead.
  *
  * Methods use method syntax, so their parameters are checked bivariantly under
  * `strictFunctionTypes`. `NgxVestSuite<SpecificModel>` is therefore assignable

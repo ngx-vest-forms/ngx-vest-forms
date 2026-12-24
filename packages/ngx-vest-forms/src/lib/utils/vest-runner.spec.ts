@@ -62,6 +62,8 @@ function createSuiteResult(
   } = {}
 ): NgxSuiteRunResult {
   const selectors = {
+    hasErrors: (field?: string) =>
+      field === undefined ? Object.keys(errors).length > 0 : field in errors,
     getErrors: ((field?: string) =>
       field !== undefined
         ? (errors[field] ?? [])
@@ -441,6 +443,15 @@ describe('vest-runner', () => {
     });
     // Warning-only field has no errors → null (warnings never block validity).
     expect(extractFieldErrors(warningsOnly, 'username')).toBeNull();
+  });
+
+  it('returns a generic error when the field failed without a message', () => {
+    const result = createSuiteResult({ username: [] });
+
+    expect(extractFieldErrors(result, 'username')).toEqual({
+      errors: ['Validation failed'],
+    });
+    expect(extractFieldErrors(result, 'email')).toBeNull();
   });
 
   it('extractFieldWarnings still surfaces warnings as a separate source', () => {

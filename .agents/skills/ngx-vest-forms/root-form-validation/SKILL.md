@@ -63,6 +63,8 @@ export const contactSuite: NgxVestSuite<Contact> = create((model) => {
 
 Expose `ROOT_FORM` to the template as a component field (`protected readonly ROOT_FORM = ROOT_FORM;`).
 
+The rules get the `[formValue]` model with the current control values on top, so they can read model properties that have no control. A `warn()` test on `ROOT_FORM` leaves the form valid; read its messages from the directive's `fieldWarnings()` under `ROOT_FORM`.
+
 `ROOT_FORM` tests share the suite's state with field tests, so test files reset shared suites the same way ([`../core/references/testing-vest-6.md`](../core/references/testing-vest-6.md)).
 
 ## References

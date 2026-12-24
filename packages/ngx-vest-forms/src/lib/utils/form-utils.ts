@@ -232,6 +232,29 @@ export function mergeValuesAndRawValues<T>(form: FormGroup): T {
   return copyFormValue(form.getRawValue()) as T;
 }
 
+/**
+ * @internal
+ * Writes the current value of every leaf control below `form`, disabled ones
+ * included, into `model` at the control's path. Properties of `model` without
+ * a control stay as they are.
+ *
+ * `model` must be a copy the caller owns. Plain objects and arrays from a
+ * control are copied too.
+ */
+export function overlayFormValue(model: object, form: FormGroup): void {
+  const visit = (container: FormContainer, prefix: string): void => {
+    for (const [key, child] of getChildEntries(container)) {
+      const path = `${prefix}${key}`;
+      if (isFormGroup(child) || isFormArray(child)) {
+        visit(child, `${path}.`);
+      } else {
+        setValueAtPath(model, path, copyFormValue(child.value));
+      }
+    }
+  };
+  visit(form, '');
+}
+
 function getStringArrayError(
   errors: ValidationErrors | null,
   key: string
