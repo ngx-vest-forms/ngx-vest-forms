@@ -10,7 +10,7 @@
         "args": ["--max-warnings=346"]
       }
     },
-    "build": {
+    "build-package": {
       "executor": "@angular/build:ng-packagr",
       "options": {
         "project": "packages/ngx-vest-forms/ng-package.json"
@@ -22,6 +22,23 @@
         "development": {
           "tsConfig": "packages/ngx-vest-forms/tsconfig.lib.json"
         }
+      },
+      "defaultConfiguration": "production",
+      "outputs": ["{workspaceRoot}/dist/ngx-vest-forms"],
+      "cache": true,
+      "dependsOn": ["^build"],
+      "inputs": ["production", "^production"]
+    },
+    "build": {
+      "executor": "nx:run-commands",
+      "dependsOn": ["build-package"],
+      "options": {
+        "command": "tsc -p packages/ngx-vest-forms/tsconfig.schematics.json",
+        "cwd": "{workspaceRoot}"
+      },
+      "configurations": {
+        "production": {},
+        "development": {}
       },
       "defaultConfiguration": "production",
       "outputs": ["{workspaceRoot}/dist/ngx-vest-forms"]

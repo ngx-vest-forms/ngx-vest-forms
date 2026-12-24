@@ -137,18 +137,19 @@ try {
     'index.html',
     '<!doctype html><html><head><base href="/"></head><body><app-root></app-root></body></html>'
   );
+  // v2 source. The packaged `ng update` migration must turn it into the v3
+  // source that the build, the type check and the server render below accept.
   write(
     'app.ts',
     `
     import { Component } from '@angular/core';
-    import { NgxVestForms } from 'ngx-vest-forms';
-    import { fastDeepEqual } from 'ngx-vest-forms/internal';
+    import { fastDeepEqual, ROOT_FORM_CONSTANT, vestForms } from 'ngx-vest-forms';
     @Component({
       selector: 'app-root',
-      imports: [NgxVestForms],
-      template: '<form ngxVestForm><ngx-control-wrapper><input name="email" [ngModel]="email"></ngx-control-wrapper></form>'
+      imports: [vestForms],
+      template: '<form scVestForm><sc-control-wrapper><input name="email" [ngModel]="email"></sc-control-wrapper></form>'
     })
-    export class App { email = fastDeepEqual({}, {}) ? 'consumer@example.org' : ''; }
+    export class App { email = fastDeepEqual({}, {}) ? 'consumer@example.org' : ROOT_FORM_CONSTANT; }
   `
   );
   write(
@@ -172,6 +173,20 @@ try {
     );
     if (!/<ngx-control-wrapper[^>]*>.*<input[^>]*name="email"/s.test(html)) throw Error(html);
   `
+  );
+  run(
+    'pnpm',
+    'exec',
+    'ng',
+    'update',
+    'ngx-vest-forms',
+    '--migrate-only',
+    '--from=2.7.0',
+    '--to=3.0.0'
+  );
+  assert.match(
+    read(join(cwd, 'app.ts')),
+    /<form ngxVestForm><ngx-control-wrapper>/
   );
   run('pnpm', 'exec', 'ng', 'build');
   run('pnpm', 'exec', 'ngc', '-p', 'tsconfig.json');

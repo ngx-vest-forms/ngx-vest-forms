@@ -1,0 +1,10 @@
+{
+  "$schema": "../../../../node_modules/@angular-devkit/schematics/collection-schema.json",
+  "schematics": {
+    "migration-v3": {
+      "version": "3.0.0-beta.0",
+      "description": "Rewrites ngx-vest-forms v2 selectors, exports and Vest 5 suite callbacks to v3, and lists the sites that need a manual change.",
+      "factory": "./ng-update/v3/index#migrateToV3"
+    }
+  }
+}
