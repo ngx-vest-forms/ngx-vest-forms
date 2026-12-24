@@ -111,7 +111,8 @@ function typeScriptNotes(content: string): MigrationNote[] {
   }
   if (imported.length > 0) {
     add(
-      /['"`][\w$.]*\[\d+\][\w$.[\]]*['"`]/g,
+      // One path, or a list of paths such as 'name, contacts[0].label'.
+      /['"`][\w$., ]*[\w$]\[\d+\][\w$.,[\] ]*['"`]/g,
       'Reported paths use dots for array indices: users[0].name is now users.0.name.'
     );
   }

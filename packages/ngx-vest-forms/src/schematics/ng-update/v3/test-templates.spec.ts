@@ -68,4 +68,19 @@ render('<sc-control-wrapper></sc-control-wrapper>');
       { line: 1, message: '[formShape] is removed: bind [formContract].' },
     ]);
   });
+
+  it('lists a bracket path inside a list of paths', () => {
+    expect(
+      ts(`import { NgxVestForms } from 'ngx-vest-forms';
+expect(keys).toBe('address.street, contacts[0].label, email');
+const first = items[0];
+`).notes
+    ).toEqual([
+      {
+        line: 2,
+        message:
+          'Reported paths use dots for array indices: users[0].name is now users.0.name.',
+      },
+    ]);
+  });
 });

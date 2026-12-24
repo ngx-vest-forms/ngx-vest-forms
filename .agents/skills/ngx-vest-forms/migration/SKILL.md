@@ -33,7 +33,7 @@ Done when the app builds on Angular 22 with ngx-vest-forms still on v2 and its t
 | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Angular CLI              | `ng update ngx-vest-forms@beta` (use `ngx-vest-forms@3` once 3.0.0 is stable). It raises `vest` to 6 and runs the migration.                                  |
 | Nx                       | `nx migrate ngx-vest-forms@beta`, then install with `vest@^6.3.4` added (`nx migrate` leaves a peer dependency as it is), then `nx migrate --run-migrations`. |
-| v3 was installed by hand | `ng update ngx-vest-forms --migrate-only --from=2.7.0 --to=3.0.0`                                                                                             |
+| v3 was installed by hand | Install `vest@^6.3.4` when `package.json` still has vest 5, commit the install, then `ng update ngx-vest-forms --migrate-only --from=2.7.0 --to=3.0.0`.      |
 
 The migration reads `.ts`, `.html`, `.css` and `.scss` files in the whole workspace. It changes text and runs no type-check. A second run changes nothing and prints the worklist again, so re-run the `--migrate-only` command whenever you need the list.
 
@@ -41,7 +41,7 @@ Every `ng update` run wants a clean tree, the first one after step 2 and each re
 
 `@standard-schema/spec` installs with ngx-vest-forms as a regular dependency; leave it out of the app's `package.json`. `@angular/common` is no longer a peer.
 
-Done when `package.json` has ngx-vest-forms 3 and vest 6, and you hold the worklist. When the user wants commits, commit the migration's rewrite on its own, so that the manual changes read as a separate diff.
+Done when `package.json` has ngx-vest-forms 3 and vest 6, and you hold the worklist. When the user wants commits, make two: the migration's rewrite on its own here, and your manual changes after step 8, so that each reads as a separate diff.
 
 ## 4. Clear the worklist
 
@@ -56,7 +56,9 @@ Take each entry of the worklist and make the change it names. The entry gives th
 | `ngxModel and ngxModelGroup are removed`                           | [Selectors](#selectors)                                                                                          |
 | `The sc- selectors …`, `The sc names …`                            | [Selectors](#selectors). These sit in strings the migration leaves alone: inline `styles`, a selector in a test. |
 
-Done when a fresh `--migrate-only` run prints no worklist, or every entry it still prints is one you can justify to the user.
+A `validateShape()` call next to a form that already binds the shape to `[formContract]` has no v3 form: delete the call. Delete a comment that describes the removed `only(field)` call as well.
+
+Done when a fresh `--migrate-only` run prints no worklist, or every entry it still prints is one you can justify to the user. The `getAllFormErrors()` entry stays after the fix, because the migration lists every call.
 
 ## 5. Take the inventory
 
@@ -68,17 +70,17 @@ grep -rnE --include='*.ts' --include='*.html' --include='*.css' --include='*.scs
   -e '\bvalidateRootForm(Mode)?\b|\bform(ControlState|ErrorDisplay|ErrorControl)\b|\bngxModel(Group)?\b' \
   -e '\b(vestForms|ROOT_FORM_CONSTANT|DeepPartial|DeepRequired|NgxTypedVestSuite|(Ngx)?FormCompatibleDeepRequired|cloneDeep|validateShape|SC_ERROR_DISPLAY_MODE_TOKEN|ScErrorDisplayMode)\b' \
   -e '\b(fastDeepEqual|shallowEqual|parseFieldPath|getFormControlField|getFormGroupField|mergeValuesAndRawValues)\b' \
-  -e '\bformShape\b|\bstaticSuite\b|\bpromisify\b|\btest\.memo\b|\bonly\(' \
-  -e "['\"][A-Za-z0-9_.]*\[[0-9]+\]"
+  -e '\bformShape\b|\bstaticSuite\b|\bpromisify\b|\btest\.memo\b|(^|[^.[:alnum:]_])only\(' \
+  -e "['\"][A-Za-z0-9_., ]*\[[0-9]+\]"
 ```
 
-Expected hits after the migration: the six internal helpers imported from `'ngx-vest-forms/internal'`, an import that kept its v2 name through an alias (`ROOT_FORM as ROOT_FORM_CONSTANT`, `setValueAtPath as set`), and the app's own `only(` outside a suite. Also list every call to `getAllFormErrors`, which the regex cannot tell from v3 code.
+Expected hits after the migration: the six internal helpers imported from `'ngx-vest-forms/internal'`, an import that kept its v2 name through an alias (`ROOT_FORM as ROOT_FORM_CONSTANT`, `setValueAtPath as set`), a v2 name in a comment or a test title, and the app's own `only(` outside a suite. Also list every call to `getAllFormErrors`, which the regex cannot tell from v3 code.
 
 Done when every hit is changed or is one of the expected hits.
 
 ## 6. Build until it compiles
 
-Run the project's type-check or build and fix each error. The compiler finds what the migration and the inventory cannot see:
+Compile the app and its tests, and fix each error. The app build skips spec files and components that no route loads, and `tsc` alone skips templates, so run the build and then the test target (`ng test`, or the project's script) until both compile. The compiler finds what the migration and the inventory cannot see:
 
 | Error                                                 | Cause                                                      | Fix                                                                                                              |
 | ----------------------------------------------------- | ---------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
@@ -86,23 +88,26 @@ Run the project's type-check or build and fix each error. The compiler finds wha
 | TS1320 on `await suite.run(model)`, or no `runStatic` | the suite is annotated `: NgxVestSuite<Model>`             | declare it `create((model: Model) => { … }) satisfies NgxVestSuite<Model>`; drop that return type from a factory |
 | TS2722 and TS4111 on `enforce(x).isNotBlank()`        | `x` is a number; Vest 6 types `enforce` by its value       | `enforce(String(model.age ?? '')).isNotBlank()`                                                                  |
 | a path is not assignable in `[validationConfig]`      | the config is checked against the model                    | [`validationConfig`](#validationconfig)                                                                          |
-| `.done` or `promisify` does not exist                 | removed in Vest 6                                          | `const result = await suite.run(model)`                                                                          |
-| an unused import                                      | the migration removed the last use                         | delete it, or run the project's linter with its fix option                                                       |
+| TS2349 on `promisify(suite)`, or no `.done`           | removed in Vest 6                                          | `const result = await suite.run(model)`                                                                          |
+| an unused import (linter, or `noUnusedLocals`)        | the migration removed the last use                         | delete it; when the project reports neither, read the import lines of the migration's diff                       |
 
-Done when the build passes.
+Done when the app and the tests compile.
 
 ## 7. Review the behavior changes
 
-These compile unchanged. Search for each site the app has, and change it or tell the user why it holds:
+These compile unchanged. Search for each site the app has. Remove a workaround that v3 makes dead, and tell the user about every other site: a change to when a handler runs or what it decides is theirs to make.
 
 - **Model writes emit form events.** `ngForm.form.valueChanges`, `statusChanges` and `events` now fire when `[formValue]` changes, as well as on user input. A subscriber that writes back to the model or starts a request needs a guard, such as a comparison against the last value it handled. Grep for `valueChanges`, `statusChanges` and `.events` on the form.
-- **Submit-mode root validation runs before `(ngSubmit)`.** Handlers that worked around a late `ROOT_FORM` error can drop the workaround. With async tests, move the submit decision to `(submitSettled)`.
+- **Submit-mode root validation runs before `(ngSubmit)`.** Handlers that worked around a late `ROOT_FORM` error can drop the workaround. With async tests the submit decision belongs in `(submitSettled)`; a handler that decides in `(ngSubmit)` while a check is pending is a site to report.
 - **A Suite that throws for `ROOT_FORM` blocks submit.** The Root Form becomes invalid with `'Validation failed'` under `ROOT_FORM`, as a field already did; v2 kept it valid. Fix the rule that throws, usually a nested read such as `model.address.street`.
 - **A `create()` suite keeps its result between runs.** `staticSuite` did not. A suite shared by several tests needs `beforeEach(() => suite.reset())`; see [`../core/references/testing-vest-6.md`](../core/references/testing-vest-6.md).
 - **ARIA on custom widgets.** Wrappers in `all-controls` mode now stamp `aria-invalid`/`aria-describedby` on elements with a form-widget role (`combobox`, `radiogroup`, `slider`, `switch`, …). Remove manual `aria-invalid` workarounds on such widgets.
 - **Wrapper message ids** include a non-default `APP_ID` (`ngx-control-wrapper-<APP_ID>-0-error`). Update CSS selectors and tests that match the old ids; in tests, prefer matching by role or text.
 
-Done when each of the six has a search result and a decision.
+- **Messages stay while an async check is pending.** `errors()`, `warnings()` and the wrappers keep the last settled result until the re-check settles. A test that expects an error to vanish on the next keystroke waits for the check instead.
+- **`objectToArray(obj, keys)` converts only the listed keys.** Add a key that v2 converted without being listed.
+
+Done when each of the eight has a search result and a decision.
 
 ## 8. Verify and report
 

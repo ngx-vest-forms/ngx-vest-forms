@@ -71,7 +71,7 @@ export const INTERNAL_EXPORTS: ReadonlySet<string> = new Set([
 export const MANUAL_EXPORTS: ReadonlyMap<string, string> = new Map([
   [
     'validateShape',
-    'validateShape() is removed: bind the shape to [formContract], or wrap it with toFormContract(shape).',
+    'validateShape() is removed: bind the shape to [formContract] and delete the call, or wrap the shape with toFormContract(shape).',
   ],
   [
     'FormCompatibleDeepRequired',
