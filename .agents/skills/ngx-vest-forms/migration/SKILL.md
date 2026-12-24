@@ -19,6 +19,8 @@ In an Nx workspace run `nx migrate ngx-vest-forms@beta`, install with `vest@^6.3
 
 The migration does the mechanical part of steps 3 to 6 and prints the sites it leaves, each with file and line. Keep that list. Steps 3 to 6 then only need a check against the inventory, plus the items the list names.
 
+Commit before you run it: `ng update` stops on uncommitted changes. The migration changes text and does not type-check, and a second run changes nothing and prints the list again. It does not rewrite a template string in a test (`render('<form scVestForm>')`), `export { … } from 'ngx-vest-forms'`, `import * as`, or a bound attribute outside a `<form>` such as `[formControlState]="x"`. The guide's "Known limits" and "Troubleshooting" tables have the full list.
+
 `@standard-schema/spec` is a regular dependency of ngx-vest-forms and installs with it; do not add it to the app. `@angular/common` is no longer a peer.
 
 ## 2. Take the inventory

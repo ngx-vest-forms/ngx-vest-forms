@@ -60,6 +60,49 @@ ng update ngx-vest-forms --migrate-only --from=2.7.0 --to=3.0.0
 
 The migration leaves these to you and lists each site: `test.memo`, `promisify`, `validateShape`, `getAllFormErrors`, `FormCompatibleDeepRequired`, a bound `[ngxModel]`, a path with a bracket index such as `'users[0].name'`, and an `only(field)` call that it cannot remove because the callback still reads `field`. It does not list a direct suite call (`suite(model, field)`), a numeric `isNotBlank` or an untyped `validationConfig`; the compiler reports those. Run your formatter and linter afterwards: the migration can leave an import that is no longer used.
 
+### Before you run it
+
+- Commit your work first. `ng update` stops when the repository has uncommitted changes, and a clean tree lets you read the migration as one diff and revert it with `git restore .`.
+- The migration reads `.ts`, `.html`, `.css` and `.scss` files in the whole workspace, every project included. It skips `node_modules`, folders whose name starts with a dot, and `dist`, `coverage` and `tmp` at the workspace root.
+- It changes text and does not type-check. The build after the migration is the check.
+- You can run it again. A second run changes nothing and prints the list of manual sites again.
+- It adds no dependency to your project.
+
+### What to check in the diff
+
+- An import can keep its v2 name through an alias. `set` is always imported as `setValueAtPath as set`. A renamed export such as `ROOT_FORM_CONSTANT` becomes `ROOT_FORM as ROOT_FORM_CONSTANT` when the file also has a class member, an object key or a property with that name, because renaming those would change your own code. Rename by hand when you want the v3 name everywhere.
+- In a template, `scVestForm`, `[formShape]`, `validateRootForm` and `validateRootFormMode` are renamed on a `<form>` element only. The other attributes are renamed on any element, but only in their plain form: `formControlState` yes, `[formControlState]="x"` no, because the bound form can be an input of your own component.
+- `only(field)` is removed only when `only` comes from `'vest'` and the callback is passed straight to `staticSuite(...)` or `create(...)`. A callback that is declared elsewhere and passed by name stays as it is and is listed.
+- An inline template is the string after `template:` in a `.ts` file. An `sc-` name in any other string of a `.ts` file, such as an inline `styles` entry or a template passed to `render()` in a test, is not rewritten. The migration lists each one.
+
+### Known limits
+
+The migration does not rewrite these. Find them with the build, or with the inventory command in the [`migration` skill](../../.agents/skills/ngx-vest-forms/migration/SKILL.md).
+
+| Not migrated | Do this |
+| --- | --- |
+| An `sc-` name in a string that is not a component `template`: inline `styles`, or a template passed to `render()` or `TestBed.overrideTemplate()` in a test | Listed. Rename by hand |
+| Another v2 name in such a string, such as `scVestForm` or `[formShape]` in a test template | Not listed. Rename by hand |
+| `export { vestForms } from 'ngx-vest-forms'` and `import * as vf from 'ngx-vest-forms'` | Rename the export, or the `vf.` member, by hand |
+| `bind-formShape="..."`, an unquoted `#f=scVestForm`, and `class="sc-control-wrapper"` in your own markup | Rename by hand |
+| A shorthand property `{ ROOT_FORM_CONSTANT }` | The migration renames it to `{ ROOT_FORM }`, key included. Write `{ ROOT_FORM_CONSTANT: ROOT_FORM }` when the key must stay |
+| A local variable named `only` or `create` in a file that also imports that name from `'vest'` | The migration treats it as Vest's. Check that file in the diff |
+| `ROOT_FORM` and `ROOT_FORM_CONSTANT` imported in two statements of one file | The result imports `ROOT_FORM` twice. Delete one |
+| `test.memo` or `promisify` imported under another name | Not listed. The compiler reports it |
+
+### Troubleshooting
+
+| Symptom | Cause and remedy |
+| --- | --- |
+| `ng update` reports that the repository is not clean | Commit or stash your changes, then run it again |
+| `ng update ngx-vest-forms` updates nothing and prints no migration output | v3 is already installed, so there is no version step to migrate. Run the `--migrate-only` command above |
+| `ng update` stops on an incompatible peer dependency | The application is not on Angular 22 yet. Finish step 1 first |
+| After `nx migrate`, `package.json` still has `vest` 5 | `nx migrate` does not update a peer dependency. Install `vest@^6.3.4` |
+| The list of manual sites scrolled out of the terminal | Run the `--migrate-only` command again. It changes nothing more and prints the list |
+| A file is reported as "not UTF-8 text: skipped" | Convert the file to UTF-8, or migrate it by hand |
+| The build fails with TS2349, TS1320, TS2722 or TS4111 | The compiler reports these, the migration does not. See [section 1](#1-rewrite-vest-5-suites-to-vest-6-model-only-callbacks) |
+| The migration changed a file that it should have left alone | Revert that file with `git restore <file>` and [open an issue](https://github.com/ngx-vest-forms/ngx-vest-forms/issues) with the input |
+
 ## 1. Rewrite Vest 5 suites to Vest 6 model-only callbacks
 
 In v2, the directive called `suite(model, field)` and the suite callback had to call `only(field)` unconditionally. In v3, the directive focuses the field at the call site via `suite.only(field).run(model)`, so the callback takes only `model` and must not call `only()`.
