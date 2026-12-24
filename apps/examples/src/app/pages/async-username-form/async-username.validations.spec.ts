@@ -128,30 +128,53 @@ describe('Async Username Validations', () => {
       expect(result.isValid('username')).toBe(false);
     });
 
-    it('does not call the service again for a repeated username (memo)', async () => {
+    it('does not call the service when another field is validated', async () => {
       const first = suite.only('username').run({ username: 'alice' });
       service.respond('alice', false);
       await waitForSuiteResult(first);
 
       const { result: second } = await waitForSuiteResult(
-        suite.only('username').run({ username: 'alice', displayName: 'Alice' })
+        suite
+          .only('displayName')
+          .run({ username: 'alice', displayName: 'Alice' })
       );
 
       expect(service.callsFor('alice')).toBe(1);
       expect(second.hasErrors('username')).toBe(false);
     });
 
-    it('keeps reporting a taken username on a repeated run without a new request', async () => {
+    it('keeps reporting a taken username while another field is validated', async () => {
       const first = suite.only('username').run({ username: 'admin' });
       service.respond('admin', true);
       await waitForSuiteResult(first);
 
       const { result: second } = await waitForSuiteResult(
-        suite.only('username').run({ username: 'admin' })
+        suite.only('displayName').run({ username: 'admin', displayName: 'A' })
       );
 
       expect(service.callsFor('admin')).toBe(1);
       expect(second.getErrors('username')).toContain(
+        'Username is already taken'
+      );
+    });
+
+    // A username can be in the model before its field is validated: an edit
+    // form, or a value written by code. The run of another field must not
+    // settle the availability check for it.
+    it('checks a username that another field saw first', async () => {
+      await waitForSuiteResult(
+        suite.only('displayName').run({ username: 'admin', displayName: 'A' })
+      );
+      expect(service.callsFor('admin')).toBe(0);
+
+      const run = suite
+        .only('username')
+        .run({ username: 'admin', displayName: 'A' });
+      service.respond('admin', true);
+      const { result } = await waitForSuiteResult(run);
+
+      expect(service.callsFor('admin')).toBe(1);
+      expect(result.getErrors('username')).toContain(
         'Username is already taken'
       );
     });

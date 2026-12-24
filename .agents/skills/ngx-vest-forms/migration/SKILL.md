@@ -180,7 +180,7 @@ const suite: NgxVestSuite<Model> = create((model) => {
 - ✓ Drop the `field` parameter and the `only(field)` call. The migration does both when `only` comes from `'vest'`, the callback is passed straight to `staticSuite(...)` or `create(...)`, and nothing else reads `field`.
 - `suite(model, 'email')` → `suite.only('email').run(model)`, and `suite(model)` → `suite.run(model)`.
 - `suite(model).done(cb)` and `promisify(suite)(model)` → `const result = await suite.run(model)`.
-- `test.memo(name, msg, fn, deps)` → `memo(() => { test(name, msg, fn); }, deps)` with `import { memo } from 'vest/memo'`.
+- `test.memo(name, msg, fn, deps)` → a plain `test(name, msg, fn)`. Keep `memo()` from `'vest/memo'` out of a suite the form runs: a run of another field skips the test, `memo()` caches that skip for the dependency values, and the check then never runs for that value. Tell the user that the check now runs each time its field is validated; a cache belongs in the service that makes the request.
 - Async tests: pass the `signal` from the test context into `fetch` (or `takeUntil(fromEvent(signal, 'abort'))` for RxJS) so stale requests are cancelled.
 
 For Vest changes beyond these (enforce rules, `group`, `each`, result access), use the `vestjs` skill.

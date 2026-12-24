@@ -187,7 +187,7 @@ export class AddressFormComponent {
 ### Getting started
 
 - [Complete example](./docs/COMPLETE-EXAMPLE.md) - Step-by-step form setup, contract diagnostics, and derived feedback signals
-- [Composable validations](./docs/COMPOSABLE-VALIDATIONS.md) - Reusable Vest 6 validation helpers, `memo()`, async `AbortSignal`, and `validationFocus`
+- [Composable validations](./docs/COMPOSABLE-VALIDATIONS.md) - Reusable Vest 6 validation helpers, remote checks with `AbortSignal`, and `validationFocus`
 
 ### Validation and form lifecycle
 

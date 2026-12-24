@@ -22,9 +22,11 @@ first, the network last, every stale request cancelled.
   `skipWhen((res) => res.hasErrors('username'), …)`, so the endpoint is only
   hit once the username has no sync errors. The condition reads the result
   instead of repeating the rules.
-- The async test wrapped in `vest/memo` keyed on `[username]` so it does not
-  re-run when other fields change, and aborted via
-  `takeUntil(fromEvent(signal, 'abort'))` when the username changes mid-flight.
+- The async test aborted via `takeUntil(fromEvent(signal, 'abort'))` when the
+  username changes mid-flight. The form validates one field per run, so the
+  check does not repeat when other fields change. The test is not wrapped in
+  `vest/memo`: a run of another field would cache a skipped check for the
+  username.
 - A field-level debounce (`[validationOptions]` with
   `NGX_VALIDATION_DEBOUNCE_PRESETS.async`, 500ms), so the endpoint is called
   once typing pauses instead of on every keystroke.
@@ -40,18 +42,18 @@ first, the network last, every stale request cancelled.
 `NgxVestForms`, `FormDirective`, `provideFormContract`,
 `createFormFeedbackSignals`, `createDebouncedPendingState`, `NGX_PENDING_LABEL`,
 `NGX_VALIDATION_DEBOUNCE_PRESETS`, `ValidationOptions`, `NgxVestSuite`,
-`NgxDeepPartial`, `NgxDeepRequired`. Vest comes from `vest` and `vest/memo`.
+`NgxDeepPartial`, `NgxDeepRequired`. Vest comes from `vest`.
 
 ## Key files
 
-| File | Responsibility |
-| --- | --- |
-| `async-username.page.ts` / `.html` | Page shell: state, submit outcome, reset |
+| File                               | Responsibility                                                     |
+| ---------------------------------- | ------------------------------------------------------------------ |
+| `async-username.page.ts` / `.html` | Page shell: state, submit outcome, reset                           |
 | `async-username.form.ts` / `.html` | Form body: `<form ngxVestForm>`, `NGX_PENDING_LABEL`, pending hint |
-| `async-username.validations.ts` | Suite factory (testable in isolation) |
-| `username-availability.service.ts` | HttpClient wrapper → `Observable<boolean>` |
-| `async-username.model.ts` | Model + contract |
-| `async-username.content.ts` | "What this demonstrates / learn" cards |
+| `async-username.validations.ts`    | Suite factory (testable in isolation)                              |
+| `username-availability.service.ts` | HttpClient wrapper → `Observable<boolean>`                         |
+| `async-username.model.ts`          | Model + contract                                                   |
+| `async-username.content.ts`        | "What this demonstrates / learn" cards                             |
 
 ## Behavior
 

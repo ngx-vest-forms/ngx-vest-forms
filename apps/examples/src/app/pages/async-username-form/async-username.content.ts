@@ -7,7 +7,7 @@ export const asyncUsernameContent = defineExampleContent({
     points: [
       'An async Vest test that validates a username against a remote endpoint',
       'Cheap synchronous rules (required, length, pattern) gating the network call via skipWhen',
-      'vest/memo keying the async test on the username so it only re-runs when the value changes',
+      'One field per validation run, so the remote check does not repeat while other fields change',
       'Aborting the in-flight request through the Vest-provided AbortSignal when the user keeps typing',
       'Pending state surfaced calmly inline and kept separate from submission state',
       'Submits that land while the check is in flight wait for validation to settle instead of being dropped',
@@ -20,7 +20,7 @@ export const asyncUsernameContent = defineExampleContent({
         title: 'The async validation pattern',
         points: [
           'How skipWhen with res.hasErrors() skips the remote check while a sync rule fails, without repeating the rules',
-          'Why memo([username]) prevents redundant requests as other fields change',
+          'Why the check does not repeat as other fields change, and why memo() from vest/memo does not belong around it',
           'How takeUntil(fromEvent(signal, "abort")) cancels a stale request on new input',
         ],
       },

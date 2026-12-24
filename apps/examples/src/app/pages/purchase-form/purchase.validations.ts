@@ -5,7 +5,6 @@ import {
 } from 'ngx-vest-forms';
 import { fromEvent, lastValueFrom, takeUntil } from 'rxjs';
 import { create, enforce, omitWhen, test, warn } from 'vest';
-import { memo } from 'vest/memo';
 import { addressValidations } from '../../shared/validations/address.validations';
 import { phonenumberValidations } from '../../shared/validations/phonenumber.validations';
 import type { PurchaseFormModel } from './purchase-form.model';
@@ -28,17 +27,15 @@ export const createPurchaseValidationSuite = (
       });
 
       omitWhen(!model.userId || (model.userId as string).trim() === '', () => {
-        memo(() => {
-          test('userId', 'userId is already taken', async ({ signal }) => {
-            const exists = await lastValueFrom(
-              swapiService
-                .userIdExists(model.userId as string)
-                .pipe(takeUntil(fromEvent(signal, 'abort')))
-            );
+        test('userId', 'userId is already taken', async ({ signal }) => {
+          const exists = await lastValueFrom(
+            swapiService
+              .userIdExists(model.userId as string)
+              .pipe(takeUntil(fromEvent(signal, 'abort')))
+          );
 
-            enforce(exists).isFalsy();
-          });
-        }, [model.userId]);
+          enforce(exists).isFalsy();
+        });
       });
 
       test('firstName', 'First name is required', () => {

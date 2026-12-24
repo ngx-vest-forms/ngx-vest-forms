@@ -14,13 +14,12 @@ Build in this order; the test is done when every step is present:
 1. A synchronous test for the same field first, so the cheap rule fails before any request.
 2. The async test inside `skipWhen((result) => result.hasErrors(field), ...)`, so it waits until the synchronous rules pass.
 3. `async ({ signal }) => { ... }` as the test body, with `signal` passed to the request. Vest aborts the signal when the same test runs again, which cancels the stale request.
-4. A request limiter when the field fires often: `debounce` for bursts of input, `memo` for values that repeat. Neither one cancels a request, so step 3 stays.
+4. A request limiter when the field fires often: `debounce` for bursts of input. It does not cancel a request, so step 3 stays.
 5. Pending UI from `result.isPending(field)`.
 
 ```ts
 import { create, enforce, skipWhen, test, warn } from 'vest';
 import debounce from 'vest/debounce';
-import { memo } from 'vest/memo';
 
 type Signup = { username?: string; password?: string };
 
@@ -32,19 +31,17 @@ export const signupSuite = create((data: Signup) => {
   skipWhen(
     (result) => result.hasErrors('username'),
     () => {
-      memo(() => {
-        test(
-          'username',
-          'Username is already taken',
-          debounce(async ({ signal }) => {
-            const response = await fetch(
-              `/api/users/${encodeURIComponent(data.username ?? '')}`,
-              { signal }
-            );
-            enforce(response.status).equals(404);
-          }, 300)
-        );
-      }, [data.username]);
+      test(
+        'username',
+        'Username is already taken',
+        debounce(async ({ signal }) => {
+          const response = await fetch(
+            `/api/users/${encodeURIComponent(data.username ?? '')}`,
+            { signal }
+          );
+          enforce(response.status).equals(404);
+        }, 300)
+      );
     }
   );
 
@@ -62,7 +59,7 @@ export const signupSuite = create((data: Signup) => {
 | `debounce(testBody, delayMs)`              | `import debounce from 'vest/debounce'` | waits for a pause in the runs and executes only the latest. A debounced test is pending even when its body is synchronous, on every run; the Vest docs prefer a debounce in the UI event handler. |
 | `memo(callback, deps, { cacheSize, ttl })` | `import { memo } from 'vest/memo'`     | reuses the tests and results of a dependency list it has seen. List every input that changes the outcome. `ttl` is in milliseconds.                                                               |
 
-Skip `memo` when the answer must be fresh on every run.
+Use `memo` only in a suite that always runs whole, and skip it when the answer must be fresh on every run. In a suite that runs focused (`suite.only(field).run(data)`, which is every suite that ngx-vest-forms runs), a run of another field skips the test inside `memo`, and `memo` stores that skip under the dependency values. Every later run with the same values gets the stored skip, so the check never runs for that value. Checked against vest 6.3.5. There, write a plain test and cache in the code that makes the request.
 
 ## Wait for completion
 
