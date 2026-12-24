@@ -43,6 +43,43 @@ If v3 is already installed, run the migration on its own:
 ng update ngx-vest-forms --migrate-only --from=2.7.0 --to=3.0.0
 ```
 
+### Migrate with an AI coding agent
+
+The `ngx-vest-forms` agent skill has a migration workflow for a coding agent such as Claude Code, Codex, Cursor or GitHub Copilot. The agent runs the same `ng update` migration, works through the list that it prints, fixes the compile errors, and checks the changes in [section 7](#7-other-breaking-behavioral-changes) against your code.
+
+1. Commit your work, so that the upgrade is one diff that you can review and revert.
+2. Install the skills in the project:
+
+   ```bash
+   npx skills add ngx-vest-forms/ngx-vest-forms --skill ngx-vest-forms
+   npx skills add ngx-vest-forms/ngx-vest-forms --skill vestjs
+   ```
+
+3. Give the agent this prompt:
+
+   ```text
+   Upgrade this project from ngx-vest-forms v2 to v3.
+
+   Load the ngx-vest-forms skill and follow its migration workflow
+   (migration/SKILL.md) from the first step to the last. If the skill is not
+   installed, read it at
+   https://github.com/ngx-vest-forms/ngx-vest-forms/blob/master/.agents/skills/ngx-vest-forms/migration/SKILL.md
+
+   - Run the ng update migration that the workflow names. Leave to it what it
+     rewrites, and change by hand only what it lists or the compiler reports.
+   - Use the migration guide for the reasons behind a change:
+     https://github.com/ngx-vest-forms/ngx-vest-forms/blob/master/docs/migration/MIGRATION-v2.x-to-v3.0.0.md
+   - Ask me before you upgrade Angular, change what a validation rule does, or
+     change what a test expects.
+   - You are done when the project builds, the tests that passed on v2 pass
+     again, and the inventory command of the workflow finds only expected hits.
+
+   Report what the migration rewrote, each change you made by hand and why,
+   each v3 behavior change that touches this app, and everything you left open.
+   ```
+
+Review the diff as you would review a colleague's upgrade. The agent's report names what it left open.
+
 ### What the migration rewrites
 
 | v2 | v3 |

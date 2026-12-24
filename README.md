@@ -217,7 +217,7 @@ export class AddressFormComponent {
 
 ## Migration
 
-- [v2.x to v3.0.0 migration guide](./docs/migration/MIGRATION-v2.x-to-v3.0.0.md)
+- [v2.x to v3.0.0 migration guide](./docs/migration/MIGRATION-v2.x-to-v3.0.0.md). `ng update ngx-vest-forms` runs the automatic part; the guide also has a [prompt for a coding agent](./docs/migration/MIGRATION-v2.x-to-v3.0.0.md#migrate-with-an-ai-coding-agent).
 - [Selector prefix migration (`sc-` to `ngx-`)](./docs/SELECTOR-PREFIX-MIGRATION.md)
 - [v1.x to v2.0.0 migration guide](./docs/migration/MIGRATION-v1.x-to-v2.0.0.md)
 
@@ -262,7 +262,7 @@ npx skills add ngx-vest-forms/ngx-vest-forms --skill ngx-vest-forms
 npx skills add ngx-vest-forms/ngx-vest-forms --skill vestjs
 ```
 
-The `ngx-vest-forms` skill checks the version installed in your project, answers v2 projects from the v2 docs, and includes a v2-to-v3 migration workflow. See [Vest.js agent skill guide](./docs/VESTJS-SKILL.md) and [AGENTS.md](./AGENTS.md).
+The `ngx-vest-forms` skill checks the version installed in your project, answers v2 projects from the v2 docs, and includes a v2-to-v3 migration workflow that runs the `ng update` migration and finishes what it lists. See [Vest.js agent skill guide](./docs/VESTJS-SKILL.md) and [AGENTS.md](./AGENTS.md).
 
 ### External learning resources
 
