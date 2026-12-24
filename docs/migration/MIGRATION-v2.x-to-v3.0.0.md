@@ -37,7 +37,7 @@ TypeScript ~6.0 is expected alongside Angular 22. `@standard-schema/spec` (`^1.0
 3. Work through the list that the migration prints. Each entry names a file, a line and the change; the sections below explain them.
 4. Build, run the tests, and read [section 7](#7-other-breaking-behavioral-changes) for the changes that compile unchanged.
 
-If v3 is already installed, run the migration on its own:
+If v3 is already installed, install `vest@^6.3.4` when the project still has vest 5, commit, and run the migration on its own:
 
 ```bash
 ng update ngx-vest-forms --migrate-only --from=2.7.0 --to=3.0.0
@@ -67,7 +67,8 @@ The `ngx-vest-forms` agent skill has a migration workflow for a coding agent suc
 
    - Run the ng update migration that the workflow names. Leave to it what it
      rewrites, and change by hand only what it lists, what the inventory
-     command of the workflow finds, and what the compiler reports.
+     command of the workflow finds, what the compiler reports, and an import
+     or a comment that the migration left without a use.
    - Use the migration guide for the reasons behind a change:
      https://github.com/ngx-vest-forms/ngx-vest-forms/blob/master/docs/migration/MIGRATION-v2.x-to-v3.0.0.md
    - Ask me before you upgrade Angular, change what a validation rule does, or
