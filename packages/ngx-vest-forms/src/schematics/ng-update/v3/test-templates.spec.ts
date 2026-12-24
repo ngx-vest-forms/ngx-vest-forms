@@ -74,13 +74,9 @@ render('<sc-control-wrapper></sc-control-wrapper>');
       ts(`import { NgxVestForms } from 'ngx-vest-forms';
 expect(keys).toBe('address.street, contacts[0].label, email');
 const first = items[0];
-`).notes
-    ).toEqual([
-      {
-        line: 2,
-        message:
-          'Reported paths use dots for array indices: users[0].name is now users.0.name.',
-      },
-    ]);
+const text = 'See note [1] for details';
+const leading = '[0].name';
+`).notes.map(({ line }) => line)
+    ).toEqual([2, 5]);
   });
 });

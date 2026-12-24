@@ -111,8 +111,9 @@ function typeScriptNotes(content: string): MigrationNote[] {
   }
   if (imported.length > 0) {
     add(
-      // One path, or a list of paths such as 'name, contacts[0].label'.
-      /['"`][\w$., ]*[\w$]\[\d+\][\w$.,[\] ]*['"`]/g,
+      // One path, or paths with commas between them such as
+      // 'name, contacts[0].label'. A sentence has other spaces and is skipped.
+      /['"`](?:[\w$.[\]]+, *)*[\w$.]*\[\d+\][\w$.[\]]*(?:, *[\w$.[\]]+)*['"`]/g,
       'Reported paths use dots for array indices: users[0].name is now users.0.name.'
     );
   }

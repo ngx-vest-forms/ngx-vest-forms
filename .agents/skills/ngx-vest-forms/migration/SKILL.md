@@ -56,7 +56,7 @@ Take each entry of the worklist and make the change it names. The entry gives th
 | `ngxModel and ngxModelGroup are removed`                           | [Selectors](#selectors)                                                                                          |
 | `The sc- selectors …`, `The sc names …`                            | [Selectors](#selectors). These sit in strings the migration leaves alone: inline `styles`, a selector in a test. |
 
-A `validateShape()` call next to a form that already binds the shape to `[formContract]` has no v3 form: delete the call. Delete a comment that describes the removed `only(field)` call as well.
+A `validateShape()` call on the value of a form that already binds the shape to `[formContract]` has no v3 form: delete the call. A call on another value, such as imported data, becomes a check with `toFormContract(shape)`. Delete a comment that describes the removed `only(field)` call as well.
 
 Done when a fresh `--migrate-only` run prints no worklist, or every entry it still prints is one you can justify to the user. The `getAllFormErrors()` entry stays after the fix, because the migration lists every call.
 
@@ -70,8 +70,8 @@ grep -rnE --include='*.ts' --include='*.html' --include='*.css' --include='*.scs
   -e '\bvalidateRootForm(Mode)?\b|\bform(ControlState|ErrorDisplay|ErrorControl)\b|\bngxModel(Group)?\b' \
   -e '\b(vestForms|ROOT_FORM_CONSTANT|DeepPartial|DeepRequired|NgxTypedVestSuite|(Ngx)?FormCompatibleDeepRequired|cloneDeep|validateShape|SC_ERROR_DISPLAY_MODE_TOKEN|ScErrorDisplayMode)\b' \
   -e '\b(fastDeepEqual|shallowEqual|parseFieldPath|getFormControlField|getFormGroupField|mergeValuesAndRawValues)\b' \
-  -e '\bformShape\b|\bstaticSuite\b|\bpromisify\b|\btest\.memo\b|(^|[^.[:alnum:]_])only\(' \
-  -e "['\"][A-Za-z0-9_., ]*\[[0-9]+\]"
+  -e '\bformShape\b|\bstaticSuite\b|\bpromisify\b|\btest\.memo\b|(^|[^.[:alnum:]_])only\(|\bvest\.only\(' \
+  -e "['\"]([A-Za-z0-9_.\[\]]+, *)*[A-Za-z0-9_.]*\[[0-9]+\]"
 ```
 
 Expected hits after the migration: the six internal helpers imported from `'ngx-vest-forms/internal'`, an import that kept its v2 name through an alias (`ROOT_FORM as ROOT_FORM_CONSTANT`, `setValueAtPath as set`), a v2 name in a comment or a test title, and the app's own `only(` outside a suite. Also list every call to `getAllFormErrors`, which the regex cannot tell from v3 code.
@@ -105,7 +105,7 @@ These compile unchanged. Search for each site the app has. Remove a workaround t
 - **Wrapper message ids** include a non-default `APP_ID` (`ngx-control-wrapper-<APP_ID>-0-error`). Update CSS selectors and tests that match the old ids; in tests, prefer matching by role or text.
 
 - **Messages stay while an async check is pending.** `errors()`, `warnings()` and the wrappers keep the last settled result until the re-check settles. A test that expects an error to vanish on the next keystroke waits for the check instead.
-- **`objectToArray(obj, keys)` converts only the listed keys.** Add a key that v2 converted without being listed.
+- **`objectToArray(obj, keys)` converts only the listed keys.** An object inside a converted key, or around one, still converts. Compare the output with v2 first, and add a key only where an array is missing.
 
 Done when each of the eight has a search result and a decision.
 
