@@ -111,13 +111,23 @@ export function migrateLibraryImports(source: string): string {
     }
   }
 
-  // Last statement first, so that earlier positions stay valid.
+  // Read top to bottom, so that a later statement drops a name that an
+  // earlier one already imports: `ROOT_FORM` next to a renamed
+  // `ROOT_FORM_CONSTANT`.
   const statements = importsFrom(content, 'ngx-vest-forms');
+  const code = maskLiterals(content);
+  const boundByBlock = new Map<number, Set<string>>();
+  const rewrites = statements.map((statement) => {
+    const block = enclosingBlock(code, statement.start);
+    const bound = boundByBlock.get(block) ?? new Set<string>();
+    boundByBlock.set(block, bound);
+    return rewriteImport(statement, keepsLocalName, bound);
+  });
+  // Write last statement first, so that earlier positions stay valid.
   for (let index = statements.length - 1; index >= 0; index--) {
     const statement = statements[index];
-    if (!statement) continue;
-    const rewritten = rewriteImport(statement, keepsLocalName);
-    if (rewritten === null) continue;
+    const rewritten = rewrites[index];
+    if (!statement || rewritten === null || rewritten === undefined) continue;
     content =
       content.slice(0, statement.start) +
       rewritten +
@@ -126,21 +136,32 @@ export function migrateLibraryImports(source: string): string {
   return content;
 }
 
-/** The v3 text of a statement, or null when it needs no change. */
+/**
+ * Index of the `{` that opens the block around `index`, or -1 at the top
+ * level. Two `declare module` blocks of one file each have their own imports.
+ */
+function enclosingBlock(code: string, index: number): number {
+  let closed = 0;
+  for (let cursor = index - 1; cursor >= 0; cursor--) {
+    if (code[cursor] === '}') closed++;
+    else if (code[cursor] === '{' && closed-- === 0) return cursor;
+  }
+  return -1;
+}
+
+/**
+ * The v3 text of a statement, or null when it needs no change. `bound` holds
+ * the names that the statements above this one import in the same block.
+ */
 function rewriteImport(
   statement: ImportStatement,
-  keepsLocalName: ReadonlySet<string>
+  keepsLocalName: ReadonlySet<string>,
+  bound: Set<string>
 ): string | null {
   const { specifiers, text, typeOnly, newline } = statement;
   if (!specifiers) return null;
-  const duplicated =
-    new Set(specifiers.map((specifier) => printSpecifier(specifier))).size !==
-    specifiers.length;
-  if (!duplicated && !specifiers.some((specifier) => needsRewrite(specifier))) {
-    return null;
-  }
-  const kept: Specifier[] = [];
-  const internal: Specifier[] = [];
+  let kept: Specifier[] = [];
+  let internal: Specifier[] = [];
   for (const specifier of specifiers) {
     const { name, alias } = specifier;
     // `structuredClone` is a global: the uses are renamed, the import goes.
@@ -160,6 +181,23 @@ function rewriteImport(
     } else {
       kept.push(specifier);
     }
+  }
+  // A type and a value of one name are two bindings: each keeps its import.
+  const isNew = (specifier: Specifier): boolean => {
+    const kind = typeOnly || specifier.typeOnly ? 'type ' : '';
+    const binding = kind + (specifier.alias ?? specifier.name);
+    if (bound.has(binding)) return false;
+    bound.add(binding);
+    return true;
+  };
+  const total = kept.length + internal.length;
+  kept = kept.filter((specifier) => isNew(specifier));
+  internal = internal.filter((specifier) => isNew(specifier));
+  if (
+    kept.length + internal.length === total &&
+    !specifiers.some((specifier) => needsRewrite(specifier))
+  ) {
+    return null;
   }
   const printed = [
     kept.length > 0 ? printImport(text, typeOnly, kept, 'ngx-vest-forms') : '',
