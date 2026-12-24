@@ -59,7 +59,9 @@ export const signupSuite = create((data: Signup) => {
 | `debounce(testBody, delayMs)`              | `import debounce from 'vest/debounce'` | waits for a pause in the runs and executes only the latest. A debounced test is pending even when its body is synchronous, on every run; the Vest docs prefer a debounce in the UI event handler. |
 | `memo(callback, deps, { cacheSize, ttl })` | `import { memo } from 'vest/memo'`     | reuses the tests and results of a dependency list it has seen. List every input that changes the outcome. `ttl` is in milliseconds.                                                               |
 
-Use `memo` only in a suite that always runs whole, and skip it when the answer must be fresh on every run. In a suite that runs focused (`suite.only(field).run(data)`, which is every suite that ngx-vest-forms runs), a run of another field skips the test inside `memo`, and `memo` stores that skip under the dependency values. Every later run with the same values gets the stored skip, so the check never runs for that value. Checked against vest 6.3.5. There, write a plain test and cache in the code that makes the request.
+Use `memo` only in a suite that always runs whole, and skip it when the answer must be fresh on every run. In a suite that runs focused (`suite.only(field).run(data)`, which is every suite that ngx-vest-forms runs), a run of another field skips the test inside `memo`, and `memo` stores that skip under the dependency values. Every later run with the same values gets the stored skip, so the check does not run for that value while the entry is cached. Checked against vest 6.3.5. There, write a plain test and cache in the code that makes the request.
+
+A surrounding `skipWhen` stores a skip the same way, also in a suite that runs whole: put every value that its condition reads in the dependency list of the `memo` inside it.
 
 ## Wait for completion
 

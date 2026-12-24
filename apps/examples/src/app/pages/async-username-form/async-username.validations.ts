@@ -24,7 +24,7 @@ const USERNAME_PATTERN = /^[a-z0-9_]+$/;
  *
  * The test is not wrapped in `memo` from `vest/memo`: a run of another field
  * skips the test, `memo` caches that skip for the username, and the check
- * then never runs for that value.
+ * does not run for that value while the entry is cached.
  */
 export const createAsyncUsernameSuite = (
   service: AvailabilityCheck

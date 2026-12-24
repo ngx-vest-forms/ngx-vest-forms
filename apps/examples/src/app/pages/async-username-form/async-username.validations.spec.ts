@@ -158,9 +158,22 @@ describe('Async Username Validations', () => {
       );
     });
 
-    // A username can be in the model before its field is validated: an edit
-    // form, or a value written by code. The run of another field must not
-    // settle the availability check for it.
+    it('asks the service again when the same username is validated again', async () => {
+      const first = suite.only('username').run({ username: 'alice' });
+      service.respond('alice', false);
+      await waitForSuiteResult(first);
+
+      const second = suite.only('username').run({ username: 'alice' });
+      service.respond('alice', false);
+      await waitForSuiteResult(second);
+
+      expect(service.callsFor('alice')).toBe(2);
+    });
+
+    // Another field can be validated while the username is already in the
+    // model: an edit form, a value written by code, or a user who moves on
+    // before the username debounce ends. That run must not settle the
+    // availability check for the username.
     it('checks a username that another field saw first', async () => {
       await waitForSuiteResult(
         suite.only('displayName').run({ username: 'admin', displayName: 'A' })
