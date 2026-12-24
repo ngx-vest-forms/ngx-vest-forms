@@ -53,14 +53,27 @@ function migrateTypeScript(source: string): MigrationResult {
 
 type Range = { start: number; end: number };
 
-/** The text of every string that follows `template:` in code. */
+const COMPONENT_TEMPLATE = String.raw`\btemplate\s*:\s*`;
+const OVERRIDE_TEMPLATE = String.raw`\boverrideTemplate\s*\(\s*[\w$.]+\s*,\s*`;
+/** `render('<form …>')` of Angular Testing Library. */
+const RENDER_TEMPLATE = String.raw`(?<![\w$.])render\s*\(\s*`;
+
+/**
+ * The text of every template string in code: the one after `template:`, the
+ * one passed to `TestBed.overrideTemplate()`, and the one passed to
+ * `render()` in a file that imports Angular Testing Library.
+ */
 function inlineTemplates(source: string): Range[] {
   const ranges: Range[] = [];
-  const opener = /\btemplate\s*:\s*([`'"])/g;
+  const openers = [COMPONENT_TEMPLATE, OVERRIDE_TEMPLATE];
+  if (/from\s*['"]@testing-library\/angular['"]/.test(source)) {
+    openers.push(RENDER_TEMPLATE);
+  }
+  const opener = new RegExp(`(?:${openers.join('|')})[\`'"]`, 'g');
   const code = maskLiterals(source);
   for (let found = opener.exec(code); found; found = opener.exec(code)) {
     const start = found.index + found[0].length;
-    const end = endOfString(source, start, found[1] ?? '`');
+    const end = endOfString(source, start, found[0].slice(-1));
     if (end === -1) break;
     ranges.push({ start, end });
     opener.lastIndex = end;
@@ -99,6 +112,7 @@ function typeScriptNotes(content: string): MigrationNote[] {
       /['"`][\w$.]*\[\d+\][\w$.[\]]*['"`]/g,
       'Reported paths use dots for array indices: users[0].name is now users.0.name.'
     );
+    add(/\[formShape\]/g, '[formShape] is removed: bind [formContract].');
   }
 
   if (/from\s*['"]vest(\/[\w-]+)?['"]/.test(content)) {
@@ -118,6 +132,12 @@ function typeScriptNotes(content: string): MigrationNote[] {
   add(
     /(?<![\w-])sc-(control|form-group)-wrapper(?![\w-])/g,
     'The sc- selectors and host classes are removed: use the ngx- names.'
+  );
+  // What is left after the rewrite: a selector string in a test, a template
+  // in a variable, or the attribute on an element that is not a form.
+  add(
+    /(?<![\w$.-])sc(VestForm|ControlWrapper|FormGroupWrapper)(?![\w$-])/g,
+    'The sc names are removed: use ngxVestForm, ngxControlWrapper or ngxFormGroupWrapper.'
   );
   return notes;
 }

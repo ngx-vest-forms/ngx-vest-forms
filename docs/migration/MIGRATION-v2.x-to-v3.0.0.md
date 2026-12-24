@@ -47,7 +47,7 @@ ng update ngx-vest-forms --migrate-only --from=2.7.0 --to=3.0.0
 
 | v2 | v3 |
 | --- | --- |
-| `sc-` elements and attributes, `scVestForm`, `validateRootForm`, `formControlState`, `formErrorDisplay`, `formErrorControl`, in `.html` files and inline templates | the `ngx` names from [SELECTOR-PREFIX-MIGRATION.md](../SELECTOR-PREFIX-MIGRATION.md) |
+| `sc-` elements and attributes, `scVestForm`, `validateRootForm`, `formControlState`, `formErrorDisplay`, `formErrorControl`, in `.html` files, inline templates and test templates | the `ngx` names from [SELECTOR-PREFIX-MIGRATION.md](../SELECTOR-PREFIX-MIGRATION.md) |
 | `sc-control-wrapper` and `sc-form-group-wrapper` selectors in `.css` and `.scss` files | the `ngx-` selectors |
 | a bare `ngxModel` or `ngxModelGroup` attribute | removed |
 | `[formShape]` | `[formContract]` |
@@ -73,7 +73,7 @@ The migration leaves these to you and lists each site: `test.memo`, `promisify`,
 - An import can keep its v2 name through an alias. `set` is always imported as `setValueAtPath as set`. A renamed export such as `ROOT_FORM_CONSTANT` becomes `ROOT_FORM as ROOT_FORM_CONSTANT` when the file also has a class member, an object key or a property with that name, because renaming those would change your own code. Rename by hand when you want the v3 name everywhere.
 - In a template, `scVestForm`, `[formShape]`, `validateRootForm` and `validateRootFormMode` are renamed on a `<form>` element only. The other attributes are renamed on any element, but only in their plain form: `formControlState` yes, `[formControlState]="x"` no, because the bound form can be an input of your own component.
 - `only(field)` is removed only when `only` comes from `'vest'` and the callback is passed straight to `staticSuite(...)` or `create(...)`. A callback that is declared elsewhere and passed by name stays as it is and is listed.
-- An inline template is the string after `template:` in a `.ts` file. An `sc-` name in any other string of a `.ts` file, such as an inline `styles` entry or a template passed to `render()` in a test, is not rewritten. The migration lists each one.
+- In a `.ts` file, the migration rewrites three kinds of template string: the one after `template:`, the one passed to `TestBed.overrideTemplate()`, and the one passed to `render()` in a file that imports `@testing-library/angular`. A v2 name in any other string is not rewritten, such as an inline `styles` entry, a template kept in a variable or a selector in `By.css('[scVestForm]')`. The migration lists the `sc` names and `[formShape]` in those strings.
 
 ### Known limits
 
@@ -81,13 +81,12 @@ The migration does not rewrite these. Find them with the build, or with the inve
 
 | Not migrated | Do this |
 | --- | --- |
-| An `sc-` name in a string that is not a component `template`: inline `styles`, or a template passed to `render()` or `TestBed.overrideTemplate()` in a test | Listed. Rename by hand |
-| Another v2 name in such a string, such as `scVestForm` or `[formShape]` in a test template | Not listed. Rename by hand |
+| An `sc` name or `[formShape]` in a string that is not one of the three template strings above: inline `styles`, a template in a variable, a selector in a test | Listed. Rename by hand |
+| `validateRootForm`, `formControlState`, `formErrorDisplay` or `formErrorControl` in such a string | Not listed. Rename by hand |
 | `export { vestForms } from 'ngx-vest-forms'` and `import * as vf from 'ngx-vest-forms'` | Rename the export, or the `vf.` member, by hand |
 | `bind-formShape="..."`, an unquoted `#f=scVestForm`, and `class="sc-control-wrapper"` in your own markup | Rename by hand |
 | A shorthand property `{ ROOT_FORM_CONSTANT }` | The migration renames it to `{ ROOT_FORM }`, key included. Write `{ ROOT_FORM_CONSTANT: ROOT_FORM }` when the key must stay |
 | A local variable named `only` or `create` in a file that also imports that name from `'vest'` | The migration treats it as Vest's. Check that file in the diff |
-| `ROOT_FORM` and `ROOT_FORM_CONSTANT` imported in two statements of one file | The result imports `ROOT_FORM` twice. Delete one |
 | `test.memo` or `promisify` imported under another name | Not listed. The compiler reports it |
 
 ### Troubleshooting

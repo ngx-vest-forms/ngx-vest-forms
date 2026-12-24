@@ -19,7 +19,7 @@ In an Nx workspace run `nx migrate ngx-vest-forms@beta`, install with `vest@^6.3
 
 The migration does the mechanical part of steps 3 to 6 and prints the sites it leaves, each with file and line. Keep that list. Steps 3 to 6 then only need a check against the inventory, plus the items the list names.
 
-Commit before you run it: `ng update` stops on uncommitted changes. The migration changes text and does not type-check, and a second run changes nothing and prints the list again. It does not rewrite a template string in a test (`render('<form scVestForm>')`), `export { … } from 'ngx-vest-forms'`, `import * as`, or a bound attribute outside a `<form>` such as `[formControlState]="x"`. The guide's "Known limits" and "Troubleshooting" tables have the full list.
+Commit before you run it: `ng update` stops on uncommitted changes. The migration changes text and does not type-check, and a second run changes nothing and prints the list again. In a test it rewrites the template passed to `TestBed.overrideTemplate()` and to Testing Library's `render()`; it lists, and does not rewrite, an `sc` name in any other string such as `By.css('[scVestForm]')`. It does not rewrite `export { … } from 'ngx-vest-forms'`, `import * as`, or a bound attribute outside a `<form>` such as `[formControlState]="x"`. The guide's "Known limits" and "Troubleshooting" tables have the full list.
 
 `@standard-schema/spec` is a regular dependency of ngx-vest-forms and installs with it; do not add it to the app. `@angular/common` is no longer a peer.
 
@@ -41,7 +41,7 @@ Also list every `import … from 'ngx-vest-forms'` that names `set`, and every c
 
 ## 3. Rewrite selectors and template refs
 
-The migration applies this map to `.html` files, inline templates and `.css`/`.scss` files. Apply it by hand where the inventory still has a hit, such as the inline `styles` of a component or a selector string in a test:
+The migration applies this map to `.html` files, inline templates, test templates and `.css`/`.scss` files. Apply it by hand where the inventory still has a hit, such as the inline `styles` of a component or a selector string in a test:
 
 | v2                                                                                                    | v3                                                      |
 | ----------------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
