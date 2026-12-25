@@ -116,13 +116,21 @@ export function reportToErrorHandler(
   }
 }
 
+/** Shown for a failed rule that has no message of its own. */
+export const FALLBACK_ERROR_MESSAGE = 'Validation failed';
+
 export function extractFieldErrors(
   result: NgxSuiteRunResult,
   field: string
 ): ValidationErrors | null {
-  const errors = result.getErrors(field);
+  let errors = result.getErrors(field);
   if (!errors?.length) {
-    return null;
+    if (!result.hasErrors(field)) {
+      return null;
+    }
+    // Vest fails the field but lists no message: a `test()` without one, or
+    // a schema rule without `.message()`. The field must still be invalid.
+    errors = [FALLBACK_ERROR_MESSAGE];
   }
   // Warnings are embedded alongside `errors` for consumers that read
   // `control.errors.warnings` (e.g. the control wrapper's warning display).

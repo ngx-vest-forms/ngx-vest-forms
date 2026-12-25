@@ -4,6 +4,7 @@ import {
   Component,
   ErrorHandler,
   signal,
+  viewChild,
   ViewChild,
 } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
@@ -11,7 +12,7 @@ import { NgForm } from '@angular/forms';
 import { render, screen, waitFor } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { filter, firstValueFrom, from } from 'rxjs';
-import { create, enforce, test } from 'vest';
+import { create, enforce, test, warn } from 'vest';
 import {
   afterEach,
   beforeEach,
@@ -25,7 +26,7 @@ import { ROOT_FORM } from '../constants';
 import { NgxVestForms } from '../exports';
 import { getAllFormErrors } from '../utils/form-utils';
 import type { NgxVestSuite } from '../utils/validation-suite';
-import type { FormDirective } from './form.directive';
+import { FormDirective } from './form.directive';
 import { ValidateRootFormDirective } from './validate-root-form.directive';
 
 /**
@@ -1484,5 +1485,251 @@ describe('ValidateRootFormDirective', () => {
         errors: ['At least one contact method is required'],
       });
     });
+  });
+});
+
+describe('the model ROOT_FORM rules get', () => {
+  type Model = { min?: string; max?: string; limit?: string };
+  const createSuite = () =>
+    create((model: Model) => {
+      test(ROOT_FORM, 'Min and max must match', () => {
+        enforce(model.min).equals(model.max);
+      });
+      test(ROOT_FORM, 'Above the limit', () => {
+        enforce(model.min).notEquals(model.limit);
+      });
+    });
+
+  @Component({
+    imports: [NgxVestForms],
+    template: `
+      <form
+        ngxVestForm
+        ngxValidateRootForm
+        ngxValidateRootFormMode="live"
+        [suite]="suite"
+      >
+        <input aria-label="min" name="min" [ngModel]="initial.min" />
+        <input aria-label="max" name="max" [ngModel]="initial.max" />
+      </form>
+    `,
+  })
+  class UnboundHost {
+    readonly suite = createSuite();
+    readonly initial: Model = { min: '1', max: '1' };
+    readonly vestForm = viewChild.required(FormDirective);
+  }
+
+  @Component({
+    imports: [NgxVestForms],
+    template: `
+      <form
+        ngxVestForm
+        ngxValidateRootForm
+        ngxValidateRootFormMode="live"
+        [suite]="suite"
+        [formValue]="initial"
+      >
+        <input aria-label="min" name="min" [ngModel]="initial.min" />
+        <input aria-label="max" name="max" [ngModel]="initial.max" />
+      </form>
+    `,
+  })
+  class OneWayHost {
+    readonly suite = createSuite();
+    readonly initial: Model = { min: '1', max: '1' };
+    readonly vestForm = viewChild.required(FormDirective);
+  }
+
+  it.each([
+    ['is not bound', UnboundHost],
+    ['is bound one-way', OneWayHost],
+  ])('has the live control values when [formValue] %s', async (_l, host) => {
+    const { fixture } = await render<UnboundHost | OneWayHost>(host);
+    const vestForm = fixture.componentInstance.vestForm();
+    await expect.poll(() => vestForm.valid()).toBe(true);
+
+    await userEvent.type(screen.getByLabelText('min'), '2');
+
+    await expect
+      .poll(() => vestForm.formState().errors)
+      .toEqual({ [ROOT_FORM]: ['Min and max must match'] });
+    await userEvent.type(screen.getByLabelText('max'), '2');
+    await expect.poll(() => vestForm.formState().valid).toBe(true);
+  });
+
+  it('keeps model properties that have no control', async () => {
+    @Component({
+      imports: [NgxVestForms],
+      template: `
+        <form
+          ngxVestForm
+          ngxValidateRootForm
+          ngxValidateRootFormMode="live"
+          [suite]="suite"
+          [formValue]="formValue()"
+          (formValueChange)="formValue.set({ limit: '7', ...$event })"
+        >
+          <input name="min" [ngModel]="formValue().min" />
+          <input name="max" [ngModel]="formValue().max" />
+        </form>
+      `,
+    })
+    class ExtraPropertyHost {
+      readonly suite = createSuite();
+      readonly formValue = signal<Model>({ min: '7', max: '7', limit: '7' });
+      readonly vestForm = viewChild.required(FormDirective);
+    }
+    const { fixture } = await render(ExtraPropertyHost);
+
+    await expect
+      .poll(() => fixture.componentInstance.vestForm().formState().errors)
+      .toEqual({ [ROOT_FORM]: ['Above the limit'] });
+  });
+
+  it('does not write control values into a class instance of the caller', async () => {
+    class Address {
+      readonly #country = 'NL';
+      street = 'Old';
+      get label() {
+        return `${this.street} ${this.#country}`;
+      }
+    }
+    type AddressModel = { address: Address };
+    const seen: string[] = [];
+    @Component({
+      imports: [NgxVestForms],
+      template: `
+        <form
+          ngxVestForm
+          ngxValidateRootForm
+          ngxValidateRootFormMode="live"
+          [suite]="suite"
+          [formValue]="model"
+        >
+          <div ngModelGroup="address">
+            <input
+              aria-label="street"
+              name="street"
+              [ngModel]="model.address.street"
+            />
+          </div>
+        </form>
+      `,
+    })
+    class InstanceHost {
+      readonly model: AddressModel = { address: new Address() };
+      readonly suite = create((model: AddressModel) => {
+        test(ROOT_FORM, 'Street changed', () => {
+          // The unchanged instance keeps its private field.
+          seen.push(
+            model.address.street === 'Old'
+              ? model.address.label
+              : model.address.street
+          );
+          enforce(model.address.street).equals('Old');
+        });
+      });
+      readonly vestForm = viewChild.required(FormDirective);
+    }
+    const { fixture } = await render(InstanceHost);
+    const host = fixture.componentInstance;
+    await expect.poll(() => seen).toContain('Old NL');
+    await expect.poll(() => host.vestForm().valid()).toBe(true);
+
+    await userEvent.type(screen.getByLabelText('street'), 'er');
+
+    await expect.poll(() => seen).toContain('Older');
+    expect(host.model.address.street).toBe('Old');
+  });
+});
+
+describe('ROOT_FORM warnings', () => {
+  it('are in fieldWarnings while root validation is active and leave the form valid', async () => {
+    const suite = create((_model: { name?: string }) => {
+      test(ROOT_FORM, 'Check the totals', () => {
+        warn();
+        enforce(1).equals(2);
+      });
+    });
+    @Component({
+      imports: [NgxVestForms],
+      template: `
+        <form
+          ngxVestForm
+          [ngxValidateRootForm]="enabled()"
+          ngxValidateRootFormMode="live"
+          [suite]="suite"
+        >
+          <input name="name" [ngModel]="'Ada'" />
+        </form>
+      `,
+    })
+    class WarningHost {
+      readonly suite = suite;
+      readonly enabled = signal(true);
+      readonly vestForm = viewChild.required(FormDirective);
+    }
+    const { fixture } = await render(WarningHost);
+    const vestForm = fixture.componentInstance.vestForm();
+
+    await expect
+      .poll(() => vestForm.fieldWarnings().get(ROOT_FORM))
+      .toEqual(['Check the totals']);
+    await expect.poll(() => vestForm.valid()).toBe(true);
+
+    fixture.componentInstance.enabled.set(false);
+    await expect
+      .poll(() => vestForm.fieldWarnings().has(ROOT_FORM))
+      .toBe(false);
+  });
+
+  it.each([
+    ['the suite is removed', 'remove'],
+    ['the suite throws', 'throw'],
+  ] as const)('are cleared when %s', async (_label, action) => {
+    const warning = create((_model: { name?: string }) => {
+      test(ROOT_FORM, 'Check the totals', () => {
+        warn();
+        enforce(1).equals(2);
+      });
+    });
+    const throwing = create((_model: { name?: string }) => {
+      throw new Error('suite failed');
+    });
+    @Component({
+      imports: [NgxVestForms],
+      template: `
+        <form
+          ngxVestForm
+          ngxValidateRootForm
+          ngxValidateRootFormMode="live"
+          [suite]="suite()"
+        >
+          <input aria-label="name" name="name" [ngModel]="'Ada'" />
+        </form>
+      `,
+    })
+    class ClearedWarningHost {
+      readonly suite = signal<typeof warning | null>(warning);
+      readonly vestForm = viewChild.required(FormDirective);
+    }
+    const { fixture } = await render(ClearedWarningHost, {
+      providers: [
+        { provide: ErrorHandler, useValue: { handleError: vi.fn() } },
+      ],
+    });
+    const host = fixture.componentInstance;
+    await expect
+      .poll(() => host.vestForm().fieldWarnings().has(ROOT_FORM))
+      .toBe(true);
+
+    host.suite.set(action === 'remove' ? null : throwing);
+    await fixture.whenStable();
+    await userEvent.type(screen.getByLabelText('name'), '!');
+
+    await expect
+      .poll(() => host.vestForm().fieldWarnings().has(ROOT_FORM))
+      .toBe(false);
   });
 });

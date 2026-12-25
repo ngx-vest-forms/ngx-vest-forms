@@ -123,7 +123,7 @@ export function readElementValueForBlur(element: HTMLElement): unknown {
   if (element instanceof HTMLInputElement) {
     if (element.type === 'radio') return undefined;
     if (element.type === 'checkbox') return element.checked;
-    if (element.type === 'number') {
+    if (element.type === 'number' || element.type === 'range') {
       return element.value === '' ? null : element.valueAsNumber;
     }
     return element.value;
