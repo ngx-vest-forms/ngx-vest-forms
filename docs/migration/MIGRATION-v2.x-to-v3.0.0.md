@@ -124,6 +124,7 @@ The migration does not rewrite these. Find them with the build, or with the inve
 | An `sc` name or `[formShape]` in a string that is not one of the three template strings above: inline `styles`, a template in a variable, a selector in a test | Listed. Rename by hand |
 | `validateRootForm`, `formControlState`, `formErrorDisplay` or `formErrorControl` in such a string | Not listed. Rename by hand |
 | `export { vestForms } from 'ngx-vest-forms'` and `import * as vf from 'ngx-vest-forms'` | Rename the export, or the `vf.` member, by hand |
+| `'on-blur'` that `[errorDisplayMode]` does not return directly: a call argument, a comparison, a value in parentheses, or an expression with a pipe | Not listed. Check by hand; strict templates report a wrong mode |
 | `bind-formShape="..."`, an unquoted `#f=scVestForm`, and `class="sc-control-wrapper"` in your own markup | Rename by hand |
 | A shorthand property `{ ROOT_FORM_CONSTANT }` | The migration renames it to `{ ROOT_FORM }`, key included. Write `{ ROOT_FORM_CONSTANT: ROOT_FORM }` when the key must stay |
 | A local variable named `only` or `create` in a file that also imports that name from `'vest'` | The migration treats it as Vest's. Check that file in the diff |
@@ -219,7 +220,7 @@ v3 removes every `@deprecated` helper, constant, type alias, and `sc-` selector 
 | `[formShape]` input, `validateShape()` | `[formContract]`, `provideFormContract()`, `toFormContract()` | Accepts Standard Schema v1 or `NgxDeepRequired<T>` |
 | `sc-` selectors, `SC_ERROR_DISPLAY_MODE_TOKEN`, `ScErrorDisplayMode`, `[ngxModel]`, `[ngxModelGroup]` | `ngx-` equivalents | Map in [SELECTOR-PREFIX-MIGRATION.md](../SELECTOR-PREFIX-MIGRATION.md) |
 | `'on-blur'` error display mode | `'on-blur-or-submit'` | Same behavior. `ng update` renames it in `errorDisplayMode` template attributes; TypeScript reports a typed value |
-| `FormDirective.idle$` | `status` / `pending` signals, or `ngForm.form.statusChanges` | |
+| `FormDirective.idle$` | `status` / `pending` signals, or `ngForm.form.statusChanges.pipe(filter((status) => status !== 'PENDING'), distinctUntilChanged())` | `statusChanges` alone also emits `PENDING` and repeated statuses |
 | `FormDirective.createAsyncValidator()`, `ValidateRootFormDirective.createAsyncValidator()` | None | Library plumbing. Use `triggerFormValidation(path)` to validate from code |
 | Writes to `FormDirective.fieldWarnings` | A `warn()` test in the suite | The signal is read-only: `Signal<ReadonlyMap<string, readonly string[]>>` |
 

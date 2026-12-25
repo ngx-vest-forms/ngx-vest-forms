@@ -158,7 +158,7 @@ The migration rewrites `.html` files, the `template:` of a component, a template
 Changed by hand:
 
 - `'on-blur'` in TypeScript, such as an `NGX_ERROR_DISPLAY_MODE_TOKEN` provider → `'on-blur-or-submit'`. The compiler does not check a `useValue`.
-- `FormDirective.idle$` → the `status` and `pending` signals, or `ngForm.form.statusChanges`.
+- `FormDirective.idle$` → the `status` and `pending` signals, or `ngForm.form.statusChanges.pipe(filter((status) => status !== 'PENDING'), distinctUntilChanged())`. Keep both operators: `statusChanges` alone also emits `PENDING`, so a `take(1)` would run before validation settles.
 - `createAsyncValidator()` on `FormDirective` or `ValidateRootFormDirective` → removed without a replacement. `triggerFormValidation(path)` validates from code.
 - `fieldWarnings.set(...)` or `.update(...)` → the signal is read-only. Produce the warning with a `warn()` test in the suite.
 
