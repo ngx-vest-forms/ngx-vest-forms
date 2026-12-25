@@ -245,26 +245,6 @@ describe('FormDirective - Async Validator', () => {
   });
 
   @Component({
-    selector: 'test-debounce-cache-host',
-    template: `
-      <form
-        ngxVestForm
-        [suite]="suite()"
-        [formValue]="formValue()"
-        #vest="ngxVestForm"
-      ></form>
-    `,
-
-    imports: [NgxVestForms],
-  })
-  class TestDebounceCacheHost {
-    formValue = signal({ username: '', email: '' });
-    suite = signal(vi.fn() as unknown as NgxVestSuite<Record<string, unknown>>);
-    readonly vestForm =
-      viewChild.required<FormDirective<Record<string, unknown>>>('vest');
-  }
-
-  @Component({
     selector: 'test-form-throw',
     imports: [NgxVestForms],
 
@@ -350,7 +330,7 @@ describe('FormDirective - Async Validator', () => {
     class TestUndefinedValueHost {
       // Provide a proper Vest suite that resolves validation
       suite = signal(
-        create((model: any = {}) => {
+        create((_model: any = {}) => {
           // Suite runs but produces no errors (valid)
         })
       );
@@ -838,7 +818,7 @@ describe('FormDirective - Model to Form Synchronization', () => {
         user: { firstName: '', lastName: '' },
       });
       suite = signal(
-        create((model: unknown = {}) => {
+        create((_model: unknown = {}) => {
           // No validations required for this test; keep suite well-formed.
         })
       );
@@ -2874,7 +2854,7 @@ describe('FormDirective - Submit Accessibility', () => {
       );
     }
 
-    const { fixture } = await render(TestSubmitNoFocusHost);
+    await render(TestSubmitNoFocusHost);
 
     const button = screen.getByRole('button', { name: 'Submit' });
     await userEvent.click(button);
@@ -3005,7 +2985,7 @@ describe('FormDirective - FormState Memoization', () => {
   })
   class TestMemoizationHost {
     formValue = signal<{ field1?: string }>({});
-    suite = signal(create((model: { field1?: string } = {}) => {}));
+    suite = signal(create((_model: { field1?: string } = {}) => {}));
     readonly vestForm =
       viewChild.required<FormDirective<Record<string, unknown>>>('vest');
   }

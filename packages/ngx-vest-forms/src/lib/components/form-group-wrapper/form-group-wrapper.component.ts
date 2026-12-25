@@ -1,10 +1,4 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  inject,
-  input,
-} from '@angular/core';
+import { Component, computed, inject, input } from '@angular/core';
 import { FormErrorDisplayDirective } from '../../directives/form-error-display.directive';
 import { injectPendingLabel } from '../../tokens/pending-label.token';
 import {
@@ -28,7 +22,6 @@ import { createDebouncedPendingState } from '../../utils/pending-state.utils';
   exportAs: 'ngxFormGroupWrapper',
   templateUrl: './form-group-wrapper.component.html',
   styleUrl: './form-group-wrapper.component.css',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     class: 'ngx-form-group-wrapper',
     '[class.ngx-form-group-wrapper--invalid]':

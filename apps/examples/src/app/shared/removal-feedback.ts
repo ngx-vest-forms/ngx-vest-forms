@@ -39,15 +39,15 @@ export class RemovalFeedback {
 
   readonly #injector = inject(Injector);
   readonly #host = inject<ElementRef<HTMLElement>>(ElementRef);
+  readonly #addControl: () => HTMLElement | null | undefined;
   readonly #timers = new Set<ReturnType<typeof setTimeout>>();
 
   /**
    * @param addControl The control to focus when no rows are left, such as
    *   the Add button or the "add new" input.
    */
-  constructor(
-    private readonly addControl: () => HTMLElement | null | undefined
-  ) {
+  constructor(addControl: () => HTMLElement | null | undefined) {
+    this.#addControl = addControl;
     inject(DestroyRef).onDestroy(() => this.#clearTimers());
   }
 
@@ -76,7 +76,7 @@ export class RemovalFeedback {
     } else if (buttons.length > 0) {
       target = buttons[buttons.length - 1];
     } else {
-      target = this.addControl();
+      target = this.#addControl();
     }
     target?.focus();
   }

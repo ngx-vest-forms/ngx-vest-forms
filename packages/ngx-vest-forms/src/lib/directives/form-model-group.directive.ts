@@ -42,7 +42,7 @@ export class FormModelGroupDirective implements AsyncValidator, OnInit {
    *
    * Defaults to no debounce (`{ debounceTime: 0 }`).
    */
-  validationOptions = input<ValidationOptions>({ debounceTime: 0 });
+  readonly validationOptions = input<ValidationOptions>({ debounceTime: 0 });
   readonly #formDirective: FormDirective<Record<string, unknown>> | null =
     inject(FormDirective, { optional: true });
 

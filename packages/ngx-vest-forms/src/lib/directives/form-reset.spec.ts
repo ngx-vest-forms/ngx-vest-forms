@@ -226,7 +226,7 @@ describe('FormDirective - Reset Functionality', () => {
         }
       }
 
-      const { fixture } = await render(TestComponent);
+      await render(TestComponent);
 
       // Click reset once
       await userEvent.click(screen.getByTestId('reset'));
