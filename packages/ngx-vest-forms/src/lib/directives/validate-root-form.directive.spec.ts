@@ -1586,6 +1586,62 @@ describe('the model ROOT_FORM rules get', () => {
       .poll(() => fixture.componentInstance.vestForm().formState().errors)
       .toEqual({ [ROOT_FORM]: ['Above the limit'] });
   });
+
+  it('does not write control values into a class instance of the caller', async () => {
+    class Address {
+      readonly #country = 'NL';
+      street = 'Old';
+      get label() {
+        return `${this.street} ${this.#country}`;
+      }
+    }
+    type AddressModel = { address: Address };
+    const seen: string[] = [];
+    @Component({
+      imports: [NgxVestForms],
+      template: `
+        <form
+          ngxVestForm
+          ngxValidateRootForm
+          ngxValidateRootFormMode="live"
+          [suite]="suite"
+          [formValue]="model"
+        >
+          <div ngModelGroup="address">
+            <input
+              aria-label="street"
+              name="street"
+              [ngModel]="model.address.street"
+            />
+          </div>
+        </form>
+      `,
+    })
+    class InstanceHost {
+      readonly model: AddressModel = { address: new Address() };
+      readonly suite = create((model: AddressModel) => {
+        test(ROOT_FORM, 'Street changed', () => {
+          // The unchanged instance keeps its private field.
+          seen.push(
+            model.address.street === 'Old'
+              ? model.address.label
+              : model.address.street
+          );
+          enforce(model.address.street).equals('Old');
+        });
+      });
+      readonly vestForm = viewChild.required(FormDirective);
+    }
+    const { fixture } = await render(InstanceHost);
+    const host = fixture.componentInstance;
+    await expect.poll(() => seen).toContain('Old NL');
+    await expect.poll(() => host.vestForm().valid()).toBe(true);
+
+    await userEvent.type(screen.getByLabelText('street'), 'er');
+
+    await expect.poll(() => seen).toContain('Older');
+    expect(host.model.address.street).toBe('Old');
+  });
 });
 
 describe('ROOT_FORM warnings', () => {
@@ -1625,6 +1681,55 @@ describe('ROOT_FORM warnings', () => {
     fixture.componentInstance.enabled.set(false);
     await expect
       .poll(() => vestForm.fieldWarnings().has(ROOT_FORM))
+      .toBe(false);
+  });
+
+  it.each([
+    ['the suite is removed', 'remove'],
+    ['the suite throws', 'throw'],
+  ] as const)('are cleared when %s', async (_label, action) => {
+    const warning = create((_model: { name?: string }) => {
+      test(ROOT_FORM, 'Check the totals', () => {
+        warn();
+        enforce(1).equals(2);
+      });
+    });
+    const throwing = create((_model: { name?: string }) => {
+      throw new Error('suite failed');
+    });
+    @Component({
+      imports: [NgxVestForms],
+      template: `
+        <form
+          ngxVestForm
+          ngxValidateRootForm
+          ngxValidateRootFormMode="live"
+          [suite]="suite()"
+        >
+          <input aria-label="name" name="name" [ngModel]="'Ada'" />
+        </form>
+      `,
+    })
+    class ClearedWarningHost {
+      readonly suite = signal<typeof warning | null>(warning);
+      readonly vestForm = viewChild.required(FormDirective);
+    }
+    const { fixture } = await render(ClearedWarningHost, {
+      providers: [
+        { provide: ErrorHandler, useValue: { handleError: vi.fn() } },
+      ],
+    });
+    const host = fixture.componentInstance;
+    await expect
+      .poll(() => host.vestForm().fieldWarnings().has(ROOT_FORM))
+      .toBe(true);
+
+    host.suite.set(action === 'remove' ? null : throwing);
+    await fixture.whenStable();
+    await userEvent.type(screen.getByLabelText('name'), '!');
+
+    await expect
+      .poll(() => host.vestForm().fieldWarnings().has(ROOT_FORM))
       .toBe(false);
   });
 });

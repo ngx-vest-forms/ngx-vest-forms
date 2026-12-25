@@ -11,6 +11,7 @@ import {
   getFormControlField,
   getFormGroupField,
   mergeValuesAndRawValues,
+  overlayFormValue,
   setValueAtPath,
 } from './form-utils';
 
@@ -934,5 +935,69 @@ describe('getAllFormErrors', () => {
     expect(merged.safe).toEqual({ value: 'ok', nested: true });
     expect(({} as Record<string, unknown>)['polluted']).toBeUndefined();
     expect(({} as Record<string, unknown>)['hacked']).toBeUndefined();
+  });
+});
+
+describe('overlayFormValue', () => {
+  const streets = new WeakMap<object, string>();
+  // Like a class with a `#street` field: the setter throws on a copy.
+  const addressPrototype = {
+    get street(): string | undefined {
+      return streets.get(this);
+    },
+    set street(value: string) {
+      if (!streets.has(this)) throw new TypeError('not an Address');
+      streets.set(this, value);
+    },
+  };
+  const createAddress = () => {
+    const address = Object.assign(Object.create(addressPrototype), {
+      city: 'Utrecht',
+      geo: { lat: 1 },
+    }) as { street?: string; city: string; geo: { lat: number } };
+    streets.set(address, 'Old');
+    return address;
+  };
+
+  it('copies an instance with a changed value, also when it is frozen or the property is an accessor', () => {
+    const address = Object.freeze(createAddress());
+    const model: Record<string, unknown> = { address, list: [address] };
+
+    overlayFormValue(
+      model,
+      new FormGroup({
+        address: new FormGroup({
+          street: new FormControl('New'),
+          city: new FormControl('Delft'),
+          geo: new FormGroup({ lat: new FormControl(2) }),
+        }),
+        list: new FormArray([
+          new FormGroup({ city: new FormControl('Breda') }),
+        ]),
+      })
+    );
+
+    expect(Object.getPrototypeOf(model['address'])).toBe(addressPrototype);
+    expect(model).toMatchObject({
+      address: { street: 'New', city: 'Delft', geo: { lat: 2 } },
+      list: [{ city: 'Breda' }],
+    });
+    expect(address.street).toBe('Old');
+    expect(address.city).toBe('Utrecht');
+    expect(address.geo.lat).toBe(1);
+  });
+
+  it('keeps an instance that already holds the value', () => {
+    const address = createAddress();
+    const model = { address };
+
+    overlayFormValue(
+      model,
+      new FormGroup({
+        address: new FormGroup({ city: new FormControl('Utrecht') }),
+      })
+    );
+
+    expect(model.address).toBe(address);
   });
 });

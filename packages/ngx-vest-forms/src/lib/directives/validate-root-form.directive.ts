@@ -297,8 +297,18 @@ export class ValidateRootFormDirective<T>
     });
   }
 
+  /** Whether the last run stored ROOT_FORM warnings. */
+  #hasWarnings = false;
+
   /** Stores the ROOT_FORM warnings, or clears them when there are none. */
   #setWarnings(warnings?: readonly string[]): void {
+    const hasWarnings = !!warnings?.length;
+    // NgForm also validates while it is being built. FormDirective cannot be
+    // looked up then, and there is nothing to clear.
+    if (!hasWarnings && !this.#hasWarnings) {
+      return;
+    }
+    this.#hasWarnings = hasWarnings;
     // Looked up here, not in a field: FormDirective injects NgForm, which
     // injects this directive as an async validator.
     const formDirective = this.#injector.get(FormDirective, null, {
@@ -316,6 +326,7 @@ export class ValidateRootFormDirective<T>
     // "at least one contact method required") must still run on submit even
     // when the model is empty/null — that is exactly the case they guard.
     if (!this.suite()) {
+      this.#setWarnings();
       return of(null);
     }
 
@@ -413,6 +424,7 @@ export class ValidateRootFormDirective<T>
         // the blocked submit has a visible reason. The original error goes
         // to Angular's ErrorHandler with its stack.
         catchError((err: unknown) => {
+          this.#setWarnings();
           reportToErrorHandler(this.#errorHandler, err);
           if (isDevMode()) {
             logDiagnostic(

@@ -7,6 +7,7 @@ import {
   type ValidationErrors,
 } from '@angular/forms';
 import { ROOT_FORM } from '../constants';
+import { fastDeepEqual } from './equality';
 import { isUnsafePathSegment, parseFieldPath } from './field-path.utils';
 
 type UnknownRecord = Record<string, unknown>;
@@ -238,21 +239,98 @@ export function mergeValuesAndRawValues<T>(form: FormGroup): T {
  * included, into `model` at the control's path. Properties of `model` without
  * a control stay as they are.
  *
- * `model` must be a copy the caller owns. Plain objects and arrays from a
- * control are copied too.
+ * `model` must come from {@link copyFormValue}. That copy still shares its
+ * class instances with the caller, so an instance that holds an old value is
+ * replaced by a copy first.
  */
 export function overlayFormValue(model: object, form: FormGroup): void {
+  const copies = new Set<object>();
   const visit = (container: FormContainer, prefix: string): void => {
     for (const [key, child] of getChildEntries(container)) {
       const path = `${prefix}${key}`;
       if (isFormGroup(child) || isFormArray(child)) {
         visit(child, `${path}.`);
-      } else {
-        setValueAtPath(model, path, copyFormValue(child.value));
+        continue;
+      }
+      const value = copyFormValue(child.value);
+      if (!writeToInstance(model, path, value, copies)) {
+        setValueAtPath(model, path, value);
       }
     }
   };
   visit(form, '');
+}
+
+/**
+ * Sets `value` when `path` goes through a class instance, and returns whether
+ * it did. The caller's instance stays untouched: it is copied into `copies`
+ * first, or left in place when it already holds the value, because a copy has
+ * no `#private` fields and its methods could throw.
+ */
+function writeToInstance(
+  model: object,
+  path: string,
+  value: unknown,
+  copies: Set<object>
+): boolean {
+  const keys = parseFieldPath(path).map(String);
+  const last = keys.pop();
+  if (
+    last === undefined ||
+    [...keys, last].some((key) => isUnsafePathSegment(key))
+  ) {
+    return false;
+  }
+  let current = model;
+  for (const [index, key] of keys.entries()) {
+    const next: unknown = Reflect.get(current, key);
+    if (typeof next !== 'object' || next === null) {
+      return false;
+    }
+    if (Array.isArray(next) || isPlainRecord(next) || copies.has(next)) {
+      current = next;
+      continue;
+    }
+    if (
+      fastDeepEqual(readKeys(next, [...keys.slice(index + 1), last]), value)
+    ) {
+      return true;
+    }
+    const copy = {};
+    Reflect.setPrototypeOf(copy, Reflect.getPrototypeOf(next));
+    for (const [name, child] of Object.entries(next)) {
+      defineValue(copy, name, copyFormValue(child));
+    }
+    copies.add(copy);
+    defineValue(current, key, copy);
+    current = copy;
+  }
+  if (!copies.has(current)) {
+    return false;
+  }
+  defineValue(current, last, value);
+  return true;
+}
+
+function readKeys(value: unknown, keys: readonly string[]): unknown {
+  let current = value;
+  for (const key of keys) {
+    if (typeof current !== 'object' || current === null) {
+      return undefined;
+    }
+    current = Reflect.get(current, key) as unknown;
+  }
+  return current;
+}
+
+/** Defines instead of assigns, so an accessor of the class does not run. */
+function defineValue(target: object, key: string, value: unknown): void {
+  Reflect.defineProperty(target, key, {
+    value,
+    configurable: true,
+    enumerable: true,
+    writable: true,
+  });
 }
 
 function getStringArrayError(
