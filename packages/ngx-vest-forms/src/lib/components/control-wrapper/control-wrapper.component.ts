@@ -1,7 +1,6 @@
 import {
   type AfterContentInit,
   booleanAttribute,
-  ChangeDetectionStrategy,
   Component,
   computed,
   ElementRef,
@@ -142,7 +141,6 @@ import { createDebouncedPendingState } from '../../utils/pending-state.utils';
   selector: 'ngx-control-wrapper, [ngxControlWrapper]',
   templateUrl: './control-wrapper.component.html',
   styleUrl: './control-wrapper.component.css',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     class: 'ngx-control-wrapper',
     '[class.ngx-control-wrapper--invalid]': 'errorDisplay.shouldShowErrors()',

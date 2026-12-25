@@ -238,10 +238,12 @@ describe('deepArrayToObject', () => {
 
   it('should preserve Date, RegExp, and custom class instances inside arrays and nested objects', () => {
     class Money {
-      constructor(
-        readonly amount: number,
-        readonly currency: string
-      ) {}
+      readonly amount: number;
+      readonly currency: string;
+      constructor(amount: number, currency: string) {
+        this.amount = amount;
+        this.currency = currency;
+      }
     }
 
     const date = new Date('2025-01-01T00:00:00.000Z');
@@ -509,10 +511,12 @@ describe('objectToArray', () => {
 
   it('should preserve Date, RegExp, and custom class instances during conversion and round-trip', () => {
     class Money {
-      constructor(
-        readonly amount: number,
-        readonly currency: string
-      ) {}
+      readonly amount: number;
+      readonly currency: string;
+      constructor(amount: number, currency: string) {
+        this.amount = amount;
+        this.currency = currency;
+      }
     }
 
     const createdAt = new Date('2025-06-15T12:00:00.000Z');

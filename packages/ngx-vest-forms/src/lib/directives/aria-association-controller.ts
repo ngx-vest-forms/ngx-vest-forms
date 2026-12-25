@@ -111,105 +111,109 @@ export function createAriaAssociationController(
 
   // Observer lifecycle: enable/disable DOM observation based on mode. Runs in
   // the render phase so the initial control query reflects projected content.
-  afterRenderEffect((onCleanup) => {
-    if (!config.contentInitialized()) return;
+  afterRenderEffect({
+    earlyRead: (onCleanup) => {
+      if (!config.contentInitialized()) return;
 
-    const mode = config.mode();
+      const mode = config.mode();
 
-    if (mode === 'none') {
-      disconnectObserver();
-      if (formControls().length > 0) {
-        formControls.set([]);
+      if (mode === 'none') {
+        disconnectObserver();
+        if (formControls().length > 0) {
+          formControls.set([]);
+        }
+        return;
       }
-      return;
-    }
 
-    updateFormControls();
+      updateFormControls();
 
-    if (!mutationObserver) {
-      mutationObserver = new MutationObserver(() => {
-        updateFormControls();
-      });
-      // `role` decides whether an element is a target, so a role added or
-      // changed after render must refresh the list too.
-      mutationObserver.observe(config.host, {
-        childList: true,
-        subtree: true,
-        attributes: true,
-        attributeFilter: ['role'],
-      });
-    }
+      if (!mutationObserver) {
+        mutationObserver = new MutationObserver(() => {
+          updateFormControls();
+        });
+        // `role` decides whether an element is a target, so a role added or
+        // changed after render must refresh the list too.
+        mutationObserver.observe(config.host, {
+          childList: true,
+          subtree: true,
+          attributes: true,
+          attributeFilter: ['role'],
+        });
+      }
 
-    onCleanup(disconnectObserver);
+      onCleanup(disconnectObserver);
+    },
   });
 
   // ARIA stamping: write `aria-describedby` / `aria-invalid` (and optionally
-  // `aria-required`) onto descendant controls. DOM writes happen in the
-  // render phase via afterRenderEffect (zoneless-safe).
-  afterRenderEffect(() => {
-    if (!config.contentInitialized()) return;
+  // `aria-required`) onto descendant controls. The attribute reads in this
+  // write phase do not force a layout.
+  afterRenderEffect({
+    write: () => {
+      if (!config.contentInitialized()) return;
 
-    const mode = config.mode();
-    const targets =
-      mode === 'none' ? [] : resolveAssociationTargets(formControls(), mode);
+      const mode = config.mode();
+      const targets =
+        mode === 'none' ? [] : resolveAssociationTargets(formControls(), mode);
 
-    // An element can stop being a target while it stays in the DOM (its role
-    // changed, or the mode did). Take back what this controller set on it.
-    for (const control of stamped) {
-      if (!targets.includes(control)) {
-        releaseControl(control);
+      // An element can stop being a target while it stays in the DOM (its role
+      // changed, or the mode did). Take back what this controller set on it.
+      for (const control of stamped) {
+        if (!targets.includes(control)) {
+          releaseControl(control);
+        }
       }
-    }
-    stamped = new Set(targets);
+      stamped = new Set(targets);
 
-    if (mode === 'none') return;
+      if (mode === 'none') return;
 
-    const describedBy = config.ariaDescribedBy();
-    const activeIds = parseAriaIdTokens(describedBy);
-    const shouldShowErrors = config.shouldShowErrors();
-    const ariaRequired = config.ariaRequired?.() ?? null;
+      const describedBy = config.ariaDescribedBy();
+      const activeIds = parseAriaIdTokens(describedBy);
+      const shouldShowErrors = config.shouldShowErrors();
+      const ariaRequired = config.ariaRequired?.() ?? null;
 
-    for (const control of targets) {
-      const nextDescribedBy = mergeAriaDescribedBy(
-        control.getAttribute('aria-describedby'),
-        activeIds,
-        config.ownedDescribedByIds
-      );
-      if (nextDescribedBy) {
-        control.setAttribute('aria-describedby', nextDescribedBy);
-      } else {
-        control.removeAttribute('aria-describedby');
-      }
+      for (const control of targets) {
+        const nextDescribedBy = mergeAriaDescribedBy(
+          control.getAttribute('aria-describedby'),
+          activeIds,
+          config.ownedDescribedByIds
+        );
+        if (nextDescribedBy) {
+          control.setAttribute('aria-describedby', nextDescribedBy);
+        } else {
+          control.removeAttribute('aria-describedby');
+        }
 
-      if (shouldShowErrors) {
-        control.setAttribute('aria-invalid', 'true');
-      } else {
-        control.removeAttribute('aria-invalid');
-      }
+        if (shouldShowErrors) {
+          control.setAttribute('aria-invalid', 'true');
+        } else {
+          control.removeAttribute('aria-invalid');
+        }
 
-      // aria-required is only managed when the consumer opts in.
-      if (ariaRequired !== null) {
-        if (!supportsAriaRequired(control)) {
-          // The role may have changed to one without aria-required (for
-          // example spinbutton to slider): take back what this controller set.
-          if (consumerAriaRequired.get(control) === false) {
+        // aria-required is only managed when the consumer opts in.
+        if (ariaRequired !== null) {
+          if (!supportsAriaRequired(control)) {
+            // The role may have changed to one without aria-required (for
+            // example spinbutton to slider): take back what this controller set.
+            if (consumerAriaRequired.get(control) === false) {
+              control.removeAttribute('aria-required');
+            }
+            continue;
+          }
+          if (!consumerAriaRequired.has(control)) {
+            consumerAriaRequired.set(
+              control,
+              control.hasAttribute('aria-required')
+            );
+          }
+          if (ariaRequired) {
+            control.setAttribute('aria-required', 'true');
+          } else if (!consumerAriaRequired.get(control)) {
             control.removeAttribute('aria-required');
           }
-          continue;
-        }
-        if (!consumerAriaRequired.has(control)) {
-          consumerAriaRequired.set(
-            control,
-            control.hasAttribute('aria-required')
-          );
-        }
-        if (ariaRequired) {
-          control.setAttribute('aria-required', 'true');
-        } else if (!consumerAriaRequired.get(control)) {
-          control.removeAttribute('aria-required');
         }
       }
-    }
+    },
   });
 
   return { formControls };

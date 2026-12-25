@@ -1524,7 +1524,7 @@ describe('ControlWrapperComponent', () => {
         }
       }
 
-      const fixture = await render(DynamicControlComponent);
+      await render(DynamicControlComponent);
 
       // Initially, input should not exist
       expect(screen.queryByLabelText('Dynamic Field')).not.toBeInTheDocument();

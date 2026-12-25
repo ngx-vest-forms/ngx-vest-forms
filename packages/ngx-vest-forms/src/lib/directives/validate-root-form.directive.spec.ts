@@ -1383,7 +1383,10 @@ describe('ValidateRootFormDirective', () => {
 
     it('passes class instances and function-holding values to the suite without cloning them', async () => {
       class Money {
-        constructor(readonly cents: number) {}
+        readonly cents: number;
+        constructor(cents: number) {
+          this.cents = cents;
+        }
         format = () => `${this.cents / 100}`;
       }
       const amount = new Money(1250);

@@ -164,7 +164,6 @@ describe('FormModelGroupDirective', () => {
   it('should handle form group path resolution correctly', async () => {
     await render(TestGroupComponent);
     const streetInput = screen.getByTestId('street-input');
-    const cityInput = screen.getByTestId('city-input');
 
     // Click street input to focus it
     await userEvent.click(streetInput);

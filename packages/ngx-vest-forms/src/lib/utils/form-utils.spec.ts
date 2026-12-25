@@ -384,7 +384,10 @@ describe('mergeValuesAndRawValues function', () => {
 
     it('should keep class instances and function-holding values by reference instead of throwing', () => {
       class Money {
-        constructor(readonly cents: number) {}
+        readonly cents: number;
+        constructor(cents: number) {
+          this.cents = cents;
+        }
         format = () => `${this.cents / 100}`;
       }
       const amount = new Money(1250);

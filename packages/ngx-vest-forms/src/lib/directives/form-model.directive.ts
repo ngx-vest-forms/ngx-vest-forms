@@ -60,7 +60,7 @@ export class FormModelDirective implements AsyncValidator, OnInit, DoCheck {
    *
    * Defaults to no debounce (`{ debounceTime: 0 }`).
    */
-  validationOptions = input<ValidationOptions>({ debounceTime: 0 });
+  readonly validationOptions = input<ValidationOptions>({ debounceTime: 0 });
   /**
    * Reference to the form that needs to be validated
    * Injected optionally so that using ngModel outside of an ngxVestForm

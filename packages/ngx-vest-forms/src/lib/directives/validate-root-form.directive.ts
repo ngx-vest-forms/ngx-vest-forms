@@ -168,7 +168,7 @@ export class ValidateRootFormDirective<T>
   readonly #destroyRef = inject(DestroyRef);
   readonly #errorHandler = inject(ErrorHandler);
   readonly #lastControl = signal<NgForm | null>(null);
-  validationOptions = input<ValidationOptions>({ debounceTime: 0 });
+  readonly validationOptions = input<ValidationOptions>({ debounceTime: 0 });
   /**
    * `validationOptions` compared by value, so a new options object with the
    * same settings (e.g. from a method call in the template) does not
