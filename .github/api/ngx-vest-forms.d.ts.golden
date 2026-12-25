@@ -228,7 +228,7 @@ type ValidationOptions = {
 };
 export declare class FormModelGroupDirective implements AsyncValidator, OnInit {
     #private;
-    validationOptions: import("@angular/core").InputSignal<ValidationOptions>;
+    readonly validationOptions: import("@angular/core").InputSignal<ValidationOptions>;
     ngOnInit(): void;
     validate(control: AbstractControl): Observable<ValidationErrors | null>;
     static ɵfac: i0.ɵɵFactoryDeclaration<FormModelGroupDirective, never>;
@@ -242,7 +242,7 @@ export declare class FormModelGroupDirective implements AsyncValidator, OnInit {
 }
 export declare class FormModelDirective implements AsyncValidator, OnInit, DoCheck {
     #private;
-    validationOptions: import("@angular/core").InputSignal<ValidationOptions>;
+    readonly validationOptions: import("@angular/core").InputSignal<ValidationOptions>;
     ngOnInit(): void;
     ngDoCheck(): void;
     validate(control: AbstractControl): Observable<ValidationErrors | null>;
@@ -466,7 +466,7 @@ export declare class FormDirective<T extends Record<string, unknown>> {
 }
 export declare class ValidateRootFormDirective<T> implements AsyncValidator, AfterViewInit {
     #private;
-    validationOptions: import("@angular/core").InputSignal<ValidationOptions>;
+    readonly validationOptions: import("@angular/core").InputSignal<ValidationOptions>;
     readonly formValue: import("@angular/core").InputSignal<T | null>;
     readonly suite: import("@angular/core").InputSignal<NgxVestSuite<T> | null>;
     readonly ngxValidateRootForm: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
