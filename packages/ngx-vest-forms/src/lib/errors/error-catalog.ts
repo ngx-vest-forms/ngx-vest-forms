@@ -62,12 +62,6 @@ export const NGX_VEST_FORMS_DIAGNOSTICS = {
       `[ngx-vest-forms] ${source}: Could not resolve control path. Ensure the control has a ` +
       'valid name/path and is registered in the form tree.',
   },
-  ERROR_DISPLAY_MODE_CONFLICT: {
-    code: 'NGX-105',
-    message: () =>
-      '[ngx-vest-forms] Potential UX issue: errorDisplayMode is "on-blur" but updateOn is ' +
-      '"submit". Errors will only show after form submission, not after blur.',
-  },
   VALIDATION_CONFIG_IDLE_TIMEOUT: {
     code: 'NGX-106',
     message: () =>

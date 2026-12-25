@@ -70,6 +70,7 @@ grep -rnE --include='*.ts' --include='*.html' --include='*.css' --include='*.scs
   -e '\bvalidateRootForm(Mode)?\b|\bform(ControlState|ErrorDisplay|ErrorControl)\b|\bngxModel(Group)?\b' \
   -e '\b(vestForms|ROOT_FORM_CONSTANT|DeepPartial|DeepRequired|NgxTypedVestSuite|(Ngx)?FormCompatibleDeepRequired|cloneDeep|validateShape|SC_ERROR_DISPLAY_MODE_TOKEN|ScErrorDisplayMode)\b' \
   -e '\b(fastDeepEqual|shallowEqual|parseFieldPath|getFormControlField|getFormGroupField|mergeValuesAndRawValues)\b' \
+  -e "['\"]on-blur['\"]|\bidle\\$|\bcreateAsyncValidator\b|\bfieldWarnings\.(set|update)\b" \
   -e '\bformShape\b|\bstaticSuite\b|\bpromisify\b|\btest\.memo\b|(^|[^.[:alnum:]_])only\(|\bvest\.only\(' \
   -e "['\"]([A-Za-z0-9_.\[\]]+, *)*[A-Za-z0-9_.]*\[[0-9]+\]"
 ```
@@ -135,6 +136,7 @@ Reference for steps 4 to 6. The migration applies the rows marked ✓ itself; ap
 | `<sc-form-group-wrapper>`, `[scFormGroupWrapper]`                                                     | `<ngx-form-group-wrapper>`, `ngxFormGroupWrapper`       | ✓   |
 | a bare `ngxModel` or `ngxModelGroup` attribute                                                        | deleted                                                 | ✓   |
 | `[ngxModel]="x"`, `[ngxModelGroup]="x"`                                                               | `[ngModel]="x"`, `[ngModelGroup]="x"`                   |     |
+| `errorDisplayMode="on-blur"`, `[errorDisplayMode]="'on-blur'"`                                        | `'on-blur-or-submit'`, the same behavior                | ✓   |
 
 The migration rewrites `.html` files, the `template:` of a component, a template string written in a call of `TestBed.overrideTemplate()` or of Angular Testing Library's `render()`, and selectors in `.css`/`.scss` files. `ngxModel` and `ngxModelGroup` were aliases of the directives behind `ngModel` and `ngModelGroup`; the `ngModel` next to a bare one carries the validation unchanged. Update CSS that targets removed `sc-` host classes.
 
@@ -152,6 +154,13 @@ The migration rewrites `.html` files, the `template:` of a component, a template
 | `fastDeepEqual`, `shallowEqual`, `parseFieldPath`, `getFormControlField`, `getFormGroupField`, `mergeValuesAndRawValues` | the same names from `'ngx-vest-forms/internal'` (no semver guarantees), or app code                                     | ✓   |
 | `FormCompatibleDeepRequired<T>`, `NgxFormCompatibleDeepRequired<T>`                                                      | express the date coercion in a schema (`z.union([z.date(), z.literal('')])`), or copy the type from the migration guide |     |
 | `validateShape(...)`                                                                                                     | `toFormContract(shape)`, or let `[formContract]` take the shape directly                                                |     |
+
+Changed by hand:
+
+- `'on-blur'` in TypeScript, such as an `NGX_ERROR_DISPLAY_MODE_TOKEN` provider → `'on-blur-or-submit'`. The compiler does not check a `useValue`.
+- `FormDirective.idle$` → the `status` and `pending` signals, or `ngForm.form.statusChanges.pipe(filter((status) => status !== 'PENDING'), distinctUntilChanged())`. Keep both operators: `statusChanges` alone also emits `PENDING`, so a `take(1)` would run before validation settles.
+- `createAsyncValidator()` on `FormDirective` or `ValidateRootFormDirective` → removed without a replacement. `triggerFormValidation(path)` validates from code.
+- `fieldWarnings.set(...)` or `.update(...)` → the signal is read-only. Produce the warning with a `warn()` test in the suite.
 
 A renamed import keeps its v2 name through an alias (`ROOT_FORM as ROOT_FORM_CONSTANT`) when the file has a class member or object key of that name. Leave the alias, or rename the member and its readers together.
 

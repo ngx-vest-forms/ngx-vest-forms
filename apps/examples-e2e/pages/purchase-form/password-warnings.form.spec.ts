@@ -23,10 +23,7 @@ test.describe('Password Warnings - Vest warn() Integration', () => {
   test.beforeEach(async ({ page }) => {
     // Capture console logs for debugging
     page.on('console', (msg) => {
-      if (
-        msg.text().includes('[warningMessages]') ||
-        msg.text().includes('[createAsyncValidator]')
-      ) {
+      if (msg.text().includes('[warningMessages]')) {
         console.log('BROWSER:', msg.text());
       }
     });

@@ -1,29 +1,36 @@
+import { signal } from '@angular/core';
 import {
   type AbstractControl,
-  type AsyncValidatorFn,
   FormControl,
   FormGroup,
   type ValidationErrors,
 } from '@angular/forms';
-import { firstValueFrom, Observable, of } from 'rxjs';
+import { firstValueFrom, type Observable, of } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ValidationOptions } from '../utils/validation-options';
 import { runAsyncValidationBridge } from './async-validator-bridge';
+import { registerFormDirectiveInternals } from './form-directive-internals';
 import type { FormDirective } from './form.directive';
 
 type Context = FormDirective<Record<string, unknown>>;
 
 const options: ValidationOptions = { debounceTime: 0 };
 
-function contextReturning(
-  result: ReturnType<AsyncValidatorFn> | ValidationErrors | null
-): { context: Context; createAsyncValidator: ReturnType<typeof vi.fn> } {
-  const validator = vi.fn(() => result);
-  const createAsyncValidator = vi.fn(() => validator);
-  return {
-    context: { createAsyncValidator } as unknown as Context,
-    createAsyncValidator,
-  };
+function contextReturning(result: ValidationErrors | null): {
+  context: Context;
+  createValidator: ReturnType<typeof vi.fn>;
+  validator: ReturnType<typeof vi.fn>;
+  result$: Observable<ValidationErrors | null>;
+} {
+  const result$ = of(result);
+  const validator = vi.fn(() => result$);
+  const createValidator = vi.fn(() => validator);
+  const context = {} as Context;
+  registerFormDirectiveInternals(context, {
+    fieldWarnings: signal(new Map()),
+    createValidator,
+  });
+  return { context, createValidator, validator, result$ };
 }
 
 function controlInGroup(): FormControl {
@@ -57,7 +64,7 @@ describe('runAsyncValidationBridge', () => {
   });
 
   it('fails open without warning when there is no control', async () => {
-    const { context, createAsyncValidator } = contextReturning({ x: true });
+    const { context, createValidator } = contextReturning({ x: true });
 
     const result = runAsyncValidationBridge(
       null as unknown as AbstractControl,
@@ -68,7 +75,7 @@ describe('runAsyncValidationBridge', () => {
     );
 
     expect(await firstValueFrom(result)).toBeNull();
-    expect(createAsyncValidator).not.toHaveBeenCalled();
+    expect(createValidator).not.toHaveBeenCalled();
     expect(warnSpy).not.toHaveBeenCalled();
   });
 
@@ -110,7 +117,7 @@ describe('runAsyncValidationBridge', () => {
 
   describe('when the field path cannot be resolved', () => {
     it('fails open silently for a standalone control without a parent', async () => {
-      const { context, createAsyncValidator } = contextReturning({ x: true });
+      const { context, createValidator } = contextReturning({ x: true });
 
       const result = runAsyncValidationBridge(
         new FormControl(''),
@@ -121,12 +128,12 @@ describe('runAsyncValidationBridge', () => {
       );
 
       expect(await firstValueFrom(result)).toBeNull();
-      expect(createAsyncValidator).not.toHaveBeenCalled();
+      expect(createValidator).not.toHaveBeenCalled();
       expect(warnSpy).not.toHaveBeenCalled();
     });
 
     it('fails open and logs NGX-104 for a control inside a form tree', async () => {
-      const { context, createAsyncValidator } = contextReturning({ x: true });
+      const { context, createValidator } = contextReturning({ x: true });
 
       const result = runAsyncValidationBridge(
         controlInGroup(),
@@ -137,7 +144,7 @@ describe('runAsyncValidationBridge', () => {
       );
 
       expect(await firstValueFrom(result)).toBeNull();
-      expect(createAsyncValidator).not.toHaveBeenCalled();
+      expect(createValidator).not.toHaveBeenCalled();
       expect(warnSpy).toHaveBeenCalledTimes(1);
       expect(warnSpy).toHaveBeenCalledWith(
         expect.stringMatching(
@@ -164,95 +171,24 @@ describe('runAsyncValidationBridge', () => {
     });
   });
 
-  describe('with a resolved field', () => {
-    it('creates the validator for the resolved field and options and runs it on the control', async () => {
-      const control = controlInGroup();
-      const validator = vi.fn(() => of(null));
-      const createAsyncValidator = vi.fn(() => validator);
-      const resolveField = vi.fn(() => 'address.street');
-      const context = { createAsyncValidator } as unknown as Context;
-
-      await firstValueFrom(
-        runAsyncValidationBridge(
-          control,
-          context,
-          resolveField,
-          options,
-          'FormModelDirective'
-        )
-      );
-
-      expect(resolveField).toHaveBeenCalledWith(control, context);
-      expect(createAsyncValidator).toHaveBeenCalledWith(
-        'address.street',
-        options
-      );
-      expect(validator).toHaveBeenCalledWith(control);
+  it('runs the validator of the resolved field on the control', () => {
+    const control = controlInGroup();
+    const { context, createValidator, validator, result$ } = contextReturning({
+      required: true,
     });
+    const resolveField = vi.fn(() => 'address.street');
 
-    it('returns an Observable result as the same instance', () => {
-      const errors$ = of({ required: true });
-      const { context } = contextReturning(errors$);
+    const result = runAsyncValidationBridge(
+      control,
+      context,
+      resolveField,
+      options,
+      'FormModelDirective'
+    );
 
-      const result = runAsyncValidationBridge(
-        controlInGroup(),
-        context,
-        () => 'email',
-        options,
-        'FormModelDirective'
-      );
-
-      expect(result).toBe(errors$);
-    });
-
-    it('converts a Promise result to an Observable', async () => {
-      const { context } = contextReturning(
-        Promise.resolve({ taken: ['Email is taken'] })
-      );
-
-      const result = runAsyncValidationBridge(
-        controlInGroup(),
-        context,
-        () => 'email',
-        options,
-        'FormModelDirective'
-      );
-
-      expect(result).toBeInstanceOf(Observable);
-      expect(await firstValueFrom(result)).toEqual({
-        taken: ['Email is taken'],
-      });
-    });
-
-    it('wraps a plain ValidationErrors result in an Observable', async () => {
-      const { context } = contextReturning({ minlength: true });
-
-      const result = runAsyncValidationBridge(
-        controlInGroup(),
-        context,
-        () => 'email',
-        options,
-        'FormModelDirective'
-      );
-
-      expect(await firstValueFrom(result)).toEqual({ minlength: true });
-    });
-
-    it('normalizes an undefined result to null', async () => {
-      const { context } = contextReturning(
-        undefined as unknown as ValidationErrors
-      );
-
-      const result = runAsyncValidationBridge(
-        controlInGroup(),
-        context,
-        () => 'email',
-        options,
-        'FormModelDirective'
-      );
-
-      expect(await firstValueFrom(result)).toBeNull();
-      expect(warnSpy).not.toHaveBeenCalled();
-    });
+    expect(resolveField).toHaveBeenCalledWith(control, context);
+    expect(createValidator).toHaveBeenCalledWith('address.street', options);
+    expect(validator).toHaveBeenCalledWith(control);
+    expect(result).toBe(result$);
   });
 });

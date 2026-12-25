@@ -19,8 +19,9 @@ import { By } from '@angular/platform-browser';
 import userEvent from '@testing-library/user-event';
 import { type Observable, Subject, take } from 'rxjs';
 import { create } from 'vest';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 import { NgxVestForms } from '../exports';
+import { getFormDirectiveInternals } from './form-directive-internals';
 import type { NgxErrorDisplayMode } from './form-error-display.directive';
 import { FormErrorDisplayDirective } from './form-error-display.directive';
 import { getFormSubmittedSignal } from './form-submitted-state';
@@ -122,51 +123,8 @@ describe('FormErrorDisplayDirective', () => {
     expect(['', 'required']).toContain(errors);
   });
 
-  it('should show errors after blur (touched) in on-blur mode', async () => {
-    host.mode.set('on-blur');
-    await TestBed.inject(ApplicationRef).whenStable();
-
-    const input: HTMLInputElement =
-      fixture.nativeElement.querySelector('input');
-    await userEvent.click(input);
-    await userEvent.tab();
-
-    await TestBed.inject(ApplicationRef).whenStable();
-
-    // Check if Angular marked it as touched
-    expect(input.classList.contains('ng-touched')).toBe(true);
-
-    // Use expect.poll for signal-based values that update asynchronously
-    // DON'T call fixture.detectChanges() - zoneless Angular handles this
-    await expect
-      .poll(
-        () => {
-          const touchedValue =
-            fixture.nativeElement.querySelector('#is-touched')?.textContent;
-          return touchedValue;
-        },
-        {
-          timeout: 2000,
-          interval: 50,
-        }
-      )
-      .toBe('true');
-
-    await expect
-      .poll(
-        () =>
-          fixture.nativeElement.querySelector('#should-show-errors')
-            ?.textContent
-      )
-      .toBe('true');
-
-    await expect
-      .poll(() => fixture.nativeElement.querySelector('#errors')?.textContent)
-      .toBe('required');
-  });
-
-  it('should also show errors after submit for an untouched control in on-blur mode', async () => {
-    host.mode.set('on-blur');
+  it('should also show errors after submit for an untouched control in on-blur-or-submit mode', async () => {
+    host.mode.set('on-blur-or-submit');
     await TestBed.inject(ApplicationRef).whenStable();
 
     expect(
@@ -314,27 +272,6 @@ describe('FormErrorDisplayDirective', () => {
             .textContent
       )
       .toBe('true');
-  });
-
-  it('should warn on updateOn submit + on-blur mismatch', async () => {
-    const consoleSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
-    const fixture = TestBed.createComponent(TestErrorDisplayHostComponent);
-    fixture.componentInstance.mode.set('on-blur');
-    fixture.componentInstance.ngModelOptions.set({ updateOn: 'submit' });
-
-    await TestBed.inject(ApplicationRef).whenStable();
-
-    // Routed through the shared error catalog as a dev-only diagnostic
-    // (isDevMode-guarded). The message carries the NGX-105 code prefix.
-    expect(consoleSpy).toHaveBeenCalledWith(
-      expect.stringContaining('[NGX-105]')
-    );
-    expect(consoleSpy).toHaveBeenCalledWith(
-      expect.stringContaining(
-        'errorDisplayMode is "on-blur" but updateOn is "submit"'
-      )
-    );
-    consoleSpy.mockRestore();
   });
 
   it('should expose formSubmitted signal', async () => {
@@ -991,7 +928,9 @@ describe('FormErrorDisplayDirective and FormDirective.resetField', () => {
     const control = host.vestForm().ngForm.form.get('username');
     if (!control) throw new Error('username control missing');
 
-    host.vestForm().fieldWarnings.set(new Map([['username', ['Short name']]]));
+    getFormDirectiveInternals(host.vestForm()).fieldWarnings.set(
+      new Map([['username', ['Short name']]])
+    );
     control.setValue('x');
     fixture.detectChanges();
 

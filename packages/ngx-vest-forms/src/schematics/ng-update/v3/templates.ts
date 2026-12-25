@@ -104,7 +104,9 @@ function migrateAttributes(
       continue;
     }
     out +=
-      space + renameAttribute(name, tag) + renameReference(name, value ?? '');
+      space +
+      renameAttribute(name, tag) +
+      renameDisplayMode(name, renameReference(name, value ?? ''));
     space = '';
   }
   return [out + space, index];
@@ -132,6 +134,54 @@ function renameReference(name: string, value: string): string {
       EXPORT_AS.has(exportAs)
         ? `${quote}${EXPORT_AS.get(exportAs)}${quote}`
         : text
+  );
+}
+
+/**
+ * `'on-blur'` was an alias of `'on-blur-or-submit'`. A plain attribute holds
+ * the mode itself, a binding holds an expression.
+ */
+function renameDisplayMode(name: string, value: string): string {
+  if (name === 'errorDisplayMode') {
+    return value.replace(
+      /^(\s*=\s*)(["']?)on-blur\2$/,
+      '$1$2on-blur-or-submit$2'
+    );
+  }
+  if (name !== '[errorDisplayMode]' && name !== 'bind-errorDisplayMode') {
+    return value;
+  }
+  return value.replace(
+    /^(\s*=\s*)(["'])([\s\S]*)\2$/,
+    (_, equals: string, quote: string, expression: string) =>
+      equals + quote + renameModeResult(expression) + quote
+  );
+}
+
+/**
+ * Renames the mode only where the expression returns it: the whole
+ * expression, a branch of a conditional or a fallback. A call argument, a
+ * comparison and a pipe argument can mean something else, so they stay and
+ * the compiler reports the ones that are modes.
+ */
+function renameModeResult(expression: string): string {
+  if (/(?<!\|)\|(?!\|)/.test(expression)) return expression;
+  let depth = 0;
+  return expression.replace(
+    /(["'`])(?:(?!\1)[\s\S])*\1|[([{]|[)\]}]/g,
+    (token, quote: string | undefined, index: number) => {
+      if (!quote) {
+        depth += /[([{]/.test(token) ? 1 : -1;
+        return token;
+      }
+      const isResult =
+        depth === 0 &&
+        /(^|[?:|])\s*$/.test(expression.slice(0, index)) &&
+        /^\s*(:|$)/.test(expression.slice(index + token.length));
+      return isResult && token.slice(1, -1) === 'on-blur'
+        ? `${quote}on-blur-or-submit${quote}`
+        : token;
+    }
   );
 }
 

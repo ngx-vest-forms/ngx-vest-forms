@@ -3,14 +3,11 @@ import { InjectionToken } from '@angular/core';
 /**
  * Error display modes for form controls.
  * - 'on-blur-or-submit': Show errors after blur or form submission (default)
- * - 'on-blur': Deprecated alias for `'on-blur-or-submit'` (opens on blur or form
- *   submission; scheduled for removal in v4, see ADR 0013)
  * - 'on-submit': Show errors after form submission
  * - 'on-dirty': Show errors as soon as the field value changes, or after touch/submit
  * - 'always': Show errors immediately, even on pristine fields
  */
 export type NgxErrorDisplayMode =
-  | 'on-blur'
   | 'on-submit'
   | 'on-blur-or-submit'
   | 'on-dirty'
@@ -33,8 +30,6 @@ export type NgxWarningDisplayMode =
  * Injection token for configuring the default error display mode.
  * Values:
  * - 'on-blur-or-submit': Show errors after blur or form submission (default)
- * - 'on-blur': Deprecated alias for `'on-blur-or-submit'` (opens on blur or form
- *   submission; scheduled for removal in v4)
  * - 'on-submit': Show errors after form submission
  * - 'on-dirty': Show errors as soon as the field value changes, or after touch/submit
  * - 'always': Show errors immediately, even on pristine fields

@@ -8,10 +8,10 @@ import {
   ViewChild,
 } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { NgForm } from '@angular/forms';
+import { FormControl, NgForm } from '@angular/forms';
 import { render, screen, waitFor } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
-import { filter, firstValueFrom, from } from 'rxjs';
+import { filter, firstValueFrom } from 'rxjs';
 import { create, enforce, test, warn } from 'vest';
 import {
   afterEach,
@@ -1005,6 +1005,7 @@ describe('ValidateRootFormDirective', () => {
             ngxVestForm
             ngxValidateRootForm
             [ngxValidateRootFormMode]="'live'"
+            [validationOptions]="{ debounceTime: 500 }"
             [suite]="suite()"
             [formValue]="model()"
           >
@@ -1038,7 +1039,10 @@ describe('ValidateRootFormDirective', () => {
 
       const mockRun = vi.fn().mockReturnValue(syncResult);
       const suiteMock = {
-        only: () => ({ run: mockRun }),
+        // Counts the root runs only: the password field shares the suite.
+        only: (field: string) => ({
+          run: field === ROOT_FORM ? mockRun : () => syncResult,
+        }),
         run: mockRun,
         get: () => syncResult,
         reset: vi.fn(),
@@ -1060,20 +1064,17 @@ describe('ValidateRootFormDirective', () => {
         suiteMock as unknown as NgxVestSuite<Record<string, unknown>>
       );
       fixture.detectChanges();
-      await vi.advanceTimersByTimeAsync(10);
+      // Let the form's own root run settle first.
+      await vi.advanceTimersByTimeAsync(1000);
       mockRun.mockClear();
 
-      const validator = instance.rootValidator.createAsyncValidator(ROOT_FORM, {
-        debounceTime: 500,
-      });
-
       let settled: unknown;
-      const resultPromise = firstValueFrom(from(validator({} as never))).then(
-        (res) => {
-          settled = res;
-          return res;
-        }
-      );
+      const resultPromise = firstValueFrom(
+        instance.rootValidator.validate(new FormControl())
+      ).then((res) => {
+        settled = res;
+        return res;
+      });
 
       await vi.advanceTimersByTimeAsync(499);
       expect(mockRun).not.toHaveBeenCalled();
@@ -1082,7 +1083,7 @@ describe('ValidateRootFormDirective', () => {
       await vi.advanceTimersByTimeAsync(1);
       const result = await resultPromise;
 
-      expect(mockRun).toHaveBeenCalled();
+      expect(mockRun).toHaveBeenCalledTimes(1);
       expect(result).toEqual({ errors: ['debounced root error'] });
     });
   });
@@ -1176,7 +1177,7 @@ describe('ValidateRootFormDirective', () => {
     });
   });
 
-  describe('createAsyncValidator completion handling', () => {
+  describe('validate() completion handling', () => {
     @Component({
       imports: [NgxVestForms],
       template: `
@@ -1191,7 +1192,7 @@ describe('ValidateRootFormDirective', () => {
         </form>
       `,
     })
-    class TestCreateAsyncValidatorHost {
+    class TestValidateHost {
       model = signal<Record<string, unknown> | null>({ password: 'abc12345' });
       suite = signal<NgxVestSuite<Record<string, unknown>> | null>(null);
 
@@ -1227,17 +1228,16 @@ describe('ValidateRootFormDirective', () => {
         resume: vi.fn(),
       };
 
-      const { fixture } = await render(TestCreateAsyncValidatorHost);
+      const { fixture } = await render(TestValidateHost);
       const instance = fixture.componentInstance;
       instance.suite.set(
         suiteMock as unknown as NgxVestSuite<Record<string, unknown>>
       );
       await whenStable();
 
-      const validator = instance.rootValidator.createAsyncValidator(ROOT_FORM, {
-        debounceTime: 0,
-      });
-      const result = await firstValueFrom(from(validator({} as never)));
+      const result = await firstValueFrom(
+        instance.rootValidator.validate(new FormControl())
+      );
 
       expect(mockRun).toHaveBeenCalled();
       expect(result).toEqual({ errors: ['sync root error'] });
@@ -1280,17 +1280,16 @@ describe('ValidateRootFormDirective', () => {
         resume: vi.fn(),
       };
 
-      const { fixture } = await render(TestCreateAsyncValidatorHost);
+      const { fixture } = await render(TestValidateHost);
       const instance = fixture.componentInstance;
       instance.suite.set(
         suiteMock as unknown as NgxVestSuite<Record<string, unknown>>
       );
       await whenStable();
 
-      const validator = instance.rootValidator.createAsyncValidator(ROOT_FORM, {
-        debounceTime: 0,
-      });
-      const result = await firstValueFrom(from(validator({} as never)));
+      const result = await firstValueFrom(
+        instance.rootValidator.validate(new FormControl())
+      );
 
       expect(mockRun).toHaveBeenCalled();
       expect(result).toEqual({ errors: ['async root error'] });
@@ -1318,7 +1317,7 @@ describe('ValidateRootFormDirective', () => {
       };
       const handleError = vi.fn();
 
-      const { fixture } = await render(TestCreateAsyncValidatorHost, {
+      const { fixture } = await render(TestValidateHost, {
         providers: [{ provide: ErrorHandler, useValue: { handleError } }],
       });
       const instance = fixture.componentInstance;
@@ -1328,10 +1327,9 @@ describe('ValidateRootFormDirective', () => {
       await whenStable();
       handleError.mockClear();
 
-      const validator = instance.rootValidator.createAsyncValidator(ROOT_FORM, {
-        debounceTime: 0,
-      });
-      const result = await firstValueFrom(from(validator({} as never)));
+      const result = await firstValueFrom(
+        instance.rootValidator.validate(new FormControl())
+      );
 
       expect(result).toEqual({
         vestInternalError: 'Validation failed',
@@ -1359,7 +1357,7 @@ describe('ValidateRootFormDirective', () => {
         throw new Error('handler rethrows');
       });
 
-      const { fixture } = await render(TestCreateAsyncValidatorHost, {
+      const { fixture } = await render(TestValidateHost, {
         providers: [{ provide: ErrorHandler, useValue: { handleError } }],
       });
       const instance = fixture.componentInstance;
@@ -1369,10 +1367,9 @@ describe('ValidateRootFormDirective', () => {
       await whenStable();
       handleError.mockClear();
 
-      const validator = instance.rootValidator.createAsyncValidator(ROOT_FORM, {
-        debounceTime: 0,
-      });
-      const result = await firstValueFrom(from(validator({} as never)));
+      const result = await firstValueFrom(
+        instance.rootValidator.validate(new FormControl())
+      );
 
       expect(result).toEqual({
         vestInternalError: 'Validation failed',
@@ -1412,7 +1409,7 @@ describe('ValidateRootFormDirective', () => {
         resume: vi.fn(),
       };
 
-      const { fixture } = await render(TestCreateAsyncValidatorHost);
+      const { fixture } = await render(TestValidateHost);
       const instance = fixture.componentInstance;
       instance.suite.set(
         suiteMock as unknown as NgxVestSuite<Record<string, unknown>>
@@ -1421,10 +1418,9 @@ describe('ValidateRootFormDirective', () => {
       await whenStable();
       mockRun.mockClear();
 
-      const validator = instance.rootValidator.createAsyncValidator(ROOT_FORM, {
-        debounceTime: 0,
-      });
-      const result = await firstValueFrom(from(validator({} as never)));
+      const result = await firstValueFrom(
+        instance.rootValidator.validate(new FormControl())
+      );
 
       expect(result).toBeNull();
       // Field-level validators share the mock, so read the root validator's
@@ -1462,7 +1458,7 @@ describe('ValidateRootFormDirective', () => {
         resume: vi.fn(),
       };
 
-      const { fixture } = await render(TestCreateAsyncValidatorHost);
+      const { fixture } = await render(TestValidateHost);
       const instance = fixture.componentInstance;
       instance.suite.set(
         suiteMock as unknown as NgxVestSuite<Record<string, unknown>>
@@ -1472,11 +1468,8 @@ describe('ValidateRootFormDirective', () => {
       instance.model.set(null as unknown as Record<string, unknown>);
       await whenStable();
 
-      const validator = instance.rootValidator.createAsyncValidator(ROOT_FORM, {
-        debounceTime: 0,
-      });
       const validationResult = await firstValueFrom(
-        from(validator({} as never))
+        instance.rootValidator.validate(new FormControl())
       );
 
       // The suite must have been invoked with an empty-object model...

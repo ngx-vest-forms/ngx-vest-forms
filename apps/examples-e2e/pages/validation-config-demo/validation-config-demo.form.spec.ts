@@ -111,7 +111,7 @@ test.describe('ValidationConfig Demo', () => {
   });
 
   test.describe('Quantity Justification Validation', () => {
-    test('should keep justification quiet until its own blur in on-blur mode', async ({
+    test('should keep justification quiet until its own blur in on-blur-or-submit mode', async ({
       page,
     }) => {
       await test.step('Fill quantity and confirm no immediate justification error', async () => {
@@ -140,7 +140,7 @@ test.describe('ValidationConfig Demo', () => {
       });
     });
 
-    test('should keep quantity quiet until its own blur in on-blur mode', async ({
+    test('should keep quantity quiet until its own blur in on-blur-or-submit mode', async ({
       page,
     }) => {
       await test.step('Fill justification and confirm no immediate quantity error', async () => {

@@ -43,6 +43,7 @@ import {
   vi,
 } from 'vitest';
 import { ROOT_FORM, type StandardSchemaV1 } from '../../public-api';
+import { getFormDirectiveInternals } from '../directives/form-directive-internals';
 import type {
   FormDirective,
   NgxFieldBlurEvent,
@@ -55,7 +56,18 @@ import {
   provideFormContractFactory,
 } from '../tokens/form-contract.token';
 import { createValidationConfig } from '../utils/validation-config-builder';
+import type { ValidationOptions } from '../utils/validation-options';
 import type { NgxVestSuite } from '../utils/validation-suite';
+
+/** The validator that the library attaches to the control at `field`. */
+function createValidator(
+  directive: FormDirective<Record<string, unknown>>,
+  field: string,
+  options: ValidationOptions
+) {
+  return getFormDirectiveInternals(directive).createValidator(field, options);
+}
+
 // Helper to await either a Promise or Observable
 async function awaitResult<T>(result: Promise<T> | Observable<T>) {
   if (isObservable(result)) {
@@ -230,7 +242,7 @@ describe('FormDirective - Async Validator', () => {
   it('should not run multiple validations in parallel for the same field', async () => {
     const { fixture } = await render(TestParallelValidationHost);
     const instance = fixture.componentInstance;
-    const validator = instance.vestForm().createAsyncValidator('username', {
+    const validator = createValidator(instance.vestForm(), 'username', {
       debounceTime: 0,
     });
     const controlA = { value: 'a' } as any;
@@ -278,9 +290,11 @@ describe('FormDirective - Async Validator', () => {
       providers: [{ provide: ErrorHandler, useValue: { handleError } }],
     });
     handleError.mockClear();
-    const validator = fixture.componentInstance
-      .vestForm()
-      .createAsyncValidator('username', { debounceTime: 0 });
+    const validator = createValidator(
+      fixture.componentInstance.vestForm(),
+      'username',
+      { debounceTime: 0 }
+    );
     const resultPromise = awaitResult(validator({ value: 'abc' } as any));
     vi.runOnlyPendingTimers();
     await Promise.resolve();
@@ -308,7 +322,7 @@ describe('FormDirective - Async Validator', () => {
     }
     const { fixture } = await render(TestNullSuiteHost);
     const instance = fixture.componentInstance;
-    const validator = instance.vestForm().createAsyncValidator('username', {
+    const validator = createValidator(instance.vestForm(), 'username', {
       debounceTime: 0,
     });
     const control = { value: 'a' } as any;
@@ -339,7 +353,7 @@ describe('FormDirective - Async Validator', () => {
     }
     const { fixture } = await render(TestUndefinedValueHost);
     const instance = fixture.componentInstance;
-    const validator = instance.vestForm().createAsyncValidator('username', {
+    const validator = createValidator(instance.vestForm(), 'username', {
       debounceTime: 0,
     });
     const control = { value: 'a' } as any;
@@ -385,7 +399,7 @@ describe('FormDirective - Async Validator', () => {
     }
     const { fixture } = await render(TestWarningsOnlyHost);
     const instance = fixture.componentInstance;
-    const validator = instance.vestForm().createAsyncValidator('password', {
+    const validator = createValidator(instance.vestForm(), 'password', {
       debounceTime: 0,
     });
     // Password of length 8 triggers warning but NOT error (warn() makes it non-blocking)
@@ -436,7 +450,7 @@ describe('FormDirective - Async Validator', () => {
     }
     const { fixture } = await render(TestStableWarningsHost);
     const vestForm = fixture.componentInstance.vestForm();
-    const validator = vestForm.createAsyncValidator('password', {
+    const validator = createValidator(vestForm, 'password', {
       debounceTime: 0,
     });
     const run = async (value: string) => {
@@ -497,7 +511,7 @@ describe('FormDirective - Async Validator', () => {
     }
     const { fixture } = await render(TestErrorsAndWarningsHost);
     const instance = fixture.componentInstance;
-    const validator = instance.vestForm().createAsyncValidator('password', {
+    const validator = createValidator(instance.vestForm(), 'password', {
       debounceTime: 0,
     });
     // Short password (5 chars) triggers both:
@@ -586,7 +600,7 @@ describe('FormDirective - Async Validator', () => {
 
     const { fixture } = await render(TestCancelledValidationHost);
     const instance = fixture.componentInstance;
-    const validator = instance.vestForm.createAsyncValidator('username', {
+    const validator = createValidator(instance.vestForm, 'username', {
       debounceTime: 0,
     });
     const nextSpy = vi.fn();
@@ -670,7 +684,7 @@ describe('FormDirective - Async Validator', () => {
 
     const { fixture } = await render(TestRejectedCancelHost);
     const instance = fixture.componentInstance;
-    const validator = instance.vestForm.createAsyncValidator('username', {
+    const validator = createValidator(instance.vestForm, 'username', {
       debounceTime: 0,
     });
     const nextSpy = vi.fn();
@@ -733,7 +747,7 @@ describe('FormDirective - Async Validator', () => {
 
     const { fixture } = await render(TestRapidOverlapHost);
     const instance = fixture.componentInstance;
-    const validator = instance.vestForm.createAsyncValidator('username', {
+    const validator = createValidator(instance.vestForm, 'username', {
       debounceTime: 0,
     });
 

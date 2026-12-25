@@ -1,4 +1,4 @@
-import { AbstractControl, AsyncValidator, AsyncValidatorFn, FormsModule, NgForm, NgModel, NgModelGroup, ValidationErrors } from "@angular/forms";
+import { AbstractControl, AsyncValidator, FormsModule, NgForm, NgModel, NgModelGroup, ValidationErrors } from "@angular/forms";
 import * as i0 from "@angular/core";
 import { AfterContentInit, AfterViewInit, DoCheck, InjectionToken, Injector, InputSignal, OnInit, Provider, Signal } from "@angular/core";
 import { Observable } from "rxjs";
@@ -49,7 +49,7 @@ export declare class FormControlStateDirective {
         "contentNgModelGroup"
     ], never, true, never>;
 }
-type NgxErrorDisplayMode = "on-blur" | "on-submit" | "on-blur-or-submit" | "on-dirty" | "always";
+type NgxErrorDisplayMode = "on-submit" | "on-blur-or-submit" | "on-dirty" | "always";
 type NgxWarningDisplayMode = "on-touch" | "on-validated-or-touch" | "on-dirty" | "always";
 export declare const NGX_ERROR_DISPLAY_MODE_TOKEN: InjectionToken<NgxErrorDisplayMode>;
 export declare const NGX_WARNING_DISPLAY_MODE_TOKEN: InjectionToken<NgxWarningDisplayMode>;
@@ -389,21 +389,20 @@ type NgxSubmitSettledEvent<T = unknown> = {
 export declare class FormDirective<T extends Record<string, unknown>> {
     #private;
     readonly ngForm: NgForm;
-    readonly fieldWarnings: import("@angular/core").WritableSignal<Map<string, readonly string[]>>;
-    readonly status: import("@angular/core").Signal<import("@angular/forms").FormControlStatus>;
-    readonly pending: import("@angular/core").Signal<boolean>;
-    readonly valid: import("@angular/core").Signal<boolean>;
-    readonly invalid: import("@angular/core").Signal<boolean>;
-    readonly touchedFieldPaths: import("@angular/core").Signal<readonly string[]>;
-    readonly validatedFields: import("@angular/core").Signal<readonly string[]>;
-    readonly formState: import("@angular/core").Signal<NgxFormState<T>>;
+    readonly fieldWarnings: Signal<ReadonlyMap<string, readonly string[]>>;
+    readonly status: Signal<import("@angular/forms").FormControlStatus>;
+    readonly pending: Signal<boolean>;
+    readonly valid: Signal<boolean>;
+    readonly invalid: Signal<boolean>;
+    readonly touchedFieldPaths: Signal<readonly string[]>;
+    readonly validatedFields: Signal<readonly string[]>;
+    readonly formState: Signal<NgxFormState<T>>;
     readonly formValue: InputSignal<T | null>;
     readonly suite: InputSignal<NgxVestSuite<NoInfer<T>> | null>;
     readonly formContract: InputSignal<StandardSchemaV1$1<NoInfer<T>, NoInfer<T>> | NgxDeepRequired<T> | null | undefined>;
     readonly validationConfig: InputSignal<NgxValidationConfig<T>>;
     readonly validationFocus: InputSignal<NgxSuiteFocusSpec | null>;
     readonly focusFirstInvalidOnSubmit: import("@angular/core").InputSignalWithTransform<boolean, unknown>;
-    readonly idle$: import("rxjs").Observable<"VALID" | "INVALID" | "DISABLED">;
     readonly formValueChange: import("@angular/core").OutputRef<T>;
     readonly errorsChange: import("@angular/core").OutputRef<Record<string, string[]>>;
     readonly dirtyChange: import("@angular/core").OutputRef<boolean>;
@@ -420,7 +419,6 @@ export declare class FormDirective<T extends Record<string, unknown>> {
     resetForm(value?: T | null): void;
     resetField(field: string): void;
     removeField(field: string): void;
-    createAsyncValidator(field: string, validationOptions: ValidationOptions): AsyncValidatorFn;
     static ɵfac: i0.ɵɵFactoryDeclaration<FormDirective<any>, never>;
     static ɵdir: i0.ɵɵDirectiveDeclaration<FormDirective<any>, "form[ngxVestForm]", [
         "ngxVestForm"
@@ -474,7 +472,6 @@ export declare class ValidateRootFormDirective<T> implements AsyncValidator, Aft
     constructor();
     ngAfterViewInit(): void;
     validate(control: AbstractControl): Observable<ValidationErrors | null>;
-    createAsyncValidator(field: typeof ROOT_FORM, validationOptions: ValidationOptions): AsyncValidatorFn;
     static ɵfac: i0.ɵɵFactoryDeclaration<ValidateRootFormDirective<any>, never>;
     static ɵdir: i0.ɵɵDirectiveDeclaration<ValidateRootFormDirective<any>, "form[ngxValidateRootForm]", never, {
         "validationOptions": {

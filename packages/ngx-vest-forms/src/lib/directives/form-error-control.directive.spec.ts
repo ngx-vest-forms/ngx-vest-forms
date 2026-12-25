@@ -144,7 +144,7 @@ class TestErrorControlWrapperComponent {}
 })
 class TestHostDirectiveComponent {
   model = '';
-  mode: 'on-submit' | 'on-blur' | 'on-blur-or-submit' = 'on-submit';
+  mode: 'on-submit' | 'on-blur-or-submit' = 'on-submit';
 }
 
 @Component({

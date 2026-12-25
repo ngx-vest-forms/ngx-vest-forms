@@ -7,10 +7,10 @@ import {
 } from '@angular/core';
 import type {
   AbstractControl,
-  AsyncValidatorFn,
   FormGroup,
+  ValidationErrors,
 } from '@angular/forms';
-import { catchError, map, of } from 'rxjs';
+import { catchError, map, type Observable, of } from 'rxjs';
 import { mergeValuesAndRawValues, setValueAtPath } from '../utils/form-utils';
 import type { ValidationOptions } from '../utils/validation-options';
 import type { NgxVestSuite } from '../utils/validation-suite';
@@ -25,8 +25,13 @@ import {
 import type { NgxValidationFocus } from './form-directive.types';
 import { announceOnSilentRevalidation } from './revalidation-triggers';
 
-/** Field warnings keyed by field path, as `FormDirective.fieldWarnings`. */
-type FieldWarningsMap = Map<string, readonly string[]>;
+/** @internal Field warnings keyed by field path, as `FormDirective.fieldWarnings`. */
+export type FieldWarningsMap = ReadonlyMap<string, readonly string[]>;
+
+/** @internal An async validator that always returns an Observable. */
+export type FieldValidatorFn = (
+  control: AbstractControl
+) => Observable<ValidationErrors | null>;
 
 /**
  * @internal
@@ -73,16 +78,16 @@ type FieldValidatorContext = {
 
 /**
  * @internal
- * The async validator behind `FormDirective.createAsyncValidator`: runs the
- * Vest suite focused on `field` against the form model with the control's
- * candidate value, stores the field's warnings and returns its errors.
+ * The async validator of one field: runs the Vest suite focused on `field`
+ * against the form model with the control's candidate value, stores the
+ * field's warnings and returns its errors.
  */
 export function createFieldValidator<T>(
   context: FieldValidatorContext,
   suite: NgxVestSuite<T>,
   field: string,
   validationOptions: ValidationOptions
-): AsyncValidatorFn {
+): FieldValidatorFn {
   const { form, cdr, destroyRef, errorHandler } = context;
   return (control: AbstractControl) => {
     // A copy of its own, not the directive's shared form snapshot: the

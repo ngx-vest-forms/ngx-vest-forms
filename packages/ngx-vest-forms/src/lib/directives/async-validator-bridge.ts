@@ -1,23 +1,18 @@
 import { isDevMode } from '@angular/core';
 import type { AbstractControl, ValidationErrors } from '@angular/forms';
-import { from, Observable, of } from 'rxjs';
+import { type Observable, of } from 'rxjs';
 import {
   logDiagnostic,
   NGX_VEST_FORMS_DIAGNOSTICS,
 } from '../errors/error-catalog';
 import type { ValidationOptions } from '../utils/validation-options';
+import { getFormDirectiveInternals } from './form-directive-internals';
 import type { FormDirective } from './form.directive';
 
 type FieldResolver = (
   control: AbstractControl,
   context: FormDirective<Record<string, unknown>>
 ) => string;
-
-type ValidationResult =
-  | Observable<ValidationErrors | null>
-  | Promise<ValidationErrors | null>
-  | ValidationErrors
-  | null;
 
 /**
  * @internal
@@ -66,16 +61,8 @@ export function runAsyncValidationBridge(
     return of(null);
   }
 
-  const asyncValidator = context.createAsyncValidator(field, validationOptions);
-  const validationResult: ValidationResult = asyncValidator(control);
-
-  if (validationResult instanceof Observable) {
-    return validationResult;
-  }
-
-  if (validationResult instanceof Promise) {
-    return from(validationResult);
-  }
-
-  return of(validationResult ?? null);
+  return getFormDirectiveInternals(context).createValidator(
+    field,
+    validationOptions
+  )(control);
 }

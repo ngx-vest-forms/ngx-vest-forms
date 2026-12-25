@@ -42,6 +42,49 @@ describe('v3 migration: templates', () => {
     );
   });
 
+  it.each([
+    ['errorDisplayMode="on-blur"', 'errorDisplayMode="on-blur-or-submit"'],
+    ['errorDisplayMode=on-blur', 'errorDisplayMode=on-blur-or-submit'],
+    [
+      `[errorDisplayMode]="'on-blur'"`,
+      `[errorDisplayMode]="'on-blur-or-submit'"`,
+    ],
+    [
+      `bind-errorDisplayMode="'on-blur'"`,
+      `bind-errorDisplayMode="'on-blur-or-submit'"`,
+    ],
+    [
+      `[errorDisplayMode]="late() ? 'on-blur' : mode() ?? 'on-blur'"`,
+      `[errorDisplayMode]="late() ? 'on-blur-or-submit' : mode() ?? 'on-blur-or-submit'"`,
+    ],
+    [
+      `[errorDisplayMode]="isSelected('on-blur') ? 'on-submit' : 'on-blur'"`,
+      `[errorDisplayMode]="isSelected('on-blur') ? 'on-submit' : 'on-blur-or-submit'"`,
+    ],
+  ])('renames the error display mode in %s', (v2, v3) => {
+    const wrap = (attribute: string) =>
+      `<ngx-control-wrapper ${attribute}></ngx-control-wrapper>`;
+
+    expect(migrateTemplate(wrap(v2))).toBe(wrap(v3));
+    expect(migrateTemplate(wrap(v3))).toBe(wrap(v3));
+  });
+
+  it.each([
+    `[errorDisplayMode]="timing === 'on-blur' ? 'always' : 'on-submit'"`,
+    `[errorDisplayMode]="pick(a ? 'on-blur' : b)"`,
+    `[errorDisplayMode]="timing | toMode: 'on-blur'"`,
+  ])("leaves 'on-blur' alone where it is not the result: %s", (attribute) => {
+    const template = `<ngx-control-wrapper ${attribute}></ngx-control-wrapper>`;
+
+    expect(migrateTemplate(template)).toBe(template);
+  });
+
+  it("leaves 'on-blur' in other attributes alone", () => {
+    const template = `<app-field mode="on-blur" [when]="'on-blur'"></app-field>`;
+
+    expect(migrateTemplate(template)).toBe(template);
+  });
+
   it('leaves attribute values, expressions, text and comments alone', () => {
     const template = `
       <!-- <sc-control-wrapper> was the v2 name -->

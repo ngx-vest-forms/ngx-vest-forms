@@ -87,12 +87,12 @@ function createDependentBlurSuite() {
       [validationConfig]="validationConfig"
       (formValueChange)="formValue.set($event)"
     >
-      <ngx-control-wrapper [errorDisplayMode]="'on-blur'">
+      <ngx-control-wrapper [errorDisplayMode]="'on-blur-or-submit'">
         <label for="quantity">Quantity</label>
         <input id="quantity" name="quantity" [ngModel]="formValue().quantity" />
       </ngx-control-wrapper>
 
-      <ngx-control-wrapper [errorDisplayMode]="'on-blur'">
+      <ngx-control-wrapper [errorDisplayMode]="'on-blur-or-submit'">
         <label for="justification">Justification</label>
         <textarea
           id="justification"
@@ -402,7 +402,7 @@ describe('ValidationConfig Error Display', () => {
       .toBe(true);
   });
 
-  it('should keep dependent errors quiet with on-blur error display', async () => {
+  it('should keep dependent errors quiet with on-blur-or-submit error display', async () => {
     await TestBed.resetTestingModule()
       .configureTestingModule({
         imports: [DependentBlurDisplayModeComponent],
