@@ -42,6 +42,26 @@ describe('v3 migration: templates', () => {
     );
   });
 
+  it("renames the 'on-blur' error display mode", () => {
+    const template = `<ngx-control-wrapper errorDisplayMode="on-blur">
+<div ngxControlWrapper [errorDisplayMode]="'on-blur'"></div>
+<div ngxControlWrapper [errorDisplayMode]="late() ? 'on-submit' : 'on-blur'"></div>
+</ngx-control-wrapper>`;
+    const migrated = `<ngx-control-wrapper errorDisplayMode="on-blur-or-submit">
+<div ngxControlWrapper [errorDisplayMode]="'on-blur-or-submit'"></div>
+<div ngxControlWrapper [errorDisplayMode]="late() ? 'on-submit' : 'on-blur-or-submit'"></div>
+</ngx-control-wrapper>`;
+
+    expect(migrateTemplate(template)).toBe(migrated);
+    expect(migrateTemplate(migrated)).toBe(migrated);
+  });
+
+  it("leaves 'on-blur' in other attributes alone", () => {
+    const template = `<app-field mode="on-blur" [when]="'on-blur'"></app-field>`;
+
+    expect(migrateTemplate(template)).toBe(template);
+  });
+
   it('leaves attribute values, expressions, text and comments alone', () => {
     const template = `
       <!-- <sc-control-wrapper> was the v2 name -->

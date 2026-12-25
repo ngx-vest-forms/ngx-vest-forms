@@ -104,7 +104,9 @@ function migrateAttributes(
       continue;
     }
     out +=
-      space + renameAttribute(name, tag) + renameReference(name, value ?? '');
+      space +
+      renameAttribute(name, tag) +
+      renameDisplayMode(name, renameReference(name, value ?? ''));
     space = '';
   }
   return [out + space, index];
@@ -133,6 +135,16 @@ function renameReference(name: string, value: string): string {
         ? `${quote}${EXPORT_AS.get(exportAs)}${quote}`
         : text
   );
+}
+
+/**
+ * `'on-blur'` was an alias of `'on-blur-or-submit'`. The attribute holds it
+ * bare (`errorDisplayMode="on-blur"`) or as a string in a binding.
+ */
+function renameDisplayMode(name: string, value: string): string {
+  return /^\[?errorDisplayMode\]?$/.test(name)
+    ? value.replace(/(["'`])on-blur\1/g, '$1on-blur-or-submit$1')
+    : value;
 }
 
 export function templateNotes(template: string, offset = 0): MigrationNote[] {

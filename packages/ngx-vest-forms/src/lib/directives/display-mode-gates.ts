@@ -36,10 +36,8 @@ export function errorGateOpen(state: {
       // Show when value has changed, OR when touched/submitted (for backwards compat)
       return (isDirty || isTouched || formSubmitted) && hasErrorState;
 
-    // 'on-blur' is a deprecated alias for 'on-blur-or-submit' (scheduled for
-    // removal in v4; see ADR 0013). Both show after blur (touch) OR submit.
-    case 'on-blur':
     case 'on-blur-or-submit':
+      // Show after blur (touch) OR submit
       return (isTouched || formSubmitted) && hasErrorState;
 
     case 'on-submit':

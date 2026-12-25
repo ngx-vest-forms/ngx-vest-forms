@@ -18,7 +18,6 @@ const ERROR_GATES: Record<
 > = {
   always: 'always',
   'on-dirty': ['dirty', 'touched', 'submitted'],
-  'on-blur': ['touched', 'submitted'],
   'on-blur-or-submit': ['touched', 'submitted'],
   'on-submit': ['submitted'],
 };

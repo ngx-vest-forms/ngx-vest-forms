@@ -132,7 +132,7 @@ Wrap single controls in `<ngx-control-wrapper>` and `ngModelGroup` containers in
 
 Configure visibility per wrapper or app-wide with `NGX_ERROR_DISPLAY_MODE_TOKEN` and `NGX_WARNING_DISPLAY_MODE_TOKEN`:
 
-- **Error display modes:** `'on-blur-or-submit'` (default), `'on-blur'`, `'on-submit'`, `'on-dirty'`, `'always'`.
+- **Error display modes:** `'on-blur-or-submit'` (default), `'on-submit'`, `'on-dirty'`, `'always'`.
 - **Warning display modes:** `'on-validated-or-touch'` (default), `'on-touch'`, `'on-dirty'`, `'always'`.
 
 Theme the built-in wrappers with CSS custom properties, or build your own wrapper on `FormErrorDisplayDirective` (`ngxErrorDisplay`) and `FormErrorControlDirective` (`ngxErrorControl`). See [Built-in control wrapper](./packages/ngx-vest-forms/src/lib/components/control-wrapper/README.md) and [Custom control wrappers](./docs/CUSTOM-CONTROL-WRAPPERS.md).

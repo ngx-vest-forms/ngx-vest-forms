@@ -4,7 +4,6 @@ import {
   effect,
   inject,
   input,
-  isDevMode,
   signal,
   type Signal,
   untracked,
@@ -15,10 +14,6 @@ import {
   NgForm,
   StatusChangeEvent,
 } from '@angular/forms';
-import {
-  logDiagnostic,
-  NGX_VEST_FORMS_DIAGNOSTICS,
-} from '../errors/error-catalog';
 import { fastDeepEqual } from '../utils/equality';
 import { errorGateOpen, warningGateOpen } from './display-mode-gates';
 import {
@@ -113,19 +108,6 @@ export class FormErrorDisplayDirective {
   readonly formSubmitted: Signal<boolean> = this.#formSubmittedState;
 
   constructor() {
-    // Warn about problematic combinations of updateOn and errorDisplayMode.
-    // Dev-only: production builds don't create the effect at all.
-    if (isDevMode()) {
-      effect(() => {
-        if (
-          this.updateOn() === 'submit' &&
-          this.errorDisplayMode() === 'on-blur'
-        ) {
-          logDiagnostic(NGX_VEST_FORMS_DIAGNOSTICS.ERROR_DISPLAY_MODE_CONFLICT);
-        }
-      });
-    }
-
     // Track the attached control's own events to keep the hold (see
     // `#hold`). The effect only (re)subscribes when the control changes;
     // the hold itself is written synchronously from the events, so a result

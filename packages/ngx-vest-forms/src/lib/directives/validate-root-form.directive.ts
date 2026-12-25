@@ -18,7 +18,6 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
   type AbstractControl,
   type AsyncValidator,
-  type AsyncValidatorFn,
   isFormGroup,
   NG_ASYNC_VALIDATORS,
   NgForm,
@@ -43,6 +42,7 @@ import {
   runFieldValidation,
 } from '../utils/vest-runner';
 import { setFieldWarnings } from './field-validator';
+import { getFormDirectiveInternals } from './form-directive-internals';
 import {
   getFormSubmittedSignal,
   isSubmitValidationPass,
@@ -316,7 +316,8 @@ export class ValidateRootFormDirective<T>
       optional: true,
     });
     if (formDirective) {
-      setFieldWarnings(formDirective.fieldWarnings, ROOT_FORM, warnings);
+      const { fieldWarnings } = getFormDirectiveInternals(formDirective);
+      setFieldWarnings(fieldWarnings, ROOT_FORM, warnings);
     }
   }
 
@@ -325,7 +326,8 @@ export class ValidateRootFormDirective<T>
     // gate on `formValue()` being falsy: cross-field root-form rules (e.g.
     // "at least one contact method required") must still run on submit even
     // when the model is empty/null — that is exactly the case they guard.
-    if (!this.suite()) {
+    const suite = this.suite();
+    if (!suite) {
       this.#setWarnings();
       return of(null);
     }
@@ -352,89 +354,60 @@ export class ValidateRootFormDirective<T>
     if (immediate) {
       this.#submitPassModel = { value: this.formValue() };
     }
-    const validationResult = this.#createValidator(
-      ROOT_FORM,
-      this.validationOptions(),
-      immediate
-    )(control);
-
     return announceOnSilentRevalidation(
       control,
-      validationResult,
+      this.#runSuite(suite, control, immediate),
       this.#destroyRef
     );
   }
 
-  /**
-   * Creates an async validator function for root-form validation.
-   *
-   * @deprecated Library plumbing for `ValidateRootFormDirective`, not meant to
-   * be called from applications. It will leave the public API in v4.
-   */
-  createAsyncValidator(
-    field: typeof ROOT_FORM,
-    validationOptions: ValidationOptions
-  ): AsyncValidatorFn {
-    return this.#createValidator(field, validationOptions, false);
-  }
-
-  #createValidator(
-    field: typeof ROOT_FORM,
-    validationOptions: ValidationOptions,
+  /** Runs the suite's ROOT_FORM rules and maps the result to errors. */
+  #runSuite(
+    suite: NgxVestSuite<T>,
+    control: AbstractControl,
     immediate: boolean
-  ): (control: AbstractControl) => Observable<ValidationErrors | null> {
-    if (!this.suite()) {
-      return () => of(null);
+  ): Observable<ValidationErrors | null> {
+    // The formValue input can hold properties without a control, and it can
+    // lag behind the form (unbound, bound one-way, or not rendered yet), so
+    // the live control values go on top. A null model becomes an empty
+    // object: the rules must also run when every field is missing, e.g.
+    // "at least one contact method required".
+    const model: object = this.formValue() ?? {};
+    const mod = copyFormValue(model) as T & object;
+    if (isFormGroup(control)) {
+      overlayFormValue(mod, control);
     }
 
-    return (control: AbstractControl) => {
-      const suite = this.suite();
-      if (!suite) {
-        return of(null);
-      }
-
-      // The formValue input can hold properties without a control, and it can
-      // lag behind the form (unbound, bound one-way, or not rendered yet), so
-      // the live control values go on top. A null model becomes an empty
-      // object: the rules must also run when every field is missing, e.g.
-      // "at least one contact method required".
-      const model: object = this.formValue() ?? {};
-      const mod = copyFormValue(model) as T & object;
-      if (isFormGroup(control)) {
-        overlayFormValue(mod, control);
-      }
-
-      return runFieldValidation(
-        suite,
-        { only: field },
-        mod,
-        validationOptions,
-        this.#destroyRef,
-        immediate
-      ).pipe(
-        map((result) => {
-          this.#setWarnings(extractFieldWarnings(result, field));
-          return extractFieldErrors(result, field);
-        }),
-        // `runFieldValidation` already applies `take(1)` and `takeUntilDestroyed`,
-        // so no additional terminal operators are needed here.
-        // A suite that throws fails closed, as a field validator does: data
-        // that was not validated must not submit (ADR 0014). The `errors`
-        // entry puts the message under ROOT_FORM in `formState().errors`, so
-        // the blocked submit has a visible reason. The original error goes
-        // to Angular's ErrorHandler with its stack.
-        catchError((err: unknown) => {
-          this.#setWarnings();
-          reportToErrorHandler(this.#errorHandler, err);
-          if (isDevMode()) {
-            logDiagnostic(
-              NGX_VEST_FORMS_DIAGNOSTICS.ROOT_FORM_VALIDATION_ERROR,
-              err instanceof Error ? err.message : String(err)
-            );
-          }
-          return of(rootFormInternalError());
-        })
-      );
-    };
+    return runFieldValidation(
+      suite,
+      { only: ROOT_FORM },
+      mod,
+      this.validationOptions(),
+      this.#destroyRef,
+      immediate
+    ).pipe(
+      map((result) => {
+        this.#setWarnings(extractFieldWarnings(result, ROOT_FORM));
+        return extractFieldErrors(result, ROOT_FORM);
+      }),
+      // `runFieldValidation` already applies `take(1)` and `takeUntilDestroyed`,
+      // so no additional terminal operators are needed here.
+      // A suite that throws fails closed, as a field validator does: data
+      // that was not validated must not submit (ADR 0014). The `errors`
+      // entry puts the message under ROOT_FORM in `formState().errors`, so
+      // the blocked submit has a visible reason. The original error goes
+      // to Angular's ErrorHandler with its stack.
+      catchError((err: unknown) => {
+        this.#setWarnings();
+        reportToErrorHandler(this.#errorHandler, err);
+        if (isDevMode()) {
+          logDiagnostic(
+            NGX_VEST_FORMS_DIAGNOSTICS.ROOT_FORM_VALIDATION_ERROR,
+            err instanceof Error ? err.message : String(err)
+          );
+        }
+        return of(rootFormInternalError());
+      })
+    );
   }
 }

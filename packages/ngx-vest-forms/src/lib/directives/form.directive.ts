@@ -13,16 +13,12 @@ import {
   type InputSignal,
   isDevMode,
   output,
+  type Signal,
   signal,
   untracked,
 } from '@angular/core';
 import { outputFromObservable, toSignal } from '@angular/core/rxjs-interop';
-import {
-  type AsyncValidatorFn,
-  NgForm,
-  PristineChangeEvent,
-  StatusChangeEvent,
-} from '@angular/forms';
+import { NgForm, PristineChangeEvent, StatusChangeEvent } from '@angular/forms';
 import type { StandardSchemaV1 } from '@standard-schema/spec';
 import {
   distinctUntilChanged,
@@ -51,10 +47,14 @@ import {
 import { validateFormContract } from '../utils/form-contract';
 import type { NgxFormState } from '../utils/form-state.utils';
 import { getAllFormErrors } from '../utils/form-utils';
-import type { ValidationOptions } from '../utils/validation-options';
 import type { NgxVestSuite } from '../utils/validation-suite';
 import { fieldBlurEvent } from './field-blur-event';
-import { createFieldValidator, setFieldWarnings } from './field-validator';
+import {
+  createFieldValidator,
+  type FieldWarningsMap,
+  setFieldWarnings,
+} from './field-validator';
+import { registerFormDirectiveInternals } from './form-directive-internals';
 import type {
   NgxFieldBlurEvent,
   NgxSubmitSettledEvent,
@@ -157,19 +157,22 @@ export class FormDirective<T extends Record<string, unknown>> {
    */
   readonly #snapshot = new FormValueSnapshot<T>(this.ngForm.form, this.#equal);
 
+  readonly #fieldWarnings = signal<FieldWarningsMap>(new Map());
+
   /**
-   * Public signal storing field warnings keyed by field path.
-   * This allows warnings to be stored and displayed without affecting field validity.
+   * Read-only signal with the field warnings keyed by field path.
+   * This allows warnings to be displayed without affecting field validity.
    * Angular's control.errors !== null marks a field as invalid, so we store warnings
    * separately when they exist without errors.
    */
-  readonly fieldWarnings = signal<Map<string, readonly string[]>>(new Map());
+  readonly fieldWarnings: Signal<ReadonlyMap<string, readonly string[]>> =
+    this.#fieldWarnings.asReadonly();
 
-  /** What every field validator from `createAsyncValidator` shares. */
+  /** What every field validator of this form shares. */
   readonly #fieldValidatorContext = {
     form: this.ngForm.form,
     validationFocus: () => this.validationFocus(),
-    fieldWarnings: this.fieldWarnings,
+    fieldWarnings: this.#fieldWarnings,
     cdr: this.#cdr,
     destroyRef: this.#destroyRef,
     errorHandler: this.#errorHandler,
@@ -391,19 +394,6 @@ export class FormDirective<T extends Record<string, unknown>> {
   );
 
   /**
-   * Emits the root form status each time it settles on a non-PENDING value.
-   *
-   * @deprecated Not used by the library and will be removed in v4. Use the
-   * `status`/`pending` signals, or `ngForm.form.statusChanges`.
-   */
-  readonly idle$ = this.ngForm.form.events.pipe(
-    filter((v) => v instanceof StatusChangeEvent),
-    map((v) => v.status),
-    filter((v) => v !== 'PENDING'),
-    distinctUntilChanged()
-  );
-
-  /**
    * Triggered as soon as the form value changes
    * It also contains the disabled values (raw values)
    *
@@ -500,8 +490,23 @@ export class FormDirective<T extends Record<string, unknown>> {
   readonly fieldBlur = output<NgxFieldBlurEvent<T>>();
 
   constructor() {
+    registerFormDirectiveInternals(this, {
+      fieldWarnings: this.#fieldWarnings,
+      createValidator: (field, validationOptions) => {
+        const suite = this.suite();
+        if (!suite) return () => of(null);
+
+        return createFieldValidator(
+          this.#fieldValidatorContext,
+          suite,
+          field,
+          validationOptions
+        );
+      },
+    });
+
     this.#destroyRef.onDestroy(() => {
-      this.fieldWarnings.set(new Map());
+      this.#fieldWarnings.set(new Map());
     });
 
     /**
@@ -853,7 +858,7 @@ export class FormDirective<T extends Record<string, unknown>> {
     this.suite()?.reset();
 
     // Clear any stored warnings to avoid stale messages after reset
-    this.fieldWarnings.set(new Map());
+    this.#fieldWarnings.set(new Map());
 
     // Reset the bidirectional sync tracking. The form baseline is cleared so
     // the reset values count as a form change. The model baseline is the
@@ -915,7 +920,7 @@ export class FormDirective<T extends Record<string, unknown>> {
     this.suite()?.resetField(field);
 
     // Clear warnings for this field
-    setFieldWarnings(this.fieldWarnings, field, undefined);
+    setFieldWarnings(this.#fieldWarnings, field, undefined);
 
     // Reset Angular control validation state
     const control = this.ngForm.form.get(field);
@@ -975,36 +980,6 @@ export class FormDirective<T extends Record<string, unknown>> {
     this.suite()?.remove(field);
 
     // Clear warnings for this field
-    setFieldWarnings(this.fieldWarnings, field, undefined);
-  }
-
-  /**
-   * Creates a one-shot async validator function for a specific field path.
-   *
-   * The returned validator:
-   * - snapshots the current form model,
-   * - injects the candidate control value at `field`,
-   * - runs the Vest suite with debouncing,
-   * - maps Vest errors/warnings into Angular `ValidationErrors | null`.
-   *
-   * Warnings are stored in `fieldWarnings` to keep warnings non-blocking when no errors exist.
-   *
-   * @deprecated Library plumbing for `FormModelDirective` and
-   * `FormModelGroupDirective`, not meant to be called from applications. It
-   * will leave the public API in v4.
-   */
-  createAsyncValidator(
-    field: string,
-    validationOptions: ValidationOptions
-  ): AsyncValidatorFn {
-    const suite = this.suite();
-    if (!suite) return () => of(null);
-
-    return createFieldValidator(
-      this.#fieldValidatorContext,
-      suite,
-      field,
-      validationOptions
-    );
+    setFieldWarnings(this.#fieldWarnings, field, undefined);
   }
 }

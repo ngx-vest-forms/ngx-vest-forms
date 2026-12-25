@@ -132,7 +132,7 @@ function revalidateControlWithoutValueEvent(
  *
  * Without this, fields validated while the suite was absent (or against
  * the previous suite) keep their stale verdict until the user edits them:
- * `createAsyncValidator` reads `suite()` per validation run, but nothing
+ * the field validator reads `suite()` per validation run, but nothing
  * re-triggers those runs. A root `updateValueAndValidity()` alone is not
  * enough because Angular does not descend into child controls, so every
  * control in the tree is updated individually (mirroring what

@@ -43,7 +43,8 @@ describe('NGX_VEST_FORMS_ERRORS', () => {
 });
 
 describe('NGX_VEST_FORMS_DIAGNOSTICS', () => {
-  it('assigns sequential NGX-1xx codes', () => {
+  // NGX-105 is retired; its number is not reused.
+  it('keeps the published NGX-1xx codes', () => {
     expect(
       Object.values(NGX_VEST_FORMS_DIAGNOSTICS).map(({ code }) => code)
     ).toEqual([
@@ -52,7 +53,6 @@ describe('NGX_VEST_FORMS_DIAGNOSTICS', () => {
       'NGX-102',
       'NGX-103',
       'NGX-104',
-      'NGX-105',
       'NGX-106',
       'NGX-107',
       'NGX-108',
@@ -137,12 +137,6 @@ describe('NGX_VEST_FORMS_DIAGNOSTICS', () => {
     ).toBe(
       '[ngx-vest-forms] FormModelGroupDirective: Could not resolve control path. Ensure the control has a valid name/path and is registered in the form tree.'
     );
-  });
-
-  it('NGX-105 ERROR_DISPLAY_MODE_CONFLICT describes the on-blur/submit clash', () => {
-    expect(
-      NGX_VEST_FORMS_DIAGNOSTICS.ERROR_DISPLAY_MODE_CONFLICT.message()
-    ).toContain('errorDisplayMode is "on-blur" but updateOn is "submit"');
   });
 
   it('NGX-106 VALIDATION_CONFIG_IDLE_TIMEOUT mentions the PENDING state', () => {

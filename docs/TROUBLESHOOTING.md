@@ -15,7 +15,6 @@ ngx-vest-forms logs development-mode diagnostics via `console.warn`. They are si
 | [`NGX-102`](#ngx-102-root-form-validation-error) | Unhandled error thrown during root-form validation |
 | [`NGX-103`](#ngx-103-no-ngxvestform-context) | `ngModel` or `ngModelGroup` validated outside `<form ngxVestForm>` |
 | [`NGX-104`](#ngx-104-unresolved-control-path-in-async-validator-bridge) | Async validator could not resolve the control's path in the form tree |
-| [`NGX-105`](#ngx-105-errordisplaymodeon-blur-with-updateon-submit) | `errorDisplayMode="on-blur"` combined with `updateOn: 'submit'` |
 | [`NGX-106`](#ngx-106--ngx-107-validationconfig-timeout-warnings) | `validationConfig` timed out waiting for `PENDING` to settle |
 | [`NGX-107`](#ngx-106--ngx-107-validationconfig-timeout-warnings) | `validationConfig` timed out waiting for dependent controls |
 | [`NGX-108`](#ngx-108-signal-forms-control-not-registered-in-time) | Signal Forms custom control not registered in its form in time |
@@ -105,12 +104,6 @@ export class ProfileFormComponent {
 **Meaning:** The async validator bridge could not resolve a control's dotted path inside `ngForm.control`.
 
 **Fix:** Ensure every control has a non-empty `name` attribute, every group has a non-empty `ngModelGroup`, and child components provide `viewProviders: [vestFormsViewProviders]`.
-
-## `NGX-105`: `errorDisplayMode="on-blur"` with `updateOn: 'submit'`
-
-**Meaning:** The wrapper is configured to show errors on blur, while Angular delays model updates until submit. Users will not see blur-time errors.
-
-**Fix:** Align display timing with `updateOn`: use `[errorDisplayMode]="'on-submit'"` when `[ngModelOptions]="{ updateOn: 'submit' }"`, or remove `updateOn: 'submit'` for blur feedback.
 
 ## `NGX-106` / `NGX-107`: `validationConfig` timeout warnings
 

@@ -2,7 +2,9 @@
 
 ## Status
 
-Accepted
+Accepted. Amended on 2026-12-25: `'on-blur'` and `NGX-105` are removed in v3.0.0
+instead of v4, while v3 was still in beta. The mode was an exact alias, so the
+rename changes no behavior, and `ng update` applies it to templates.
 
 ## Date
 

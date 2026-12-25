@@ -25,7 +25,6 @@ Set per wrapper with `[errorDisplayMode]` / `[warningDisplayMode]`, or app-wide 
 | Error mode                      | Shows errors                                                                       |
 | ------------------------------- | ---------------------------------------------------------------------------------- |
 | `'on-blur-or-submit'` (default) | after blur or submit; the right default for most forms                             |
-| `'on-blur'`                     | deprecated alias for `'on-blur-or-submit'` (removal in v4)                         |
 | `'on-submit'`                   | after submit only                                                                  |
 | `'on-dirty'`                    | as soon as the value changes, or after touch/submit (when `updateOn !== 'submit'`) |
 | `'always'`                      | immediately, even when pristine (when `updateOn !== 'submit'`); use deliberately   |
@@ -37,7 +36,7 @@ Set per wrapper with `[errorDisplayMode]` / `[warningDisplayMode]`, or app-wide 
 | `'on-dirty'`                        | as soon as the value changes, or after touch/submit |
 | `'always'`                          | immediately                                         |
 
-Warnings (Vest `warn()`) never make a control invalid, and they can appear on an untouched field after `validationConfig` revalidates it. `'on-blur'` with `[ngModelOptions]="{ updateOn: 'submit' }"` shows no blur-time errors and raises `NGX-105`; pair `updateOn: 'submit'` with `'on-submit'`.
+Warnings (Vest `warn()`) never make a control invalid, and they can appear on an untouched field after `validationConfig` revalidates it. A control with `[ngModelOptions]="{ updateOn: 'submit' }"` shows errors only after submit in every error mode; pair it with `'on-submit'` so the template says so.
 
 ## Pending, ARIA and required
 

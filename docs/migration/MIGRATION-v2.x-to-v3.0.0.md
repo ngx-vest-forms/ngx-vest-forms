@@ -90,6 +90,7 @@ Review the diff as you would review a colleague's upgrade. The agent's report na
 | `sc-control-wrapper` and `sc-form-group-wrapper` selectors in `.css` and `.scss` files | the `ngx-` selectors |
 | a bare `ngxModel` or `ngxModelGroup` attribute | removed |
 | `[formShape]` | `[formContract]` |
+| `'on-blur'` in an `errorDisplayMode` attribute or binding | `'on-blur-or-submit'` |
 | `vestForms`, `ROOT_FORM_CONSTANT`, `DeepPartial`, `DeepRequired`, `NgxTypedVestSuite`, `SC_ERROR_DISPLAY_MODE_TOKEN`, `ScErrorDisplayMode` | the names in [section 2](#2-removed-deprecated-exports-and-aliases) |
 | `set` | imported as `setValueAtPath as set`, so the calls stay as they are |
 | `cloneDeep(value)` | `structuredClone(value)` |
@@ -203,7 +204,7 @@ it('rejects a taken email', async () => {
 
 ## 2. Removed deprecated exports and aliases
 
-v3 removes every `@deprecated` helper, constant, type alias, and `sc-` selector from v2.x:
+v3 removes every `@deprecated` helper, constant, type alias, and `sc-` selector from v2.x, and closes a few members that v2 left public:
 
 | Removed | Replacement | Notes |
 | --- | --- | --- |
@@ -217,6 +218,10 @@ v3 removes every `@deprecated` helper, constant, type alias, and `sc-` selector 
 | `FormCompatibleDeepRequired<T>`, `NgxFormCompatibleDeepRequired<T>` | Express `Date` coercion in a Standard Schema | Copy-paste fallback below |
 | `[formShape]` input, `validateShape()` | `[formContract]`, `provideFormContract()`, `toFormContract()` | Accepts Standard Schema v1 or `NgxDeepRequired<T>` |
 | `sc-` selectors, `SC_ERROR_DISPLAY_MODE_TOKEN`, `ScErrorDisplayMode`, `[ngxModel]`, `[ngxModelGroup]` | `ngx-` equivalents | Map in [SELECTOR-PREFIX-MIGRATION.md](../SELECTOR-PREFIX-MIGRATION.md) |
+| `'on-blur'` error display mode | `'on-blur-or-submit'` | Same behavior. `ng update` renames it in `errorDisplayMode` template attributes; TypeScript reports a typed value |
+| `FormDirective.idle$` | `status` / `pending` signals, or `ngForm.form.statusChanges` | |
+| `FormDirective.createAsyncValidator()`, `ValidateRootFormDirective.createAsyncValidator()` | None | Library plumbing. Use `triggerFormValidation(path)` to validate from code |
+| Writes to `FormDirective.fieldWarnings` | A `warn()` test in the suite | The signal is read-only: `Signal<ReadonlyMap<string, readonly string[]>>` |
 
 ### `[formShape]` to `[formContract]`
 
@@ -332,7 +337,7 @@ Six `@internal` helpers moved from `'ngx-vest-forms'` to `'ngx-vest-forms/intern
 - **Root-Form Rules get the live control values:** the rules run against the `[formValue]` model with the current value of every control on top. v2 used only the `[formValue]` input, so a form without that binding ran its Root-Form Rules against an empty object.
 - **`fieldBlur` reports the control's value:** `value` and `formValue` no longer hold the raw DOM string of a range input or a custom control. With `updateOn: 'submit'` the event still reads native inputs.
 
-## 8. Key v3 additions and v4 deprecations
+## 8. Key v3 additions
 
 **Notable additions in v3:**
 
@@ -341,13 +346,6 @@ Six `@internal` helpers moved from `'ngx-vest-forms'` to `'ngx-vest-forms/intern
 - `FormDirective.resetField(field)` and `FormDirective.removeField(field)` for per-field Vest 6 state management.
 - `provideFormContract()` / `provideFormContractFactory()` DI helpers, `NGX_PENDING_LABEL`, and `NGX_EQUALITY_FN` tokens (see [API-TOKENS.md](../API-TOKENS.md)).
 - Automatic validator attachment for Angular Signal Forms custom controls (`FormValueControl` / `FormCheckboxControl`) bound with `[ngModel]`.
-
-**Deprecated in v3 (scheduled for removal in v4):**
-
-- `FormDirective.idle$` (use `status` / `pending` signals or `ngForm.form.statusChanges`).
-- `FormDirective.createAsyncValidator` (internal library plumbing).
-- `ValidateRootFormDirective.createAsyncValidator` (internal library plumbing).
-- `'on-blur'` error display mode (alias for `'on-blur-or-submit'`; see [ADR 0013](../adr/0013-display-modes-open-on-submit.md)).
 
 ## Known limitations
 
