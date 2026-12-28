@@ -302,6 +302,7 @@ describe('FormDirective - Async Validator', () => {
     // Both v2 and current implementation use generic error message
     expect(result).toEqual({
       vestInternalError: 'Validation failed',
+      errors: ['Validation failed'],
     });
     // The original error is reported, not swallowed.
     expect(handleError).toHaveBeenCalledWith(
@@ -4561,6 +4562,36 @@ describe('FormDirective - failed rules without a message', () => {
         valid: false,
         errors: { name: ['Validation failed'] },
       });
+
+    await userEvent.type(screen.getByLabelText('name'), 'Ada');
+    await expect
+      .poll(() => vestForm.formState())
+      .toMatchObject({ valid: true, errors: {} });
+  });
+
+  it('lists a field in formState().errors while its suite throws', async () => {
+    const handleError = vi.fn();
+    TestBed.configureTestingModule({
+      providers: [{ provide: ErrorHandler, useValue: { handleError } }],
+    });
+    const vestForm = await renderWithSuite(
+      create((model: Model) => {
+        if (!model.name) {
+          throw new Error('suite failed');
+        }
+        vestTest('name', 'Name is too short', () => {
+          enforce(model.name).longerThan(1);
+        });
+      })
+    );
+
+    await expect
+      .poll(() => vestForm.formState())
+      .toMatchObject({
+        valid: false,
+        errors: { name: ['Validation failed'] },
+      });
+    expect(handleError).toHaveBeenCalled();
 
     await userEvent.type(screen.getByLabelText('name'), 'Ada');
     await expect
