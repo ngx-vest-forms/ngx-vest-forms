@@ -117,6 +117,18 @@ describe('deepArrayToObject', () => {
     expect(deepArrayToObject(array)).toEqual({});
   });
 
+  it('leaves out the holes of a sparse array, as arrayToObject does', () => {
+    const inner: string[] = [];
+    inner[1] = 'x';
+    const array: { tags: string[] }[] = [];
+    array[2] = { tags: inner };
+
+    const result = deepArrayToObject(array);
+
+    expect(result).toStrictEqual({ 2: { tags: { 1: 'x' } } });
+    expect(Object.keys(result)).toEqual(Object.keys(arrayToObject(array)));
+  });
+
   it('should handle arrays with null and undefined', () => {
     const array = [null, undefined, 'value'];
     expect(deepArrayToObject(array)).toEqual({
