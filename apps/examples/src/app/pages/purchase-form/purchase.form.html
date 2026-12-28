@@ -163,14 +163,20 @@
               <span class="label-text">Emergency Contact</span>
               <input
                 class="input-field"
-                placeholder="Required if under 18"
                 type="text"
                 autocomplete="off"
+                aria-describedby="emergencyContact-hint"
                 [disabled]="emergencyContactDisabled()"
                 [ngModel]="formValue().emergencyContact"
                 name="emergencyContact"
               />
             </label>
+            <p
+              id="emergencyContact-hint"
+              class="mt-2 text-sm text-gray-600 dark:text-gray-300"
+            >
+              Required if under 18
+            </p>
           </ngx-control-wrapper>
         </div>
       </div>
