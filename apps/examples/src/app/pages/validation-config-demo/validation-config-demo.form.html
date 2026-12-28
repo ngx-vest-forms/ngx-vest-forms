@@ -230,5 +230,14 @@
       </button>
       <button type="submit" class="btn btn-primary">Submit Form</button>
     </div>
+
+    <!-- Stays mounted, so screen readers announce the panel when it appears. -->
+    <div role="status">
+      @if (submitted()) {
+        <ngx-alert-panel tone="success" title="Form submitted" live="off">
+          <p>Every rule passed, including the dependent fields.</p>
+        </ngx-alert-panel>
+      }
+    </div>
   </form>
 </ngx-card>
