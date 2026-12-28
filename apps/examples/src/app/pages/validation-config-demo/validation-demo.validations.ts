@@ -91,14 +91,8 @@ export const validationDemoSuite: NgxVestSuite<ValidationDemoModel> = create(
 
     omitWhen(!model.startDate || !model.endDate, () => {
       test('endDate', 'End date must be after start date', () => {
-        const { startDate, endDate } = model;
-
-        if (!startDate || !endDate) {
-          return;
-        }
-
-        const start = new Date(startDate);
-        const end = new Date(endDate);
+        const start = new Date(model.startDate ?? '');
+        const end = new Date(model.endDate ?? '');
         enforce(end.getTime()).greaterThan(start.getTime());
       });
     });
