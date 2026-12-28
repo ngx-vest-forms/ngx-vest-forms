@@ -3,7 +3,6 @@ import {
   createValidationConfig,
   type FormFieldName,
   type NgxFormErrorsByPath,
-  type NgxSubmitSettledEvent,
 } from 'ngx-vest-forms';
 import { ExampleCardsComponent } from '../../ui/example-cards/example-cards.component';
 import { FormStateCardComponent } from '../../ui/form-state/form-state.component';
@@ -67,12 +66,6 @@ export class ValidationConfigDemoPageComponent {
       ['startDate', 'endDate']
     )
   );
-
-  protected save(event: NgxSubmitSettledEvent<ValidationDemoModel>): void {
-    if (event.valid) {
-      // Intentionally no console output or alerts in examples to keep CI and demos quiet
-    }
-  }
 
   protected reset(): void {
     this.formBody()?.resetFormState(this.initialFormValue);

@@ -30,11 +30,9 @@ export const customControlsSuite: NgxVestSuite<CustomControlsModel> = create(
     });
 
     // Advisory, non-blocking guidance: lots of tags still submits fine.
-    omitWhen((model.tags ?? []).length === 0, () => {
-      test('tags', 'Five tags is plenty — consider trimming the list', () => {
-        warn();
-        enforce(model.tags ?? []).shorterThanOrEquals(5);
-      });
+    test('tags', 'Five tags is plenty — consider trimming the list', () => {
+      warn();
+      enforce(model.tags ?? []).shorterThanOrEquals(5);
     });
   }
 );

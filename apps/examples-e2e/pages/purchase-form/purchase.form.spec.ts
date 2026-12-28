@@ -76,10 +76,17 @@ test.describe('Purchase Form', () => {
 
         await fillAndBlur(age, '17');
         await expect(emergencyContact).toBeEnabled();
+        await expect(page.getByText('Required if under 18')).toBeVisible();
+        await expect(emergencyContact).toHaveAccessibleDescription(
+          'Required if under 18'
+        );
 
         await emergencyContact.focus();
         await emergencyContact.blur();
-        await expectFieldHasError(emergencyContact, /required/i);
+        await expectFieldHasError(
+          emergencyContact,
+          'Emergency contact is required'
+        );
       });
     });
 
