@@ -8,7 +8,7 @@ export const businessPolicyContent = defineExampleContent({
       'Conditional rules with omitWhen: VAT ID is required only for EU-based business accounts',
       'A cross-field ROOT_FORM policy: a sub-50k-revenue business may not request a credit limit above 10000',
       'Advisory warn() guidance modelled separately from blocking errors — it never prevents submit',
-      'Dependency-aware revalidation via createValidationConfig (account/country ↔ VAT ID, revenue ↔ credit limit)',
+      'Dependency-aware revalidation via createValidationConfig (account type → credit limit, revenue ↔ credit limit)',
       'The same suite is plain Vest and unit-testable in isolation, with no Angular dependency',
     ],
   },
