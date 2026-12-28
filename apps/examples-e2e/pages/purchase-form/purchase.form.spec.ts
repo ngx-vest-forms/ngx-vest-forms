@@ -83,7 +83,10 @@ test.describe('Purchase Form', () => {
 
         await emergencyContact.focus();
         await emergencyContact.blur();
-        await expectFieldHasError(emergencyContact, /required/i);
+        await expectFieldHasError(
+          emergencyContact,
+          'Emergency contact is required'
+        );
       });
     });
 

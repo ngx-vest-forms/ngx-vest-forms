@@ -59,6 +59,21 @@ describe('Validation Config demo page: submit feedback', () => {
     expect(status()).toBeUndefined();
   });
 
+  it('changes the message on each valid submit, so it is announced again', async () => {
+    const { click, fillValid, status } = await setup();
+
+    await fillValid();
+    await click('Submit Form');
+    await vi.waitFor(() => {
+      expect(status()?.textContent).toContain('Valid submits: 1.');
+    });
+
+    await click('Submit Form');
+    await vi.waitFor(() => {
+      expect(status()?.textContent).toContain('Valid submits: 2.');
+    });
+  });
+
   it('clears the message when a later submit fails', async () => {
     const { click, fill, fillValid, status } = await setup();
 

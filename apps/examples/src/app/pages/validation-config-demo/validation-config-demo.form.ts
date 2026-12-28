@@ -35,12 +35,13 @@ export class ValidationConfigDemoFormBody {
     viewChild<FormDirective<ValidationDemoModel>>('vestForm');
   readonly feedback = createFormFeedbackSignals(this.vestForm);
 
-  protected readonly submitted = signal(false);
+  /** Counts valid submits in a row, so each one changes the status text. */
+  protected readonly validSubmits = signal(0);
 
   protected onSubmitSettled(
     event: NgxSubmitSettledEvent<ValidationDemoModel>
   ): void {
-    this.submitted.set(event.valid);
+    this.validSubmits.update((count) => (event.valid ? count + 1 : 0));
   }
 
   protected onReset(): void {
@@ -48,7 +49,7 @@ export class ValidationConfigDemoFormBody {
   }
 
   resetFormState(value: ValidationDemoModel): void {
-    this.submitted.set(false);
+    this.validSubmits.set(0);
     this.vestForm()?.resetForm(value);
   }
 }

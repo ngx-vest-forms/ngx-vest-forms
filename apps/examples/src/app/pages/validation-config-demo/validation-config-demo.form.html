@@ -233,9 +233,12 @@
 
     <!-- Stays mounted, so screen readers announce the panel when it appears. -->
     <div role="status">
-      @if (submitted()) {
+      @if (validSubmits(); as count) {
         <ngx-alert-panel tone="success" title="Form submitted" live="off">
-          <p>Every rule passed, including the dependent fields.</p>
+          <p>
+            Every rule passed, including the dependent fields. Valid submits:
+            {{ count }}.
+          </p>
         </ngx-alert-panel>
       }
     </div>
