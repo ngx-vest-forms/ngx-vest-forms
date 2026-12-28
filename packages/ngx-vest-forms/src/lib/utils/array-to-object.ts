@@ -57,6 +57,7 @@ export function arrayToObject<T>(array: readonly T[]): Record<number, T> {
 /**
  * Recursively converts arrays to objects with numeric keys, including nested arrays in objects.
  * Useful for template-driven forms that require object structure for nested arrays.
+ * Empty slots of a sparse array get no key, as in {@link arrayToObject}.
  *
  * @param array - The (possibly nested) array to convert.
  * @returns A deeply converted object where every array level is keyed by index.
@@ -71,7 +72,9 @@ export function deepArrayToObject<T>(
   array: readonly T[]
 ): Record<number, DeepArrayToObject<T>> {
   return Object.fromEntries(
-    array.map((value, index) => [index, recursivelyConvertArrays(value)])
+    // Unlike map(), flatMap() leaves no hole for an empty slot, which
+    // Object.fromEntries() would throw on.
+    array.flatMap((value, index) => [[index, recursivelyConvertArrays(value)]])
   ) as Record<number, DeepArrayToObject<T>>;
 }
 

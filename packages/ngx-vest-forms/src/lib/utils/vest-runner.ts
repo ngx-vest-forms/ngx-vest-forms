@@ -117,7 +117,19 @@ export function reportToErrorHandler(
 }
 
 /** Shown for a failed rule that has no message of its own. */
-export const FALLBACK_ERROR_MESSAGE = 'Validation failed';
+const FALLBACK_ERROR_MESSAGE = 'Validation failed';
+
+/**
+ * The control errors when the Suite throws, for a field and for the Root
+ * Form. `getAllFormErrors` and the Control Wrapper read `errors`;
+ * `vestInternalError` tells this case from a failed rule.
+ */
+export function suiteThrewErrors(): ValidationErrors {
+  return {
+    vestInternalError: FALLBACK_ERROR_MESSAGE,
+    errors: [FALLBACK_ERROR_MESSAGE],
+  };
+}
 
 export function extractFieldErrors(
   result: NgxSuiteRunResult,

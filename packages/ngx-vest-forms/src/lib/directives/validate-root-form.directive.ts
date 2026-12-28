@@ -37,9 +37,9 @@ import type { NgxVestSuite } from '../utils/validation-suite';
 import {
   extractFieldErrors,
   extractFieldWarnings,
-  FALLBACK_ERROR_MESSAGE,
   reportToErrorHandler,
   runFieldValidation,
+  suiteThrewErrors,
 } from '../utils/vest-runner';
 import { setFieldWarnings } from './field-validator';
 import { getFormDirectiveInternals } from './form-directive-internals';
@@ -49,18 +49,6 @@ import {
 } from './form-submitted-state';
 import { FormDirective } from './form.directive';
 import { announceOnSilentRevalidation } from './revalidation-triggers';
-
-/**
- * The Root Form errors when the Suite throws. `vestInternalError` is the key
- * a field validator sets in the same case; `errors` is the key that
- * `getAllFormErrors` reads for the ROOT_FORM entry.
- */
-function rootFormInternalError(): ValidationErrors {
-  return {
-    vestInternalError: FALLBACK_ERROR_MESSAGE,
-    errors: [FALLBACK_ERROR_MESSAGE],
-  };
-}
 
 /**
  * Validates the root form (cross-field validation) using a Vest suite.
@@ -406,7 +394,7 @@ export class ValidateRootFormDirective<T>
             err instanceof Error ? err.message : String(err)
           );
         }
-        return of(rootFormInternalError());
+        return of(suiteThrewErrors());
       })
     );
   }
