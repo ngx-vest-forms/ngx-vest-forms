@@ -60,14 +60,16 @@ export class BusinessPolicyPageComponent {
   private readonly formBody = viewChild(BusinessPolicyFormBody);
 
   /**
-   * Revalidate the conditional VAT-ID field whenever the inputs that gate it
-   * change, and keep the revenue/credit-limit pair in sync for the ROOT_FORM
-   * policy rule and the relative-size warning.
+   * Revalidate the credit limit when the account type changes, and keep the
+   * revenue/credit-limit pair in sync for the relative-size warning.
+   *
+   * `vatId` is not a dependent. Its rule applies exactly while the field is
+   * rendered, so the field validates itself when it appears. Listing it makes
+   * the pipeline wait for a hidden control and log NGX-107.
    */
   protected readonly validationConfig =
     createValidationConfig<BusinessPolicyModel>()
-      .whenChanged('accountType', ['vatId', 'requestedCreditLimit'])
-      .whenChanged('country', 'vatId')
+      .whenChanged('accountType', 'requestedCreditLimit')
       .bidirectional('annualRevenue', 'requestedCreditLimit')
       .build();
 

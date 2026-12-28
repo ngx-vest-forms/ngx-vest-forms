@@ -55,7 +55,8 @@ A form carrying only warnings still submits successfully — the page checks
 
 - `NgxVestForms`, `FormDirective`, `provideFormContract`
 - `createValidationConfig()` with `.whenChanged()` and `.bidirectional()`
-  (revalidates the conditional VAT-ID field and the revenue/credit-limit pair)
+  (revalidates the credit limit after an account type change, and the
+  revenue/credit-limit pair)
 - `createFormFeedbackSignals()` for `formState`, `warnings`,
   `validatedFields`, `pending`
 - `ROOT_FORM`, `NgxVestSuite`, `NgxDeepPartial`, `NgxDeepRequired`
