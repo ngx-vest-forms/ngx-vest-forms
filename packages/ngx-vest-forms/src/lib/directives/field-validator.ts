@@ -17,10 +17,10 @@ import type { NgxVestSuite } from '../utils/validation-suite';
 import {
   extractFieldErrors,
   extractFieldWarnings,
-  FALLBACK_ERROR_MESSAGE,
   type NgxSuiteFocusSpec,
   reportToErrorHandler,
   runFieldValidation,
+  suiteThrewErrors,
 } from '../utils/vest-runner';
 import type { NgxValidationFocus } from './form-directive.types';
 import { announceOnSilentRevalidation } from './revalidation-triggers';
@@ -145,7 +145,7 @@ export function createFieldValidator<T>(
       // is logged with its stack (and reaches a custom handler, if any).
       catchError((error: unknown) => {
         reportToErrorHandler(errorHandler, error);
-        return of({ vestInternalError: FALLBACK_ERROR_MESSAGE });
+        return of(suiteThrewErrors());
       })
     );
 

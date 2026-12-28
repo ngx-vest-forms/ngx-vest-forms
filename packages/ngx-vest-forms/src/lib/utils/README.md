@@ -252,7 +252,7 @@ arrayToObject(['123-4567', '987-6543']);
 
 ### `deepArrayToObject()`
 
-Converts an array and any nested arrays inside plain objects recursively into numeric-keyed objects.
+Converts an array and any nested arrays inside plain objects recursively into numeric-keyed objects. Empty slots of a sparse array get no key.
 
 ```ts
 import { deepArrayToObject } from 'ngx-vest-forms';
