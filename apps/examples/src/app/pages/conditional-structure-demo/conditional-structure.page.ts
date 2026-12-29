@@ -6,14 +6,9 @@ import {
 } from 'ngx-vest-forms';
 import { AlertPanel } from '../../ui/alert-panel/alert-panel.component';
 import { Card } from '../../ui/card/card.component';
-import { ExampleCardsComponent } from '../../ui/example-cards/example-cards.component';
+import { ExampleLayout } from '../../ui/example-layout/example-layout.component';
 import { FormStateCardComponent } from '../../ui/form-state/form-state.component';
-import {
-  IntroItemComponent,
-  IntroSectionComponent,
-} from '../../ui/intro-section';
 import { JsonPreviewComponent } from '../../ui/json-preview/json-preview.component';
-import { PageTitle } from '../../ui/page-title/page-title.component';
 import { conditionalStructureContent } from './conditional-structure.content';
 import { ConditionalStructureFormBody } from './conditional-structure.form';
 import {
@@ -40,12 +35,9 @@ function toPayload(
 @Component({
   selector: 'ngx-conditional-structure-page',
   imports: [
-    PageTitle,
-    IntroSectionComponent,
-    IntroItemComponent,
     Card,
     AlertPanel,
-    ExampleCardsComponent,
+    ExampleLayout,
     FormStateCardComponent,
     JsonPreviewComponent,
     ConditionalStructureFormBody,

@@ -9,7 +9,7 @@ import { ActivatedRoute } from '@angular/router';
 @Component({
   selector: 'ngx-page-title',
   template: `
-    <header class="mb-5">
+    <header class="mb-3">
       <h1
         class="text-3xl font-bold tracking-tight text-balance wrap-break-word text-gray-950 sm:text-4xl dark:text-gray-50"
       >

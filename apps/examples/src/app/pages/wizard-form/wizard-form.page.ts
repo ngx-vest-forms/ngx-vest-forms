@@ -11,13 +11,8 @@ import {
 import { createValidationConfig } from 'ngx-vest-forms';
 import { AlertPanel } from '../../ui/alert-panel/alert-panel.component';
 import { Card } from '../../ui/card/card.component';
-import { ExampleCardsComponent } from '../../ui/example-cards/example-cards.component';
+import { ExampleLayout } from '../../ui/example-layout/example-layout.component';
 import { FormStateCardComponent } from '../../ui/form-state/form-state.component';
-import {
-  IntroItemComponent,
-  IntroSectionComponent,
-} from '../../ui/intro-section';
-import { PageTitle } from '../../ui/page-title/page-title.component';
 import { StatusBadge } from '../../ui/status-badge/status-badge.component';
 import { type WizardStepConfig, WizardStepsComponent } from '../../ui/wizard';
 import { wizardContent } from './wizard-form.content';
@@ -42,16 +37,12 @@ const WIZARD_STEPS: readonly WizardStep[] = [1, 2, 3];
     Card,
     FormStateCardComponent,
     AlertPanel,
-    PageTitle,
-    IntroSectionComponent,
-    IntroItemComponent,
     StatusBadge,
-    ExampleCardsComponent,
+    ExampleLayout,
     WizardStepsComponent,
     WizardFormBodyComponent,
   ],
   templateUrl: './wizard-form.page.html',
-  styleUrl: './wizard-form.page.scss',
 })
 export class WizardFormPageComponent {
   private readonly injector = inject(Injector);

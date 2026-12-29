@@ -28,7 +28,7 @@ parent page that orchestrates navigation, validity, and the final submit.
 - Step data and per-step validity live in page-level signals, bound two-way
   through `model()` inputs (`[(step1Data)]`, `[(step1Valid)]`), so navigating
   back never discards what the user entered.
-- Sidebar status badges reflect per-step validity and overall readiness. The
+- The Wizard State card shows per-step validity and overall readiness. The
   form state card shows the rendered step's errors and pending state.
 
 ## ngx-vest-forms APIs showcased
@@ -39,7 +39,7 @@ parent page that orchestrates navigation, validity, and the final submit.
   directive's own `valid()`, `markAllAsTouched()` and
   `focusFirstInvalidControl()` on the rendered step, and
   `createFormFeedbackSignals()` turns it into errors, pending state and
-  validated fields for the sidebar.
+  validated fields for the Form State card.
 - `NgxFirstInvalidOptions` to customize scroll/focus on Step 2's invalid
   submit.
 - Vest `optional()` so a blank `comments` field does not block validity but

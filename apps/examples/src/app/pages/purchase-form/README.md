@@ -26,9 +26,9 @@ the reference for "how do all of these pieces fit together in a real form".
   `firstName`, `lastName`, and `age`.
 - Emits **non-blocking warnings** (`warn()`) for weak passwords alongside the
   blocking "password is required" error.
-- "Fetch Luke" loads demo data through Angular `httpResource`. A toolbar lets
-  you choose a success response or a simulated failure (random, 404, 401, 500,
-  network). On error the fetched fields are cleared via `clearFields()`.
+- "Fetch Luke" loads demo data through Angular `httpResource`. The controls
+  above the form let you choose a success response or a simulated failure
+  (random, 404, 401, 500, network). On error the fetched fields are cleared via `clearFields()`.
 - "Clear Sensitive Data" wipes passwords and identity fields; "Prefill Billing
   Address" writes deep paths with `setValueAtPath()`.
 
@@ -47,7 +47,8 @@ the reference for "how do all of these pieces fit together in a real form".
 
 ## Key files
 
-- `purchase.page.ts` / `.html` — page shell, toolbar, and form-state card
+- `purchase.page.ts` / `.html` — page shell, controls above the form, and Form
+  State card
 - `purchase.form.ts` / `.html` — the form component, fetch logic, helpers
 - `purchase.validations.ts` — the Vest suite and error/warning rule maps
 - `purchase.validations.spec.ts` — suite unit tests

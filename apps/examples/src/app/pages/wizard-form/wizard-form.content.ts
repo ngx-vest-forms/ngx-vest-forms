@@ -1,6 +1,7 @@
 import { defineExampleContent } from '../../shared/example-content';
 
 export const wizardContent = defineExampleContent({
+  why: 'Each step is its own form with its own suite, so Next validates only that step. The final submit validates every step again, and going back keeps the entered data.',
   demonstrates: {
     icon: '🧭',
     title: 'What this demonstrates',

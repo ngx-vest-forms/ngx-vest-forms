@@ -4,8 +4,8 @@
  * Every demo page ships a `<demo>.content.ts` file exporting an
  * {@link ExampleContent} object declared `as const`. The shared
  * {@link import('../ui/example-cards/example-cards.component').ExampleCardsComponent}
- * renders it into two side-by-side cards — "What this demonstrates" and
- * "What you'll learn" — so every page documents itself the same way.
+ * renders it below the form as "Why this matters", "What this demonstrates" and
+ * "What you'll learn", so every page documents itself the same way.
  *
  * Longer-form prose lives in a sibling `README.md`; it is repo-discoverable
  * and intentionally not rendered inside the app shell in this wave.
@@ -33,6 +33,8 @@ export type ExampleNextStep = {
  * `<ngx-example-cards>`.
  */
 export type ExampleContent = {
+  /** "Why this matters": one or two sentences. */
+  readonly why: string;
   /** "What this demonstrates" — the capabilities the page exercises. */
   readonly demonstrates: {
     /** Single emoji used as the card glyph (decorative). */

@@ -48,7 +48,7 @@ These concerns are kept distinct by a single page signal:
 
 ## Deterministic demo
 
-The aside scenario picker forces each path through the in-app mock
+The "Server response" picker above the form forces each path through the in-app mock
 (`POST /api/account`): Normal (201), Email already taken (sends a `taken`
 email → 409), Server error (`?errorScenario=server-error`), and Network
 error (`?errorScenario=network-error`).

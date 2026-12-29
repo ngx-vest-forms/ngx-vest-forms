@@ -1,6 +1,7 @@
 import { defineExampleContent } from '../../shared/example-content';
 
 export const displayModesContent = defineExampleContent({
+  why: 'An error that appears too early interrupts the user, and one that appears too late is easy to miss. Set a default timing for errors and warnings, then override it for a single field.',
   demonstrates: {
     icon: '👁️',
     title: 'What this demonstrates',

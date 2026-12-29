@@ -1,6 +1,7 @@
 import { defineExampleContent } from '../../shared/example-content';
 
 export const travelContent = defineExampleContent({
+  why: 'One date range control can fill two form fields that each have their own rules. Switch the form approach to compare that adapter with two separate wrappers.',
   demonstrates: {
     icon: '🗓️',
     title: 'What this demonstrates',

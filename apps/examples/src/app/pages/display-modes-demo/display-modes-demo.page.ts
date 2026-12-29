@@ -5,13 +5,8 @@ import {
   type NgxSubmitSettledEvent,
 } from 'ngx-vest-forms';
 import { AlertPanel } from '../../ui/alert-panel/alert-panel.component';
-import { ExampleCardsComponent } from '../../ui/example-cards/example-cards.component';
+import { ExampleLayout } from '../../ui/example-layout/example-layout.component';
 import { FormStateCardComponent } from '../../ui/form-state/form-state.component';
-import {
-  IntroItemComponent,
-  IntroSectionComponent,
-} from '../../ui/intro-section';
-import { PageTitle } from '../../ui/page-title/page-title.component';
 import { displayModesContent } from './display-modes-demo.content';
 import { DisplayModesDemoFormBody } from './display-modes-demo.form';
 import type { DisplayModesDemoModel } from './display-modes-demo.model';
@@ -21,15 +16,11 @@ import { displayModesDemoSuite } from './display-modes-demo.validations';
   selector: 'ngx-display-modes-demo-page',
   imports: [
     AlertPanel,
-    ExampleCardsComponent,
-    PageTitle,
-    IntroSectionComponent,
-    IntroItemComponent,
+    ExampleLayout,
     FormStateCardComponent,
     DisplayModesDemoFormBody,
   ],
   templateUrl: './display-modes-demo.page.html',
-  styleUrl: './display-modes-demo.page.scss',
   providers: [
     {
       provide: NGX_ERROR_DISPLAY_MODE_TOKEN,

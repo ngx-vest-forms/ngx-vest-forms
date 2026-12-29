@@ -1,6 +1,7 @@
 import { defineExampleContent } from '../../shared/example-content';
 
 export const customControlsContent = defineExampleContent({
+  why: 'A control that implements ControlValueAccessor works in the form like a native input. Validation, warnings, touched state and submission need no extra code.',
   demonstrates: {
     icon: '🎛️',
     title: 'What this demonstrates',

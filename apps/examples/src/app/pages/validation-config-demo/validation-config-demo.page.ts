@@ -4,13 +4,8 @@ import {
   type FormFieldName,
   type NgxFormErrorsByPath,
 } from 'ngx-vest-forms';
-import { ExampleCardsComponent } from '../../ui/example-cards/example-cards.component';
+import { ExampleLayout } from '../../ui/example-layout/example-layout.component';
 import { FormStateCardComponent } from '../../ui/form-state/form-state.component';
-import {
-  IntroItemComponent,
-  IntroSectionComponent,
-} from '../../ui/intro-section';
-import { PageTitle } from '../../ui/page-title/page-title.component';
 import { validationConfigDemoContent } from './validation-config-demo.content';
 import { ValidationConfigDemoFormBody } from './validation-config-demo.form';
 import type { ValidationDemoModel } from './validation-demo.model';
@@ -19,12 +14,9 @@ import { validationDemoSuite } from './validation-demo.validations';
 @Component({
   selector: 'ngx-validation-config-demo-page',
   imports: [
-    PageTitle,
-    IntroSectionComponent,
-    IntroItemComponent,
     FormStateCardComponent,
     ValidationConfigDemoFormBody,
-    ExampleCardsComponent,
+    ExampleLayout,
   ],
   templateUrl: './validation-config-demo.page.html',
 })

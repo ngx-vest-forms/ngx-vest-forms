@@ -1,6 +1,7 @@
 import { defineExampleContent } from '../../shared/example-content';
 
 export const purchaseContent = defineExampleContent({
+  why: 'Most examples show one concept. This checkout combines conditional fields, async checks, cross-field rules and data loaded from a server in one form.',
   demonstrates: {
     icon: '🛒',
     title: 'What this demonstrates',

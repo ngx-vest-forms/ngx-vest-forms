@@ -1,6 +1,7 @@
 import { defineExampleContent } from '../../shared/example-content';
 
 export const businessPolicyContent = defineExampleContent({
+  why: 'Business rules can depend on other answers, and some of them only advise. One Vest suite holds all of them, and only errors block the submit.',
   demonstrates: {
     icon: '📋',
     title: 'What this demonstrates',

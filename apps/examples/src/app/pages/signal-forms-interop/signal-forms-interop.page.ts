@@ -2,13 +2,8 @@ import { Component, computed, signal, viewChild } from '@angular/core';
 import type { NgxSubmitSettledEvent } from 'ngx-vest-forms';
 import { AlertPanel } from '../../ui/alert-panel/alert-panel.component';
 import { Card } from '../../ui/card/card.component';
-import { ExampleCardsComponent } from '../../ui/example-cards/example-cards.component';
+import { ExampleLayout } from '../../ui/example-layout/example-layout.component';
 import { FormStateCardComponent } from '../../ui/form-state/form-state.component';
-import {
-  IntroItemComponent,
-  IntroSectionComponent,
-} from '../../ui/intro-section';
-import { PageTitle } from '../../ui/page-title/page-title.component';
 import { signalFormsInteropContent } from './signal-forms-interop.content';
 import { SignalFormsInteropFormBody } from './signal-forms-interop.form';
 import type { SignalFormsInteropModel } from './signal-forms-interop.model';
@@ -22,13 +17,10 @@ import { signalFormsInteropSuite } from './signal-forms-interop.validations';
 @Component({
   selector: 'ngx-signal-forms-interop-page',
   imports: [
-    PageTitle,
-    IntroSectionComponent,
-    IntroItemComponent,
     Card,
     AlertPanel,
     FormStateCardComponent,
-    ExampleCardsComponent,
+    ExampleLayout,
     SignalFormsInteropFormBody,
   ],
   templateUrl: './signal-forms-interop.page.html',

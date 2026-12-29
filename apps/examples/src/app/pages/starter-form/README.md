@@ -44,7 +44,7 @@ so it shows how little code the library needs.
 | --- | --- |
 | `starter.form.ts` | The copyable component: state, template, submit, reset |
 | `starter.validations.ts` | Model type and Vest suite (testable in isolation) |
-| `starter.page.ts` / `.html` | Page chrome: intro, form-state card, example cards |
+| `starter.page.ts` / `.html` | Page chrome: title, source links, Form State card, explanation |
 | `starter.content.ts` | "What this demonstrates / learn" cards |
 
 Only the first two files are meant to be copied. They import Angular,

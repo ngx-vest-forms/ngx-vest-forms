@@ -30,7 +30,7 @@ from the suite.
 - `FormDirective<NativeSchemaDemoModel>` — accessed via `viewChild` to read
   `formState()`.
 - `createFormFeedbackSignals` — derives `formState`,
-  `warnings`, `validatedFields`, and `pending` for the sidebar state card.
+  `warnings`, `validatedFields`, and `pending` for the Form State card.
 - `NgxVestSuite<T>` — the suite contract of the `[suite]` input. The suite is
   checked against it with `satisfies` rather than annotated, so it keeps the
   field-name types Vest infers from the schema (`only('emial')` does not
@@ -42,8 +42,7 @@ from the suite.
   Vest suite (`nativeSchemaDemoSuite`).
 - `native-schema-demo.form.ts` / `.form.html` — the form body component bound to
   the suite and contract.
-- `native-schema-demo.page.ts` / `.page.html` — page shell, title, sidebar
-  explanation, and form state card.
+- `native-schema-demo.page.ts` / `.page.html` — page shell and Form State card.
 - `native-schema-demo.content.ts` — typed `ExampleContent` rendered by
   `<ngx-example-cards>`.
 

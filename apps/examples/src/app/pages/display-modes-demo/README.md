@@ -20,8 +20,8 @@ parent component can drive an on-submit reveal programmatically.
   (after the value changes), `on-submit` (stays quiet until the form is
   submitted programmatically), plus a field inheriting the component-provided
   `NGX_ERROR_DISPLAY_MODE_TOKEN` (`'on-submit'`).
-- Warning modes shown: `always`, `on-dirty`, `on-touch` (after blur), plus a
-  field inheriting `NGX_WARNING_DISPLAY_MODE_TOKEN` (`'on-touch'`).
+- Warning modes shown: `always`, `on-dirty`, `on-touch` (after blur or
+  submit), plus a field inheriting `NGX_WARNING_DISPLAY_MODE_TOKEN` (`'on-touch'`).
 - The form runs `triggerFormValidation()` on first render, so the contrast
   between modes is visible immediately without any interaction.
 - An external "Programmatically submit demo form" button simulates a

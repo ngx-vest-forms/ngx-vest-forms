@@ -2,9 +2,8 @@ import { Component, computed, signal, viewChild } from '@angular/core';
 import { ROOT_FORM } from 'ngx-vest-forms';
 import { AlertPanel } from '../../ui/alert-panel/alert-panel.component';
 import { Card } from '../../ui/card/card.component';
-import { ExampleCardsComponent } from '../../ui/example-cards/example-cards.component';
+import { ExampleLayout } from '../../ui/example-layout/example-layout.component';
 import { FormStateCardComponent } from '../../ui/form-state/form-state.component';
-import { PageTitle } from '../../ui/page-title/page-title.component';
 import { purchaseContent } from './purchase.content';
 import { type FetchErrorScenario, PurchaseForm } from './purchase.form';
 import {
@@ -18,14 +17,12 @@ type FetchLukeMode = 'normal' | FetchErrorScenario;
   selector: 'ngx-purchase-page',
   imports: [
     Card,
-    PageTitle,
     AlertPanel,
     FormStateCardComponent,
     PurchaseForm,
-    ExampleCardsComponent,
+    ExampleLayout,
   ],
   templateUrl: './purchase.page.html',
-  styleUrl: './purchase.page.scss',
 })
 export class PurchasePageComponent {
   protected readonly feedback = computed(() => this.purchaseForm()?.feedback);
@@ -50,9 +47,7 @@ export class PurchasePageComponent {
     this.defaultFetchLukeMode
   );
   protected readonly fetchLukeButtonClass = computed(() =>
-    this.fetchLukeMode() === 'normal'
-      ? 'btn btn-primary w-full'
-      : 'btn btn-danger w-full'
+    this.fetchLukeMode() === 'normal' ? 'btn btn-primary' : 'btn btn-danger'
   );
 
   protected readonly ROOT_FORM = ROOT_FORM;

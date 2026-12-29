@@ -1,6 +1,7 @@
 import { defineExampleContent } from '../../shared/example-content';
 
 export const asyncUsernameContent = defineExampleContent({
+  why: 'The remote check runs only after the local rules pass, and new input cancels the request in flight. Its pending state stays separate from the errors, so the user can keep typing and submit.',
   demonstrates: {
     icon: '🌐',
     title: 'What this demonstrates',

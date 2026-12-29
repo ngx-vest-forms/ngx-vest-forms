@@ -1,13 +1,8 @@
 import { Component, computed, signal, viewChild } from '@angular/core';
 import { createValidationConfig, ROOT_FORM } from 'ngx-vest-forms';
 import { Card } from '../../ui/card/card.component';
-import { ExampleCardsComponent } from '../../ui/example-cards/example-cards.component';
+import { ExampleLayout } from '../../ui/example-layout/example-layout.component';
 import { FormStateCardComponent } from '../../ui/form-state/form-state.component';
-import {
-  IntroItemComponent,
-  IntroSectionComponent,
-} from '../../ui/intro-section';
-import { PageTitle } from '../../ui/page-title/page-title.component';
 import {
   type BusinessHoursFormModel,
   initialBusinessHoursFormValue,
@@ -19,15 +14,7 @@ import type { BusinessHoursMap } from './ui/business-hours/business-hours.compon
 
 @Component({
   selector: 'ngx-business-hours-page',
-  imports: [
-    PageTitle,
-    IntroSectionComponent,
-    IntroItemComponent,
-    Card,
-    FormStateCardComponent,
-    BusinessHoursFormBody,
-    ExampleCardsComponent,
-  ],
+  imports: [Card, FormStateCardComponent, BusinessHoursFormBody, ExampleLayout],
   templateUrl: './business-hours.page.html',
 })
 export class BusinessHoursPageComponent {

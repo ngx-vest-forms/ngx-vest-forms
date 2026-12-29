@@ -1,6 +1,7 @@
 import { defineExampleContent } from '../../shared/example-content';
 
 export const accessibleWrapperContent = defineExampleContent({
+  why: 'A field sometimes needs markup that ngx-control-wrapper does not offer. ngxErrorControl adds the ARIA wiring to your own markup, and the template shows all of it.',
   demonstrates: {
     icon: '♿',
     title: 'What this demonstrates',

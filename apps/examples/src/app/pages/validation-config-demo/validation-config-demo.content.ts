@@ -1,6 +1,7 @@
 import { defineExampleContent } from '../../shared/example-content';
 
 export const validationConfigDemoContent = defineExampleContent({
+  why: "A change to one field can make another field's result out of date. One config map lists those dependencies, and ngx-vest-forms validates the dependent fields again.",
   demonstrates: {
     icon: '🔗',
     title: 'What this demonstrates',

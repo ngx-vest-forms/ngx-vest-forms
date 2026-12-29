@@ -1,6 +1,7 @@
 import { defineExampleContent } from '../../shared/example-content';
 
 export const nativeSchemaContent = defineExampleContent({
+  why: 'The schema and the rules live in one Vest suite, so you need no schema library. The Zod example keeps the schema outside the suite.',
   demonstrates: {
     icon: '🧬',
     title: 'What this demonstrates',

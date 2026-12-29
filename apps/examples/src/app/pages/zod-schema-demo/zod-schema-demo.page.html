@@ -1,75 +1,25 @@
-<div class="page-container">
-  <ngx-page-title />
+<ngx-example-layout [content]="exampleContent">
+  @switch (outcome()) {
+    @case ('success') {
+      <ngx-alert-panel tone="success" title="Form submitted">
+        <p>All fields passed validation.</p>
+      </ngx-alert-panel>
+    }
+    @case ('invalid') {
+      <ngx-alert-panel tone="error" title="Form not submitted">
+        <p>Fix the highlighted fields and submit again.</p>
+      </ngx-alert-panel>
+    }
+  }
 
-  <ngx-intro-section title="Why this matters">
-    <ngx-intro-item>
-      <strong class="text-gray-900 dark:text-white"
-        >Zod describes the structure.</strong
-      >
-      The Zod schema is the Form Contract. In development it checks the Form
-      Model's structure and logs a warning for a mismatch. It never changes
-      whether a field is valid.
-    </ngx-intro-item>
-    <ngx-intro-item>
-      <strong class="text-gray-900 dark:text-white"
-        >Vest owns the rules.</strong
-      >
-      Required fields, the email format and the age range 18 to 120 live in the
-      Suite, because only the Suite produces Errors. A rule written in Zod would
-      reach the console, not the field. The schema also marks every field
-      optional, because the Form Model is partial while the user types.
-    </ngx-intro-item>
-    <ngx-intro-item>
-      <strong class="text-gray-900 dark:text-white"
-        >Full vs. focused runs.</strong
-      >
-      suite.run(model) validates everything; suite.only(field).run(model) runs
-      only that field's tests.
-    </ngx-intro-item>
-    <ngx-intro-item>
-      <strong class="text-gray-900 dark:text-white"
-        >Schema inside the Suite.</strong
-      >
-      To validate structure in the Suite itself, pass enforce.shape(...) as the
-      second argument of create(). The
-      <a
-        routerLink="/native-schema-demo"
-        class="text-primary-700 hover:text-primary-800 dark:text-primary-400 dark:hover:text-primary-300 font-medium underline"
-        >Native Vest Schema demo</a
-      >
-      shows that.
-    </ngx-intro-item>
-  </ngx-intro-section>
+  <ngx-zod-schema-demo-form-body
+    #formBody
+    [formValue]="formValue()"
+    [suite]="suite"
+    (formValueChange)="onFormValueChange($event)"
+    (submitted)="onSubmit($event)"
+    (resetRequested)="reset()"
+  />
 
-  <div class="grid grid-cols-1 gap-8 py-12 md:grid-cols-2 md:gap-12 md:py-16">
-    <div>
-      <ngx-form-state-card [feedback]="formBody.feedback" />
-    </div>
-
-    <div class="space-y-6">
-      @switch (outcome()) {
-        @case ('success') {
-          <ngx-alert-panel tone="success" title="Form submitted">
-            <p>All fields passed validation.</p>
-          </ngx-alert-panel>
-        }
-        @case ('invalid') {
-          <ngx-alert-panel tone="error" title="Form not submitted">
-            <p>Fix the highlighted fields and submit again.</p>
-          </ngx-alert-panel>
-        }
-      }
-
-      <ngx-zod-schema-demo-form-body
-        #formBody
-        [formValue]="formValue()"
-        [suite]="suite"
-        (formValueChange)="onFormValueChange($event)"
-        (submitted)="onSubmit($event)"
-        (resetRequested)="reset()"
-      />
-    </div>
-  </div>
-
-  <ngx-example-cards [content]="exampleContent" class="mt-8 block" />
-</div>
+  <ngx-form-state-card exampleAside [feedback]="formBody.feedback" />
+</ngx-example-layout>

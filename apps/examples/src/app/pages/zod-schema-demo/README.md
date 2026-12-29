@@ -35,7 +35,7 @@ with schemas written with Vest's own `n4s/enforce` primitives. To see
 - `FormDirective<ZodSchemaDemoModel>` — accessed via `viewChild` to read
   `formState()`.
 - `createFormFeedbackSignals` — derives `formState`,
-  `warnings`, `validatedFields`, and `pending` for the sidebar state card.
+  `warnings`, `validatedFields`, and `pending` for the Form State card.
 - `NgxVestSuite<T>` — typed suite contract.
 
 ## Key files
@@ -44,8 +44,7 @@ with schemas written with Vest's own `n4s/enforce` primitives. To see
   The Zod contract lives in `zod-schema-demo.model.ts`.
 - `zod-schema-demo.form.ts` / `.form.html` — the form body bound to the suite
   and contract.
-- `zod-schema-demo.page.ts` / `.page.html` — page shell, title, sidebar
-  explanation, and form state card.
+- `zod-schema-demo.page.ts` / `.page.html` — page shell and Form State card.
 - `zod-schema-demo.content.ts` — typed `ExampleContent` rendered by
   `<ngx-example-cards>`.
 
