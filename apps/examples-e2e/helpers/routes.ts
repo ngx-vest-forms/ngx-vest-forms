@@ -1,0 +1,21 @@
+/** Every example page. */
+export const EXAMPLE_ROUTES = [
+  '/starter',
+  '/validation-config-demo',
+  '/display-modes-demo',
+  '/business-hours',
+  '/async-username',
+  '/business-policy',
+  '/conditional-structure',
+  '/native-schema-demo',
+  '/zod-schema-demo',
+  '/date-range-adapter',
+  '/complex-nested',
+  '/custom-controls',
+  '/signal-forms-interop',
+  '/accessible-wrapper',
+  '/purchase',
+  '/submission-patterns',
+  '/auto-save-demo',
+  '/wizard',
+] as const;
