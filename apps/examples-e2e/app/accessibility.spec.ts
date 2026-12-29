@@ -34,7 +34,7 @@ test.describe('JSON preview', () => {
       )
       .toBe(true);
 
-    // The sidebar and theme switch come first, so allow plenty of presses.
+    // The preview follows the form, so the rest of the fields come first.
     for (let presses = 0; presses < 60; presses++) {
       await page.keyboard.press('Tab');
       if (await preview.evaluate((node) => node === document.activeElement)) {

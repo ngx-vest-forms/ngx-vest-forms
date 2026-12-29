@@ -1,4 +1,11 @@
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
+import type { Page } from '@playwright/test';
 import { expect, test } from '../fixtures';
+
+const REPO_URL =
+  'https://github.com/ngx-vest-forms/ngx-vest-forms/blob/master/';
+const MIN_TEXT_INPUT_WIDTH = 140;
 
 /** Every example page; long code names and wide groups can push one wide. */
 const routes = [
@@ -24,10 +31,30 @@ const routes = [
 
 test.describe('Page layout', () => {
   for (const route of routes) {
-    test(`${route} fits a 390px screen`, async ({ page }) => {
+    test(`${route} shows its first field on a 1280px screen, with Form State beside the form`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width: 1280, height: 800 });
+      await page.goto(route);
+
+      await expectFirstFieldInView(page);
+      await expectTextInputsWideEnough(page);
+      const { form, formState } = await formAndFormState(page);
+      expect(formState.left).toBeGreaterThanOrEqual(form.right);
+      expect(formState.top).toBeLessThan(form.bottom);
+      expect(form.width).toBeGreaterThan(formState.width);
+    });
+
+    test(`${route} fits a 390px screen, with Form State below the form`, async ({
+      page,
+    }) => {
       await page.setViewportSize({ width: 390, height: 844 });
       await page.goto(route);
-      await expect(page.locator('form').first()).toBeVisible();
+
+      await expectFirstFieldInView(page);
+      await expectTextInputsWideEnough(page);
+      const { form, formState } = await formAndFormState(page);
+      expect(formState.top).toBeGreaterThanOrEqual(form.bottom);
 
       const overflow = await page.evaluate(
         () =>
@@ -36,7 +63,51 @@ test.describe('Page layout', () => {
       );
       expect(overflow).toBe(0);
     });
+
+    test(`${route} links to source files that exist`, async ({ page }) => {
+      await page.goto(route);
+      const links = page
+        .getByRole('list', { name: 'View source' })
+        .getByRole('link');
+      // The Starter template is inline in its component.
+      const targets =
+        route === '/starter'
+          ? [/component/i, /suite/i]
+          : [/template/i, /component/i, /suite/i];
+      for (const target of targets) {
+        await expect(links.filter({ hasText: target }).first()).toBeVisible();
+      }
+
+      const hrefs = await links.evaluateAll((elements) =>
+        elements.map((element) => element.getAttribute('href') ?? '')
+      );
+      expect(new Set(hrefs).size).toBe(hrefs.length);
+      const repoRoot = join(test.info().config.rootDir, '../..');
+      for (const href of hrefs) {
+        expect(href.startsWith(REPO_URL), href).toBe(true);
+        const file = join(repoRoot, href.slice(REPO_URL.length));
+        expect(existsSync(file), file).toBe(true);
+      }
+    });
   }
+
+  test('Form State stays in view while a long form scrolls', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto('/purchase');
+    const formState = page.getByRole('main').getByRole('heading', {
+      name: 'Form State',
+    });
+    await expect(formState).toBeInViewport();
+
+    await page.getByRole('button', { name: 'Submit Order' }).focus();
+
+    await expect
+      .poll(() => page.evaluate(() => window.scrollY))
+      .toBeGreaterThan(400);
+    await expect(formState).toBeInViewport();
+  });
 
   for (const [route, label, option] of [
     ['/validation-config-demo', 'Country', 'Select country...'],
@@ -52,3 +123,55 @@ test.describe('Page layout', () => {
     });
   }
 });
+
+async function expectFirstFieldInView(page: Page): Promise<void> {
+  // Two demos start with a custom control, whose first focusable is a button.
+  const field = page
+    .getByRole('main')
+    .locator('form')
+    .first()
+    .locator('input, select, textarea, button')
+    .filter({ visible: true })
+    .first();
+  await expect(field).toBeInViewport({ ratio: 1 });
+}
+
+async function expectTextInputsWideEnough(page: Page): Promise<void> {
+  const inputs = page
+    .getByRole('main')
+    .locator('input:not([type=checkbox], [type=radio]), textarea')
+    .filter({ visible: true });
+  const widths = await inputs.evaluateAll((elements) =>
+    elements.map((element) => ({
+      field: element.id || element.getAttribute('name'),
+      width: element.getBoundingClientRect().width,
+    }))
+  );
+  expect(widths).not.toHaveLength(0);
+  expect(
+    widths.filter(({ width }) => width < MIN_TEXT_INPUT_WIDTH)
+  ).toHaveLength(0);
+}
+
+/** Boxes of the form and the Form State card, which follows it in the DOM. */
+async function formAndFormState(
+  page: Page
+): Promise<{ form: DOMRect; formState: DOMRect }> {
+  const formState = page
+    .getByRole('main')
+    .getByRole('complementary')
+    .filter({ has: page.getByRole('heading', { name: 'Form State' }) });
+  await expect(formState).toBeVisible();
+
+  return formState.evaluate((panel) => {
+    const form = document.querySelector('main form');
+    if (!form) throw new Error('The page has no form.');
+    const follows =
+      form.compareDocumentPosition(panel) & Node.DOCUMENT_POSITION_FOLLOWING;
+    if (!follows) throw new Error('Form State comes before the form.');
+    return {
+      form: form.getBoundingClientRect().toJSON(),
+      formState: panel.getBoundingClientRect().toJSON(),
+    };
+  });
+}

@@ -16,6 +16,18 @@ test.describe('App Shell', () => {
     ).toBeAttached();
   });
 
+  test('the skip link moves focus to the content of the current page', async ({
+    page,
+  }) => {
+    await page.goto('/purchase');
+    const skipLink = page.getByRole('link', { name: 'Skip to main content' });
+    await skipLink.focus();
+    await skipLink.press('Enter');
+
+    await expect(page.getByRole('main')).toBeFocused();
+    await expect(page).toHaveURL(/\/purchase$/);
+  });
+
   test('opens each example with its heading, tab title, and Form State panel', async ({
     page,
   }) => {
@@ -45,6 +57,17 @@ test.describe('App Shell', () => {
         await expect(
           main.getByRole('heading', { name: 'Form Value', exact: true })
         ).toBeVisible();
+
+        // One h1, then no jump of more than one level.
+        const levels = await main
+          .getByRole('heading')
+          .evaluateAll((elements) =>
+            elements.map((element) => Number(element.tagName.slice(1)))
+          );
+        expect(levels.filter((level) => level === 1)).toHaveLength(1);
+        expect(
+          levels.filter((level, at) => level > (levels[at - 1] ?? 0) + 1)
+        ).toEqual([]);
       });
     }
   });
