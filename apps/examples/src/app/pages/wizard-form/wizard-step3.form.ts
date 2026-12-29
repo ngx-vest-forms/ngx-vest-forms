@@ -36,6 +36,7 @@ export class WizardStep3FormComponent {
   readonly isSubmitting = input(false);
 
   readonly previous = output();
+  readonly resetRequested = output();
   readonly goToStep = output<WizardStep>();
   readonly stepSubmit = output<boolean>();
   readonly submitAll = output();

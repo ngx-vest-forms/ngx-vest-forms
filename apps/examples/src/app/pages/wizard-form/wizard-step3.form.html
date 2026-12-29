@@ -106,6 +106,7 @@
     [isSubmitting]="isSubmitting()"
     [submitLabel]="isSubmitting() ? 'Saving...' : 'Complete registration'"
     (previous)="previous.emit()"
+    (resetRequested)="resetRequested.emit()"
     (submitAll)="submitAll.emit()"
   />
 </form>

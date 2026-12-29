@@ -9,6 +9,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { createValidationConfig } from 'ngx-vest-forms';
+import { clearResetValues } from '../../shared/clear-reset-values';
 import { AlertPanel } from '../../ui/alert-panel/alert-panel.component';
 import { Card } from '../../ui/card/card.component';
 import { ExampleLayout } from '../../ui/example-layout/example-layout.component';
@@ -312,15 +313,26 @@ export class WizardFormPageComponent {
     await new Promise((resolve) => setTimeout(resolve, 1500));
   }
 
+  /** Returns the whole wizard to its first load, for Reset and for a new registration. */
   protected resetWizard(): void {
+    const step1Form = this.currentStep() === 1 ? this.currentForm() : undefined;
     this.step1Data.set({});
     this.step2Data.set({ subscribeNewsletter: false });
     this.step3Data.set({ acceptTerms: false, acceptPrivacy: false });
-    this.currentStep.set(1);
+    this.step1Valid.set(false);
+    this.step2Valid.set(false);
+    this.step3Valid.set(false);
     this.submitSuccess.set(false);
     this.submitError.set(null);
-    // The pressed "Start New Registration" button leaves with the success
-    // card: focus the step 1 heading once the form is back.
+    if (step1Form) {
+      // Step 1 stays on screen, so its controls need the reset too. The other
+      // steps start fresh when they open again.
+      step1Form.resetForm({});
+      clearResetValues(step1Form.ngForm.form);
+      return;
+    }
+    // The pressed button leaves with its step or with the success card.
+    this.currentStep.set(1);
     this.focusCardHeading();
   }
 }

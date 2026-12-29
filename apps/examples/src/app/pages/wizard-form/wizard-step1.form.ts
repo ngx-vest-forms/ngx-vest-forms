@@ -25,6 +25,7 @@ export class WizardStep1FormComponent {
   readonly validationConfig =
     input.required<NgxValidationConfig<WizardStep1Model>>();
 
+  readonly resetRequested = output();
   readonly stepSubmit = output<boolean>();
 
   /** The step's form, so the wizard can use the directive's own API. */

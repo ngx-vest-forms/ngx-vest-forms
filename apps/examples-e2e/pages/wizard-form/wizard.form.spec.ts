@@ -506,6 +506,57 @@ test.describe('Wizard Form - Multi-Form Validation', () => {
       });
     });
 
+    test('Reset clears every step and returns to step 1', async ({ page }) => {
+      const reset = page.getByRole('button', { name: 'Reset', exact: true });
+      const step1Heading = page.getByRole('heading', {
+        name: STEP_HEADINGS[1],
+        level: 2,
+      });
+      const email = page.getByLabel(/email address/i);
+      const invalidFields = page.locator('form [aria-invalid="true"]');
+
+      await test.step('On step 1, after a failed submit', async () => {
+        await fillAndBlur(email, 'john@example.com');
+        await clickNext(page);
+        await expect(invalidFields).not.toHaveCount(0);
+
+        await reset.click();
+
+        await expect(email).toHaveValue('');
+        await expect(invalidFields).toHaveCount(0);
+        await expect(reset).toBeFocused();
+      });
+
+      await test.step('On step 3, with every step filled in', async () => {
+        await fillValidStep1(page);
+        await goToProfileStep(page);
+        await fillValidStep2(page);
+        await clickNext(page);
+        await expectWizardStep(page, 3, STEP_HEADINGS[3]);
+        await page.getByLabel(/accept.*terms/i).check();
+
+        await reset.click();
+
+        await expect(step1Heading).toBeFocused();
+        await expect(email).toHaveValue('');
+        await expect(invalidFields).toHaveCount(0);
+        await expect(
+          page.getByRole('main').getByLabel('Valid', { exact: true })
+        ).toHaveCount(0);
+      });
+
+      await test.step('Steps 2 and 3 start empty again', async () => {
+        await fillValidStep1(page);
+        await goToProfileStep(page);
+        await expect(page.getByLabel(/first name/i)).toHaveValue('');
+        await expect(invalidFields).toHaveCount(0);
+
+        await fillValidStep2(page);
+        await clickNext(page);
+        await expect(page.getByLabel(/accept.*terms/i)).not.toBeChecked();
+      });
+    });
+
     test('CRITICAL: markAllAsTouched shows errors on all untouched fields', async ({
       page,
     }) => {
