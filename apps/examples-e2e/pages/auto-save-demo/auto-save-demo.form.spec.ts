@@ -263,6 +263,21 @@ test.describe('Auto-Save Draft Demo', () => {
       page.getByRole('heading', { name: /draft saved/i })
     ).toBeVisible();
 
+    await typeAndBlur(page.getByLabel('Quantity', { exact: true }), '5', 0);
+    await typeAndBlur(
+      page.getByLabel('Quantity justification', { exact: true }),
+      'Five editors work on the site.',
+      0
+    );
+    await expect
+      .poll(() =>
+        page.evaluate((key) => {
+          const raw = sessionStorage.getItem(key);
+          return raw ? JSON.parse(raw)?.draft?.quantityJustification : null;
+        }, STORAGE_KEY)
+      )
+      .toBe('Five editors work on the site.');
+
     await page.getByRole('button', { name: 'Submit Form' }).click();
 
     await expect(

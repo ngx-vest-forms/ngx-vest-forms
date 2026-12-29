@@ -43,7 +43,7 @@ test.describe('ValidationConfig Demo', () => {
       const password = page.getByLabel('Password', { exact: true });
 
       await fillAndBlur(password, 'Short1');
-      const minimumLengthError = /at least 8 characters/i;
+      const minimumLengthError = /password must be at least 8 characters/i;
       await expectFieldHasError(password, minimumLengthError);
       await expect(password).toHaveAccessibleDescription(minimumLengthError);
 
@@ -111,6 +111,26 @@ test.describe('ValidationConfig Demo', () => {
   });
 
   test.describe('Quantity Justification Validation', () => {
+    test('should accept a quantity together with a justification', async ({
+      page,
+    }) => {
+      const quantity = page.getByLabel('Quantity', { exact: true });
+      const justification = page.getByLabel('Justification', { exact: true });
+
+      await fillAndBlur(justification, 'Needed for the project scope');
+      await quantity.focus();
+      await quantity.blur();
+      await expectFieldHasError(quantity, /quantity is required/i);
+
+      await fillAndBlur(quantity, '5');
+      await expectFieldValid(quantity);
+      await expectFieldValid(justification);
+
+      await quantity.clear();
+      await quantity.blur();
+      await expectFieldHasError(quantity, /quantity is required/i);
+    });
+
     test('should keep justification quiet until its own blur in on-blur-or-submit mode', async ({
       page,
     }) => {

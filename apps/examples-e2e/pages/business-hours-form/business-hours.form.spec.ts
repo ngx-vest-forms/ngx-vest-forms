@@ -145,14 +145,8 @@ test.describe('Business Hours Form', () => {
         { exact: true }
       );
 
-      // The form state card shows the error, so the suite has run by now.
-      await expect(
-        page
-          .getByText('You should have at least one business hour', {
-            exact: true,
-          })
-          .first()
-      ).toBeAttached();
+      // An invalid form proves that the suite has already run.
+      await expect(page.locator('form')).toHaveClass(/ng-invalid/);
       await expect(error).toHaveCount(0);
 
       await page.getByRole('button', { name: 'Save hours' }).click();
@@ -347,6 +341,20 @@ test.describe('Business Hours Form', () => {
         await addTimeSlot(page, '1300', '1700');
 
         await expect(valuesGroup.locator('input[name="from"]')).toHaveCount(2);
+
+        // The group names count from 1, like the remove buttons inside them.
+        for (const slot of [1, 2]) {
+          await expect(
+            page
+              .getByRole('group', {
+                name: `Business hour slot ${slot}`,
+                exact: true,
+              })
+              .getByRole('button', {
+                name: `Remove business hour slot ${slot}`,
+              })
+          ).toBeVisible();
+        }
 
         await expect
           .poll(async () =>
