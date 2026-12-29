@@ -1,63 +1,76 @@
 # Display Modes Demo
 
-Compare error and warning visibility timing across display modes.
+One field, with a picker for each display mode, to see when its error and its
+warning show.
 
 ## Why this demo exists
 
 When validation feedback appears is a UX decision as important as the rules
-themselves. Showing every error immediately can feel hostile; hiding it until
-submit can feel unhelpful. `ngx-vest-forms` lets you choose the timing per
-field for errors and warnings independently. This demo puts all of those modes
-on a single form so the differences are visible side by side, and shows how a
-parent component can drive an on-submit reveal programmatically.
+themselves. An error on every empty field at load is hostile. An error that
+waits for submit can come too late. `ngx-vest-forms` lets you choose the timing
+for errors and warnings independently.
 
 ## What it does
 
-- One form, one model, one Vest suite. Each field is wrapped in
-  `ngx-control-wrapper` with an explicit `errorDisplayMode` or
-  `warningDisplayMode`.
-- Error modes shown: `always` (visible even while pristine), `on-dirty`
-  (after the value changes), `on-submit` (stays quiet until the form is
-  submitted programmatically), plus a field inheriting the component-provided
-  `NGX_ERROR_DISPLAY_MODE_TOKEN` (`'on-submit'`).
-- Warning modes shown: `always`, `on-dirty`, `on-touch` (after blur or
-  submit), plus a field inheriting `NGX_WARNING_DISPLAY_MODE_TOKEN` (`'on-touch'`).
-- The form runs `triggerFormValidation()` on first render, so the contrast
-  between modes is visible immediately without any interaction.
-- An external "Programmatically submit demo form" button simulates a
-  parent-controlled submit: it calls `requestSubmit()` on the form element,
-  which dispatches a real submit event through the form's submit pipeline and
-  reveals the `on-submit` field.
-- Errors are blocking (`enforce`); warnings are non-blocking (Vest `warn()`).
-  Both are validated by the same suite but surfaced separately.
+- One required Username field, with a warning under 5 characters.
+- Two native selects set `errorDisplayMode` and `warningDisplayMode` on the
+  field's `ngx-control-wrapper`. They are not part of the form value.
+- Changing a mode resets the form, so you can watch the new timing on an
+  untouched field. Reset does the same and keeps the chosen modes.
+- "Programmatically submit demo form" sits outside the form and calls
+  `requestSubmit()` on it.
 
-## ngx-vest-forms APIs showcased
+| Error mode                    | The error shows                              |
+| ----------------------------- | -------------------------------------------- |
+| `on-blur-or-submit` (default) | after blur or submit                         |
+| `on-submit`                   | after submit                                 |
+| `on-dirty`                    | when the value changes, after blur or submit |
+| `always`                      | at once, before any input                    |
 
-- `ngx-control-wrapper` with `[errorDisplayMode]` and `[warningDisplayMode]`
-  inputs, plus `NGX_ERROR_DISPLAY_MODE_TOKEN` and
-  `NGX_WARNING_DISPLAY_MODE_TOKEN` defaults provided on the page.
-- `NgxVestForms` directive bundle and the `ngxVestForm` template directive.
-- `FormDirective.triggerFormValidation()`, plus the native
-  `HTMLFormElement.requestSubmit()` for the programmatic submit.
-- `createFormFeedbackSignals()` exposing `formState`, `warnings`,
-  `validatedFields`, and `pending`.
-- Vest `warn()` for non-blocking warnings alongside `enforce()` errors.
+| Warning mode                      | The warning shows                            |
+| --------------------------------- | -------------------------------------------- |
+| `on-validated-or-touch` (default) | after a validation run, after blur or submit |
+| `on-touch`                        | after blur or submit                         |
+| `on-dirty`                        | when the value changes, after blur or submit |
+| `always`                          | at once, before any input                    |
+
+## Defaults for a page or app
+
+This page sets the mode on the wrapper. To change the default for every wrapper
+below a component, a route or the whole app, provide a token. The input on a
+wrapper overrides it.
+
+```ts
+providers: [
+  { provide: NGX_ERROR_DISPLAY_MODE_TOKEN, useValue: 'on-submit' },
+  { provide: NGX_WARNING_DISPLAY_MODE_TOKEN, useValue: 'on-touch' },
+];
+```
+
+## ngx-vest-forms APIs used
+
+- `ngx-control-wrapper` with `[errorDisplayMode]` and `[warningDisplayMode]`.
+- `FormDirective.resetForm()` when a mode changes.
+- `(submitSettled)` for the outcome message.
+- `createFormFeedbackSignals()` for the Form State card.
+- Vest `warn()` for the warning, next to an `enforce()` error.
 
 ## Key files
 
-- `display-modes-demo.page.ts` — thin page wrapper holding the model signal.
-- `display-modes-demo.form.ts` / `.form.html` — the form body, per-field
-  display modes, render-time validation, and programmatic submit.
-- `display-modes-demo.validations.ts` — Vest suite with parallel error and
-  warning tests.
-- `display-modes-demo.content.ts` — in-app "What this demonstrates / learn"
-  cards.
+- `display-modes-demo.page.ts` / `.page.html`: the mode pickers, the model
+  signal and the reset.
+- `display-modes-demo.form.ts` / `.form.html`: the form, its wrapper and the
+  programmatic submit.
+- `display-modes-demo.validations.ts`: the Vest suite.
+- `display-modes-demo.content.ts`: the explanation cards on the page.
 
 ## Behavior notes
 
-- The form deliberately validates on render so a developer can see each mode's
-  timing without touching the inputs.
-- The `on-submit` field only reveals its error through the external
-  programmatic-submit button, mirroring a parent-controlled submit flow.
-- Warnings never block submission; they are tracked and displayed separately
-  from errors.
+- With `on-validated-or-touch` the warning shows at load, because the form
+  validates its fields when it loads. In a form with `validationConfig` this
+  mode also shows a warning on an untouched field that depends on another one.
+- The warning test comes before the error test. Vest skips the later tests of a
+  field that has an error, so in the other order an empty field would never
+  show its warning.
+- A submit marks the field as touched, so every mode shows its message after a
+  submit.
