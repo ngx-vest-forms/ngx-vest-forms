@@ -15,7 +15,7 @@
       title="Project basics"
       description="Project name is required. Setting it to fail simulates a save error so you can exercise retry behavior."
     >
-      <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
+      <div class="form-grid">
         <ngx-control-wrapper class="form-field" ariaRequired>
           <label for="projectName">
             <span class="label-text label-required">Project name</span>
@@ -81,7 +81,7 @@
       title="Dependent validation with calm blur UX"
       description="Either field can make the other required immediately, while the dependent error still waits for that field's own blur."
     >
-      <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
+      <div class="form-grid">
         <ngx-control-wrapper
           errorDisplayMode="on-blur-or-submit"
           class="form-field"

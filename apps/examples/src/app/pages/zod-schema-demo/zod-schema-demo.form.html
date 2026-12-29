@@ -14,7 +14,7 @@
       title="Personal Information"
       description="Basic personal details modeled by a Zod schema and validated in the UI by Vest test() rules."
     >
-      <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
+      <div class="form-grid">
         <ngx-control-wrapper class="form-field" ariaRequired>
           <label for="firstName">
             <span class="label-text label-required">First Name</span>
@@ -83,8 +83,8 @@
       description="Nested address fields. The Zod schema describes the nesting and the Vest suite validates each field."
     >
       <ngx-form-group-wrapper ngModelGroup="address">
-        <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
-          <ngx-control-wrapper class="form-field sm:col-span-2" ariaRequired>
+        <div class="form-grid">
+          <ngx-control-wrapper class="form-field form-grid-full" ariaRequired>
             <label for="street">
               <span class="label-text label-required">Street</span>
               <input
