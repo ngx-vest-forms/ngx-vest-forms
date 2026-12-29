@@ -1,6 +1,15 @@
 import { defineExampleContent } from '../../shared/example-content';
 
 export const zodSchemaContent = defineExampleContent({
+  sources: [
+    {
+      label: 'Form template',
+      path: 'zod-schema-demo/zod-schema-demo.form.html',
+    },
+    { label: 'Component', path: 'zod-schema-demo/zod-schema-demo.form.ts' },
+    { label: 'Suite', path: 'zod-schema-demo/zod-schema-demo.validations.ts' },
+  ],
+  why: 'Zod describes the structure. Vest owns the rules.',
   demonstrates: {
     icon: '🔗',
     title: 'What this demonstrates',
@@ -32,7 +41,7 @@ export const zodSchemaContent = defineExampleContent({
       },
     ],
     nextStep: {
-      label: 'Next: Native Vest schema',
+      label: 'Next: Native Vest Schema demo',
       route: 'native-schema-demo',
     },
   },

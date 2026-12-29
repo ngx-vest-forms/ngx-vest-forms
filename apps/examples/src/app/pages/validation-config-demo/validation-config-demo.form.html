@@ -14,7 +14,7 @@
       title="Bidirectional Validation"
       description="Changing either password field revalidates the other automatically."
     >
-      <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
+      <div class="form-grid">
         <ngx-control-wrapper class="form-field" ariaRequired>
           <label>
             <span class="label-text label-required">Password</span>
@@ -53,7 +53,7 @@
       title="Cross-Field Requirement"
       description="Filling in either field makes the other required. This pair uses on-blur-or-submit wrappers so dependent errors wait for the target field's own blur."
     >
-      <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
+      <div class="form-grid">
         <ngx-control-wrapper
           class="form-field"
           errorDisplayMode="on-blur-or-submit"
@@ -139,8 +139,8 @@
       title="Cascade Validation"
       description="Changing country triggers state and postal code validation."
     >
-      <div class="grid grid-cols-1 gap-6 sm:grid-cols-3">
-        <ngx-control-wrapper class="form-field" ariaRequired>
+      <div class="form-grid">
+        <ngx-control-wrapper class="form-field form-grid-full" ariaRequired>
           <label>
             <span class="label-text label-required">Country</span>
             <select
@@ -196,7 +196,7 @@
       title="Date Range Validation"
       description="Start and end dates validate against each other."
     >
-      <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
+      <div class="form-grid">
         <ngx-control-wrapper class="form-field" ariaRequired>
           <label>
             <span class="label-text label-required">Start Date</span>

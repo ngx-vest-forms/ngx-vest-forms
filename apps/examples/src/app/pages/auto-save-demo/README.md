@@ -20,7 +20,7 @@ events and a Reset that races an in-flight save.
 - Draft saves run through an RxJS `Subject` + `concatMap` pipeline so writes
   stay ordered even during a burst of blur events.
 - Drafts persist to `sessionStorage` (`AutoSaveDemoService`). A draft is
-  restored on page load and its status surfaced in the sidebar.
+  restored on page load and its status shown in the Draft status card.
 - A `#saveGeneration` counter is bumped on Reset. Any queued or in-flight save
   carrying an older generation is dropped before it can rewrite the cleared
   draft.

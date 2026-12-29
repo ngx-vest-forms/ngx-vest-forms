@@ -1,64 +1,25 @@
-<div class="page-container">
-  <ngx-page-title />
+<ngx-example-layout [content]="exampleContent">
+  @switch (outcome()) {
+    @case ('success') {
+      <ngx-alert-panel tone="success" title="Form submitted">
+        <p>All fields passed validation.</p>
+      </ngx-alert-panel>
+    }
+    @case ('invalid') {
+      <ngx-alert-panel tone="error" title="Form not submitted">
+        <p>Fix the highlighted fields and submit again.</p>
+      </ngx-alert-panel>
+    }
+  }
 
-  <ngx-intro-section title="Why this matters">
-    <ngx-intro-item>
-      <strong class="text-gray-900 dark:text-white">always mode</strong> —
-      Errors or warnings appear immediately; useful for real-time guidance
-      without waiting for user interaction
-    </ngx-intro-item>
-    <ngx-intro-item>
-      <strong class="text-gray-900 dark:text-white">on-dirty mode</strong> —
-      Feedback appears after the user has changed a field; reduces noise while
-      filling out fresh forms
-    </ngx-intro-item>
-    <ngx-intro-item>
-      <strong class="text-gray-900 dark:text-white">on-touch mode</strong> —
-      Warnings only: they appear after blur or after submit, respecting the
-      user's natural interaction flow
-    </ngx-intro-item>
-    <ngx-intro-item>
-      <strong class="text-gray-900 dark:text-white">on-submit mode</strong> —
-      Errors only: they appear after the form is submitted
-    </ngx-intro-item>
-    <ngx-intro-item>
-      <strong class="text-gray-900 dark:text-white"
-        >Per-field mode overrides</strong
-      >
-      — Use different modes for different fields; form-level mode is the default
-      that individual fields can override
-    </ngx-intro-item>
-  </ngx-intro-section>
+  <ngx-display-modes-demo-form-body
+    #formBody
+    [formValue]="formValue()"
+    [suite]="suite"
+    (formValueChange)="onFormValueChange($event)"
+    (submitted)="onSubmit($event)"
+    (resetRequested)="reset()"
+  />
 
-  <div class="grid grid-cols-1 gap-8 py-12 md:grid-cols-2 md:gap-12 md:py-16">
-    <div>
-      <ngx-form-state-card [feedback]="formBody.feedback" />
-    </div>
-
-    <div class="space-y-6">
-      @switch (outcome()) {
-        @case ('success') {
-          <ngx-alert-panel tone="success" title="Form submitted">
-            <p>All fields passed validation.</p>
-          </ngx-alert-panel>
-        }
-        @case ('invalid') {
-          <ngx-alert-panel tone="error" title="Form not submitted">
-            <p>Fix the highlighted fields and submit again.</p>
-          </ngx-alert-panel>
-        }
-      }
-
-      <ngx-display-modes-demo-form-body
-        #formBody
-        [formValue]="formValue()"
-        [suite]="suite"
-        (formValueChange)="onFormValueChange($event)"
-        (submitted)="onSubmit($event)"
-        (resetRequested)="reset()"
-      />
-    </div>
-  </div>
-
-  <ngx-example-cards [content]="exampleContent" class="mt-8 block" />
-</div>
+  <ngx-form-state-card exampleAside [feedback]="formBody.feedback" />
+</ngx-example-layout>

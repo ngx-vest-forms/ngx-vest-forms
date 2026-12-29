@@ -1,58 +1,20 @@
-<div class="page-container">
-  <ngx-page-title />
+<ngx-example-layout [content]="exampleContent">
+  <ngx-card
+    title="Business Hours"
+    subtitle="Configure your opening hours for the week."
+  >
+    <ngx-business-hours-form-body
+      #formBody
+      [formValue]="formValue()"
+      [suite]="businessHoursSuite"
+      [validationConfig]="validationConfig"
+      [rootFormError]="rootFormError()"
+      [businessHoursValues]="businessHoursValues()"
+      (formValueChange)="formValue.set($event)"
+      (businessHoursChange)="onBusinessHoursChange($event)"
+      (resetRequested)="reset()"
+    />
+  </ngx-card>
 
-  <ngx-intro-section title="Why this matters">
-    <ngx-intro-item>
-      <strong class="text-gray-900 dark:text-white"
-        >Form array validation</strong
-      >
-      — Each entry in the repeating time-range list is validated; at least one
-      entry required
-    </ngx-intro-item>
-    <ngx-intro-item>
-      <strong class="text-gray-900 dark:text-white"
-        >Cross-field rules per row</strong
-      >
-      — 'To' time must be later than 'From' time; validation runs for each range
-      independently
-    </ngx-intro-item>
-    <ngx-intro-item>
-      <strong class="text-gray-900 dark:text-white"
-        >Form-level uniqueness</strong
-      >
-      — Multiple time ranges cannot overlap; a ROOT_FORM rule checks the entire
-      list
-    </ngx-intro-item>
-    <ngx-intro-item>
-      <strong class="text-gray-900 dark:text-white">Format validation</strong> —
-      All time inputs validated as HH:MM format before cross-field rules run
-    </ngx-intro-item>
-  </ngx-intro-section>
-
-  <div class="grid grid-cols-1 gap-8 py-12 md:grid-cols-2 md:gap-12 md:py-16">
-    <div>
-      <ngx-form-state-card [feedback]="formBody.feedback" />
-    </div>
-
-    <div>
-      <ngx-card
-        title="Business Hours"
-        subtitle="Configure your opening hours for the week."
-      >
-        <ngx-business-hours-form-body
-          #formBody
-          [formValue]="formValue()"
-          [suite]="businessHoursSuite"
-          [validationConfig]="validationConfig"
-          [rootFormError]="rootFormError()"
-          [businessHoursValues]="businessHoursValues()"
-          (formValueChange)="formValue.set($event)"
-          (businessHoursChange)="onBusinessHoursChange($event)"
-          (resetRequested)="reset()"
-        />
-      </ngx-card>
-    </div>
-  </div>
-
-  <ngx-example-cards [content]="exampleContent" class="mt-8 block" />
-</div>
+  <ngx-form-state-card exampleAside [feedback]="formBody.feedback" />
+</ngx-example-layout>

@@ -178,7 +178,7 @@ type MessageInput = readonly string[] | NgxFormErrorsByPath['errors'];
   host: {
     style: 'display: block;',
     role: 'complementary',
-    'aria-label': 'Form state sidebar',
+    '[attr.aria-label]': 'title()',
   },
 })
 export class FormStateCardComponent {

@@ -1,6 +1,18 @@
 import { defineExampleContent } from '../../shared/example-content';
 
 export const businessHoursContent = defineExampleContent({
+  sources: [
+    {
+      label: 'Form template',
+      path: 'business-hours-form/business-hours.form.html',
+    },
+    { label: 'Component', path: 'business-hours-form/business-hours.form.ts' },
+    {
+      label: 'Suite',
+      path: 'business-hours-form/business-hours.validations.ts',
+    },
+  ],
+  why: 'A list of time ranges needs rules for each row and rules for the whole list. One suite holds both, and it runs again when a row is added or removed.',
   demonstrates: {
     icon: '🕒',
     title: 'What this demonstrates',

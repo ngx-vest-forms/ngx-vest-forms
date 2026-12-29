@@ -112,12 +112,6 @@ html.dark [ngxFormGroupWrapper] {
     padding: 0.75rem; /* small-screen friendly */
   }
 
-  .sidebar-card-stack {
-    display: flex;
-    flex-direction: column;
-    gap: 2rem;
-  }
-
   @media (min-width: 640px) {
     .page-container {
       padding: 1.25rem; /* sm */
@@ -210,7 +204,7 @@ html.dark [ngxFormGroupWrapper] {
   }
 
   .radio-group {
-    @apply flex gap-6;
+    @apply flex flex-wrap gap-x-6 gap-y-2;
   }
 
   .radio-item {
@@ -244,20 +238,25 @@ html.dark [ngxFormGroupWrapper] {
     min-inline-size: 0;
   }
 
+  /* Field grids follow the width of their form, not the viewport. */
+  form {
+    container: form / inline-size;
+  }
+
   .form-grid {
     display: grid;
     gap: 1.5rem;
     grid-template-columns: 1fr;
   }
 
-  @media (min-width: 30rem) {
+  @container form (min-width: 28rem) {
     .form-grid {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
   }
 
   .form-grid-full {
-    @apply sm:col-span-2;
+    grid-column: 1 / -1;
   }
 
   .form-divider {
@@ -303,11 +302,12 @@ html.dark [ngxFormGroupWrapper] {
   }
 
   .business-hours-item-layout {
-    @apply flex items-start justify-between gap-4;
+    @apply flex flex-wrap items-start justify-between gap-4;
   }
 
+  /* The button moves below the inputs before they get too narrow. */
   .business-hours-item-main {
-    @apply flex-grow;
+    flex: 1 1 8.75rem;
   }
 
   .business-hours-remove-btn {
@@ -346,7 +346,7 @@ html.dark [ngxFormGroupWrapper] {
     @apply mr-2;
   }
 
-  @media (min-width: 30rem) {
+  @container form (min-width: 32rem) {
     .address-grid {
       grid-template-columns: 2fr 1fr;
       gap: 1.5rem;

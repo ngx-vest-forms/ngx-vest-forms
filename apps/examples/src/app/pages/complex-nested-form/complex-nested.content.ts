@@ -1,6 +1,18 @@
 import { defineExampleContent } from '../../shared/example-content';
 
 export const complexNestedContent = defineExampleContent({
+  sources: [
+    {
+      label: 'Form template',
+      path: 'complex-nested-form/complex-nested.form.html',
+    },
+    { label: 'Component', path: 'complex-nested-form/complex-nested.form.ts' },
+    {
+      label: 'Suite',
+      path: 'complex-nested-form/complex-nested.validations.ts',
+    },
+  ],
+  why: 'Nested groups and repeatable rows share one form, one model and one suite. Each section is a small child component that you can reuse.',
   demonstrates: {
     icon: '🧩',
     title: 'What this demonstrates',

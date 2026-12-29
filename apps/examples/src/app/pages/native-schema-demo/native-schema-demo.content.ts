@@ -1,6 +1,21 @@
 import { defineExampleContent } from '../../shared/example-content';
 
 export const nativeSchemaContent = defineExampleContent({
+  sources: [
+    {
+      label: 'Form template',
+      path: 'native-schema-demo/native-schema-demo.form.html',
+    },
+    {
+      label: 'Component',
+      path: 'native-schema-demo/native-schema-demo.form.ts',
+    },
+    {
+      label: 'Suite',
+      path: 'native-schema-demo/native-schema-demo.validations.ts',
+    },
+  ],
+  why: 'The schema and the rules live in one Vest suite, so you need no schema library. The Zod example keeps the schema outside the suite.',
   demonstrates: {
     icon: '🧬',
     title: 'What this demonstrates',

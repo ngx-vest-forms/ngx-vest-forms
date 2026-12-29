@@ -39,7 +39,7 @@ let nextId = 0;
         Travel Date Range
       </legend>
 
-      <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
+      <div class="form-grid">
         <div class="form-field">
           <label [for]="departureInputId">
             <span class="label-text label-required">Departure Date</span>

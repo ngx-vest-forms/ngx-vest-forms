@@ -1,6 +1,11 @@
 import { defineExampleContent } from '../../shared/example-content';
 
 export const starterContent = defineExampleContent({
+  sources: [
+    { label: 'Component', path: 'starter-form/starter.form.ts' },
+    { label: 'Suite', path: 'starter-form/starter.validations.ts' },
+  ],
+  why: 'This is the smallest complete setup: one component, one Vest suite and only public API. Copy starter.form.ts and starter.validations.ts into your app.',
   demonstrates: {
     icon: '🚀',
     title: 'What this demonstrates',

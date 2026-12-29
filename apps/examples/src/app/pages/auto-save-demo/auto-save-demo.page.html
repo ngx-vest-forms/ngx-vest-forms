@@ -1,68 +1,30 @@
-<div class="page-container">
-  <ngx-page-title />
+<ngx-example-layout [content]="exampleContent">
+  <ngx-auto-save-demo-form-body
+    #formBody
+    [formValue]="formValue()"
+    [suite]="suite"
+    [validationConfig]="validationConfig()"
+    (formValueChange)="formValue.set($event)"
+    (fieldBlurred)="handleFieldBlur($event)"
+    (submitted)="save($event)"
+    (resetRequested)="reset()"
+  />
 
-  <ngx-intro-section title="Why this matters">
-    <ngx-intro-item>
-      <strong class="text-gray-900 dark:text-white"
-        >Draft auto-save on blur</strong
-      >
-      — Blur a changed field to queue a save automatically; keep user-draft
-      persistence separate from final submission
-    </ngx-intro-item>
-    <ngx-intro-item>
-      <strong class="text-gray-900 dark:text-white"
-        >Invalid drafts are OK</strong
-      >
-      — Save drafts even when the form is incomplete; validation doesn't block
-      draft persistence
-    </ngx-intro-item>
-    <ngx-intro-item>
-      <strong class="text-gray-900 dark:text-white"
-        >Calm dependent errors</strong
-      >
-      — Paired fields (quantity/justification) show errors only when their own
-      blur fires, not immediately
-    </ngx-intro-item>
-    <ngx-intro-item>
-      <strong class="text-gray-900 dark:text-white">Failure resilience</strong>
-      — Retry logic built in; errors don't crash the save queue, they queue for
-      retry
-    </ngx-intro-item>
-  </ngx-intro-section>
+  <ngx-card exampleAside title="Draft status">
+    <ngx-alert-panel [tone]="saveTone()" [title]="saveTitle()">
+      <ul class="list-disc space-y-1 pl-5">
+        @for (message of saveMessages(); track $index) {
+          <li>{{ message }}</li>
+        }
+      </ul>
+    </ngx-alert-panel>
+  </ngx-card>
 
-  <div class="grid grid-cols-1 gap-8 py-12 md:grid-cols-2 md:gap-12 md:py-16">
-    <div class="space-y-6">
-      <ngx-card title="Draft status">
-        <ngx-alert-panel [tone]="saveTone()" [title]="saveTitle()">
-          <ul class="list-disc space-y-1 pl-5">
-            @for (message of saveMessages(); track $index) {
-              <li>{{ message }}</li>
-            }
-          </ul>
-        </ngx-alert-panel>
-      </ngx-card>
-
-      <ngx-form-state-card
-        [feedback]="feedback()"
-        [info]="formInfo()"
-        [validationErrorRules]="validationErrorRules"
-        [validationWarningRules]="validationWarningRules"
-      />
-    </div>
-
-    <div>
-      <ngx-auto-save-demo-form-body
-        #formBody
-        [formValue]="formValue()"
-        [suite]="suite"
-        [validationConfig]="validationConfig()"
-        (formValueChange)="formValue.set($event)"
-        (fieldBlurred)="handleFieldBlur($event)"
-        (submitted)="save($event)"
-        (resetRequested)="reset()"
-      />
-    </div>
-  </div>
-
-  <ngx-example-cards [content]="exampleContent" class="mt-8 block" />
-</div>
+  <ngx-form-state-card
+    exampleAside
+    [feedback]="feedback()"
+    [info]="formInfo()"
+    [validationErrorRules]="validationErrorRules"
+    [validationWarningRules]="validationWarningRules"
+  />
+</ngx-example-layout>

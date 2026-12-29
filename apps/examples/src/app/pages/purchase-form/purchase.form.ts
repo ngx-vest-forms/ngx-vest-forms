@@ -123,7 +123,7 @@ export class PurchaseForm {
   /**
    * Automatically fetch demo data when the first name becomes "Luke".
    * A manual request can temporarily override this to demonstrate both
-   * success and failure flows from the page toolbar.
+   * success and failure flows from the controls above the form.
    */
   private readonly autoFetchLukeRequested = linkedSignal({
     source: () => this.formValue().firstName,

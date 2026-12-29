@@ -29,7 +29,7 @@ Either way, `validationConfig` keeps the two dates cross-validated.
 - `ControlWrapperComponent` / `NgxVestForms` — wrapper-based field approach and
   template directives.
 - `FormDirective<TravelFormModel>` (`resetForm()`) and
-  `createFormFeedbackSignals()` for the sidebar state card and per-field error
+  `createFormFeedbackSignals()` for the Form State card and per-field error
   slicing.
 
 ## Key files
@@ -40,8 +40,8 @@ Either way, `validationConfig` keeps the two dates cross-validated.
   manual on-blur-or-submit gating, error/warning aggregation, ARIA regions.
 - `travel.form.ts` / `.form.html` — form body switching approaches; performs
   fan-out via `setValueAtPath` and emits the new model.
-- `travel.page.ts` / `.page.html` — page shell, approach selector, sidebar, and
-  form state card.
+- `travel.page.ts` / `.page.html` — page shell, approach picker, Form State
+  card, and the "How It Works" card.
 - `travel.content.ts` — typed `ExampleContent` rendered by
   `<ngx-example-cards>`.
 

@@ -1,6 +1,12 @@
 import { defineExampleContent } from '../../shared/example-content';
 
 export const purchaseContent = defineExampleContent({
+  sources: [
+    { label: 'Form template', path: 'purchase-form/purchase.form.html' },
+    { label: 'Component', path: 'purchase-form/purchase.form.ts' },
+    { label: 'Suite', path: 'purchase-form/purchase.validations.ts' },
+  ],
+  why: 'Most examples show one concept. This checkout combines conditional fields, async checks, cross-field rules and data loaded from a server in one form.',
   demonstrates: {
     icon: '🛒',
     title: 'What this demonstrates',

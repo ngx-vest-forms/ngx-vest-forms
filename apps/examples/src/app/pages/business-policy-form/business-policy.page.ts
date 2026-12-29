@@ -5,13 +5,8 @@ import {
   ROOT_FORM,
 } from 'ngx-vest-forms';
 import { AlertPanel } from '../../ui/alert-panel/alert-panel.component';
-import { ExampleCardsComponent } from '../../ui/example-cards/example-cards.component';
+import { ExampleLayout } from '../../ui/example-layout/example-layout.component';
 import { FormStateCardComponent } from '../../ui/form-state/form-state.component';
-import {
-  IntroItemComponent,
-  IntroSectionComponent,
-} from '../../ui/intro-section';
-import { PageTitle } from '../../ui/page-title/page-title.component';
 import { businessPolicyContent } from './business-policy.content';
 import { BusinessPolicyFormBody } from './business-policy.form';
 import type { BusinessPolicyModel } from './business-policy.model';
@@ -32,11 +27,8 @@ import {
 @Component({
   selector: 'ngx-business-policy-page',
   imports: [
-    PageTitle,
-    IntroSectionComponent,
-    IntroItemComponent,
     AlertPanel,
-    ExampleCardsComponent,
+    ExampleLayout,
     FormStateCardComponent,
     BusinessPolicyFormBody,
   ],

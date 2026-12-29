@@ -51,7 +51,7 @@ import { SEAT_LIMITS } from './signal-forms-interop.model';
         role="spinbutton"
         autocomplete="off"
         [attr.aria-describedby]="hintId() ?? null"
-        class="input-field w-20 text-center"
+        class="input-field w-36 text-center"
         [attr.aria-valuemin]="limits.min"
         [attr.aria-valuemax]="limits.max"
         [attr.aria-valuenow]="value() ?? null"

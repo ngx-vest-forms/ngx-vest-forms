@@ -4,19 +4,22 @@ import type { ExampleContent } from '../../shared/example-content';
 import { Card } from '../card/card.component';
 
 /**
- * Renders a demo's `<demo>.content.ts` ({@link ExampleContent}) into two
- * side-by-side cards — "What this demonstrates" and "What you'll learn" — so
- * every demo documents itself with the same structure and a developer can
- * judge relevance in seconds without reading the source.
- *
- * This is the only genuinely new shared UI component in the shell upgrade; it
- * composes the existing `ngx-card`.
+ * Renders the explanation in a demo's `<demo>.content.ts`
+ * ({@link ExampleContent}): why the demo matters, what it demonstrates and what
+ * you learn from it. Every demo documents itself with the same structure.
  */
 @Component({
   selector: 'ngx-example-cards',
   imports: [Card, RouterLink],
   template: `
-    <div class="grid gap-6 md:grid-cols-2">
+    <h2 class="text-xl font-bold text-gray-900 dark:text-white">
+      Why this matters
+    </h2>
+    <p class="mt-2 max-w-[65ch] text-pretty text-gray-700 dark:text-gray-200">
+      {{ content().why }}
+    </p>
+
+    <div class="mt-6 grid gap-6 md:grid-cols-2">
       <ngx-card>
         <div class="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-x-3">
           <span

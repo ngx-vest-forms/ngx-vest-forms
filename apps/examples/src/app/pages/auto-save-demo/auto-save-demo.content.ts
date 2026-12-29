@@ -1,6 +1,12 @@
 import { defineExampleContent } from '../../shared/example-content';
 
 export const autoSaveContent = defineExampleContent({
+  sources: [
+    { label: 'Form template', path: 'auto-save-demo/auto-save-demo.form.html' },
+    { label: 'Component', path: 'auto-save-demo/auto-save-demo.form.ts' },
+    { label: 'Suite', path: 'auto-save-demo/auto-save-demo.validations.ts' },
+  ],
+  why: 'Leaving a changed field queues a draft save, unless that draft is already saved or queued. The form can still be invalid at that point; only submit needs a valid form.',
   demonstrates: {
     icon: '💾',
     title: 'What this demonstrates',
