@@ -520,7 +520,8 @@ test.describe('Wizard Form - Multi-Form Validation', () => {
         await clickNext(page);
         await expect(invalidFields).not.toHaveCount(0);
 
-        await reset.click();
+        // By keyboard, because a click does not focus a button in WebKit.
+        await reset.press('Enter');
 
         await expect(email).toHaveValue('');
         await expect(invalidFields).toHaveCount(0);
