@@ -41,7 +41,7 @@ type Segment = {
           (click)="select(segment.value)"
           (keydown)="onKeydown($event, segment.value)"
           class="focus-visible:ring-primary-500 rounded-md px-4 py-1.5 text-sm font-medium transition-colors focus:outline-none focus-visible:ring-2 disabled:cursor-not-allowed disabled:opacity-50"
-          [class.bg-primary-600]="value() === segment.value"
+          [class.bg-primary-700]="value() === segment.value"
           [class.text-white]="value() === segment.value"
           [class.text-gray-600]="value() !== segment.value"
           [class.dark:text-gray-300]="value() !== segment.value"
