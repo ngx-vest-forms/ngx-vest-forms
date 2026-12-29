@@ -86,31 +86,33 @@ test.describe('Reset after a failed submit', () => {
 });
 
 /**
- * Display Modes cannot join the cases above: its `always` field is invalid
- * before any input, so Reset must bring that initial state back.
+ * Display Modes has its own test: Reset must also bring back the messages that
+ * the `always` modes show before any input, and it keeps the chosen modes.
  */
 test('/display-modes-demo Reset restores the initial state', async ({
   page,
 }) => {
   await page.goto('/display-modes-demo');
   const form = page.locator('form');
-  const submitError = form.getByLabel('Username (On-Submit Mode)');
-  const alwaysError = form.getByLabel('Username (Always Mode)');
+  const username = form.getByLabel('Username');
+  const errorMode = page.getByLabel('Error display mode');
+  const save = form.getByRole('button', { name: 'Save username' });
   const reset = form.getByRole('button', { name: 'Reset' });
   const outcome = page.getByText('Form not submitted');
 
-  await form.getByRole('button', { name: 'Save usernames' }).click();
-  await expect(submitError).toHaveAttribute('aria-invalid', 'true');
+  await save.click();
+  await expect(username).toHaveAttribute('aria-invalid', 'true');
   await expect(outcome).toBeVisible();
-
   await reset.click();
-  await expect(submitError).not.toHaveAttribute('aria-invalid', 'true');
+  await expect(username).not.toHaveAttribute('aria-invalid', 'true');
   await expect(outcome).toHaveCount(0);
-  await expect(alwaysError).toHaveAttribute('aria-invalid', 'true');
-  await expect(form.locator('[aria-invalid="true"]')).toHaveCount(1);
 
-  await alwaysError.fill('Ada');
+  await errorMode.selectOption('always');
+  await expect(username).toHaveAttribute('aria-invalid', 'true');
+  await username.fill('Ada');
+  await expect(username).not.toHaveAttribute('aria-invalid', 'true');
   await reset.click();
-  await expect(alwaysError).toHaveValue('');
-  await expect(alwaysError).toHaveAttribute('aria-invalid', 'true');
+  await expect(username).toHaveValue('');
+  await expect(username).toHaveAttribute('aria-invalid', 'true');
+  await expect(errorMode).toHaveValue('always');
 });
