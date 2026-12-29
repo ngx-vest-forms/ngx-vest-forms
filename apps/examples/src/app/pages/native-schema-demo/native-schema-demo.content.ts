@@ -8,7 +8,7 @@ export const nativeSchemaContent = defineExampleContent({
       'A native Vest schema built with enforce.shape(...) and passed directly as the 2nd argument to create((model) => { ... }, schema)',
       'Structural typing for a nested model (firstName, lastName, email, age, address.street/city/zipCode) without an external schema library',
       'enforce.optional() wrappers so focused runs against partial models stay valid while a field is still being typed',
-      'Field-level test() callbacks layering business rules (required, email pattern, age 18–120, ZIP 4–6 digits) on top of the schema',
+      'Field-level test() callbacks layering business rules (required, email pattern, age 18–120, postal code of 4 to 6 digits) on top of the schema',
       'Nested address validation declared once in the schema instead of repeated in a separate contract',
       'ngx-vest-forms narrowing the schema per field via suite.only(field).run(model) for safe partial validation',
       'Live form state, warnings, validated fields, and pending status surfaced through createFormFeedbackSignals',

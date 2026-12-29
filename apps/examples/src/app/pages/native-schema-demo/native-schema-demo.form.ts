@@ -25,6 +25,7 @@ export class NativeSchemaDemoFormBody {
 
   readonly formValueChange = output<NativeSchemaDemoModel>();
   readonly submitted = output<NgxSubmitSettledEvent<NativeSchemaDemoModel>>();
+  readonly resetRequested = output();
 
   private readonly vestForm = viewChild('vestForm', {
     read: FormDirective<NativeSchemaDemoModel>,
@@ -36,5 +37,13 @@ export class NativeSchemaDemoFormBody {
     event: NgxSubmitSettledEvent<NativeSchemaDemoModel>
   ): void {
     this.submitted.emit(event);
+  }
+
+  protected onReset(): void {
+    this.resetRequested.emit();
+  }
+
+  resetFormState(value: NativeSchemaDemoModel): void {
+    this.vestForm()?.resetForm(value);
   }
 }

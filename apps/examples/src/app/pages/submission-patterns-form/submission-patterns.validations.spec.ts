@@ -78,7 +78,7 @@ describe('Submission Patterns Validations', () => {
 
       expect(result.hasErrors('password')).toBe(false);
       expect(result.getWarnings('password')).toContain(
-        'Consider using 12+ characters for a stronger password'
+        'For better security, use 12+ characters'
       );
       expect(result.isValid()).toBe(true);
     });
@@ -93,7 +93,7 @@ describe('Submission Patterns Validations', () => {
       });
 
       expect(result.getErrors('acceptTerms')).toContain(
-        'You must accept the terms'
+        'Accept the terms of service to continue'
       );
     }
   );

@@ -28,6 +28,7 @@ export class DisplayModesDemoFormBody {
 
   readonly formValueChange = output<DisplayModesDemoModel>();
   readonly submitted = output<NgxSubmitSettledEvent<DisplayModesDemoModel>>();
+  readonly resetRequested = output();
 
   private readonly vestForm =
     viewChild<FormDirective<DisplayModesDemoModel>>('vestForm');
@@ -54,5 +55,13 @@ export class DisplayModesDemoFormBody {
     event: NgxSubmitSettledEvent<DisplayModesDemoModel>
   ): void {
     this.submitted.emit(event);
+  }
+
+  protected onReset(): void {
+    this.resetRequested.emit();
+  }
+
+  resetFormState(value: DisplayModesDemoModel): void {
+    this.vestForm()?.resetForm(value);
   }
 }

@@ -16,9 +16,7 @@ describe('nativeSchemaDemoSuite (schema-typed)', () => {
   it('types focused runs and lookups by the schema keys', () => {
     const result = nativeSchemaDemoSuite.only('email').run({ email: 'nope' });
 
-    expect(result.getErrors('email')).toEqual([
-      'Must be a valid email address',
-    ]);
+    expect(result.getErrors('email')).toEqual(['Enter a valid email address']);
     expect(result.isTested('firstName')).toBe(false);
 
     // @ts-expect-error 'emial' is not a field of the schema.

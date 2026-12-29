@@ -1,4 +1,4 @@
-import { Component, signal } from '@angular/core';
+import { Component, signal, viewChild } from '@angular/core';
 import type { NgxSubmitSettledEvent } from 'ngx-vest-forms';
 import { AlertPanel } from '../../ui/alert-panel/alert-panel.component';
 import { ExampleCardsComponent } from '../../ui/example-cards/example-cards.component';
@@ -35,6 +35,8 @@ export class NativeSchemaDemoPageComponent {
 
   protected readonly outcome = signal<'success' | 'invalid' | null>(null);
 
+  private readonly formBody = viewChild(NativeSchemaDemoFormBody);
+
   protected onFormValueChange(value: NativeSchemaDemoModel): void {
     this.formValue.set(value);
     // The outcome describes the value that was submitted; an edit makes it stale.
@@ -45,5 +47,11 @@ export class NativeSchemaDemoPageComponent {
     event: NgxSubmitSettledEvent<NativeSchemaDemoModel>
   ): void {
     this.outcome.set(event.valid ? 'success' : 'invalid');
+  }
+
+  protected reset(): void {
+    this.outcome.set(null);
+    this.formBody()?.resetFormState({});
+    this.formValue.set({});
   }
 }

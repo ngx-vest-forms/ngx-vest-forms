@@ -38,7 +38,10 @@ test.describe('Complex Nested Form', () => {
     );
     await fillAndBlur(page.getByLabel('Number', { exact: true }), '42');
     await fillAndBlur(page.getByLabel('City', { exact: true }), 'Amsterdam');
-    await fillAndBlur(page.getByLabel('Zipcode', { exact: true }), '1011AB');
+    await fillAndBlur(
+      page.getByLabel('Postal code', { exact: true }),
+      '1011AB'
+    );
     await fillAndBlur(page.getByLabel('Country', { exact: true }), 'NL');
 
     const firstMemberFullName = page
@@ -79,7 +82,10 @@ test.describe('Complex Nested Form', () => {
     );
     await fillAndBlur(page.getByLabel('Number', { exact: true }), '42');
     await fillAndBlur(page.getByLabel('City', { exact: true }), 'Amsterdam');
-    await fillAndBlur(page.getByLabel('Zipcode', { exact: true }), '1011AB');
+    await fillAndBlur(
+      page.getByLabel('Postal code', { exact: true }),
+      '1011AB'
+    );
     await fillAndBlur(page.getByLabel('Country', { exact: true }), 'NL');
 
     await page.getByRole('button', { name: /add member/i }).click();

@@ -36,6 +36,18 @@ const cases: { route: string; submit: RegExp; field: string; value: string }[] =
       field: 'Seats',
       value: '4',
     },
+    {
+      route: '/native-schema-demo',
+      submit: /save profile/i,
+      field: 'First Name',
+      value: 'Ada',
+    },
+    {
+      route: '/zod-schema-demo',
+      submit: /save profile/i,
+      field: 'First Name',
+      value: 'Ada',
+    },
   ];
 
 test.describe('Reset after a failed submit', () => {
@@ -52,6 +64,8 @@ test.describe('Reset after a failed submit', () => {
 
       await reset.click();
       await expect(invalidFields).toHaveCount(0);
+      // The outcome panel of the failed submit goes away with the errors.
+      await expect(page.getByText('Form not submitted')).toHaveCount(0);
 
       await input.fill(value);
       await reset.click();
@@ -59,4 +73,34 @@ test.describe('Reset after a failed submit', () => {
       await expect(invalidFields).toHaveCount(0);
     });
   }
+});
+
+/**
+ * Display Modes cannot join the cases above: its `always` field is invalid
+ * before any input, so Reset must bring that initial state back.
+ */
+test('/display-modes-demo Reset restores the initial state', async ({
+  page,
+}) => {
+  await page.goto('/display-modes-demo');
+  const form = page.locator('form');
+  const submitError = form.getByLabel('Username (On-Submit Mode)');
+  const alwaysError = form.getByLabel('Username (Always Mode)');
+  const reset = form.getByRole('button', { name: 'Reset' });
+  const outcome = page.getByText('Form not submitted');
+
+  await form.getByRole('button', { name: 'Save usernames' }).click();
+  await expect(submitError).toHaveAttribute('aria-invalid', 'true');
+  await expect(outcome).toBeVisible();
+
+  await reset.click();
+  await expect(submitError).not.toHaveAttribute('aria-invalid', 'true');
+  await expect(outcome).toHaveCount(0);
+  await expect(alwaysError).toHaveAttribute('aria-invalid', 'true');
+  await expect(form.locator('[aria-invalid="true"]')).toHaveCount(1);
+
+  await alwaysError.fill('Ada');
+  await reset.click();
+  await expect(alwaysError).toHaveValue('');
+  await expect(alwaysError).toHaveAttribute('aria-invalid', 'true');
 });

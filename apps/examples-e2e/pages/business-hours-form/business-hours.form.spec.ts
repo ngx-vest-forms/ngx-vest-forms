@@ -140,10 +140,9 @@ test.describe('Business Hours Form', () => {
       page,
     }) => {
       const status = page.locator('form').getByRole('status');
-      const error = status.getByText(
-        'You should have at least one business hour',
-        { exact: true }
-      );
+      const error = status.getByText('Add at least one business hour', {
+        exact: true,
+      });
 
       // An invalid form proves that the suite has already run.
       await expect(page.locator('form')).toHaveClass(/ng-invalid/);
@@ -182,11 +181,9 @@ test.describe('Business Hours Form', () => {
         await getAddButton(page).click();
 
         await expect(
-          page
-            .locator('form')
-            .getByText('You should have at least one business hour', {
-              exact: true,
-            })
+          page.locator('form').getByText('Add at least one business hour', {
+            exact: true,
+          })
         ).not.toBeVisible();
 
         // Verify the business hour was added successfully
@@ -430,7 +427,7 @@ test.describe('Business Hours Form', () => {
           .first();
         await fillAndBlur(firstSlotFrom, '2500');
 
-        await expectFieldHasError(firstSlotFrom, 'Should be a valid time');
+        await expectFieldHasError(firstSlotFrom, 'Enter a valid time');
       });
     });
   });
@@ -525,11 +522,9 @@ test.describe('Business Hours Form', () => {
         await removeButtons.first().click();
 
         await expect(
-          page
-            .locator('form')
-            .getByText('You should have at least one business hour', {
-              exact: true,
-            })
+          page.locator('form').getByText('Add at least one business hour', {
+            exact: true,
+          })
         ).toBeVisible();
       });
     });

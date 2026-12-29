@@ -174,7 +174,7 @@ test.describe('ValidationConfig Demo', () => {
           .locator('form')
           .getByRole('status')
           .filter({
-            hasText: /quantity is required when justification is provided/i,
+            hasText: /quantity is required when a justification is provided/i,
           });
         await expect(quantityError).toHaveCount(0);
         await expect(quantity).toHaveClass(/ng-untouched/);
@@ -184,7 +184,7 @@ test.describe('ValidationConfig Demo', () => {
 
         await expectFieldHasError(
           quantity,
-          /quantity is required when justification is provided/i
+          /quantity is required when a justification is provided/i
         );
       });
     });
@@ -686,13 +686,15 @@ test.describe('ValidationConfig Demo', () => {
 
         const warningsContainer = await getWarningElementFor(
           confirmPassword,
-          /confirm your password/i
+          /confirm password is required/i
         );
-        await expect(warningsContainer).toContainText(/confirm your password/i);
+        await expect(warningsContainer).toContainText(
+          /confirm password is required/i
+        );
       });
 
       await test.step('Reset form and verify baseline warning state is stable', async () => {
-        const resetButton = page.getByRole('button', { name: /reset form/i });
+        const resetButton = page.getByRole('button', { name: /^reset$/i });
         await resetButton.click();
         await waitForValidationToSettle(page);
 
@@ -716,7 +718,7 @@ test.describe('ValidationConfig Demo', () => {
           page
             .locator('form')
             .getByRole('status')
-            .filter({ hasText: /confirm your password/i })
+            .filter({ hasText: /confirm password is required/i })
         ).toHaveCount(0);
       });
     });

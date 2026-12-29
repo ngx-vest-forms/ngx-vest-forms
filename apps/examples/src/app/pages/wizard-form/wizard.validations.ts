@@ -20,17 +20,17 @@ export const wizardStep1Suite: NgxVestSuite<WizardStep1Model> = create(
       enforce(model.email).isNotBlank();
     });
 
-    test('email', 'Please enter a valid email address', () => {
+    test('email', 'Enter a valid email address', () => {
       enforce(model.email ?? '').matches(EMAIL_PATTERN);
     });
 
     // Confirm email (depends on email)
     omitWhen(!model.email, () => {
-      test('confirmEmail', 'Please confirm your email', () => {
+      test('confirmEmail', 'Confirm email is required', () => {
         enforce(model.confirmEmail).isNotBlank();
       });
 
-      test('confirmEmail', 'Email addresses must match', () => {
+      test('confirmEmail', 'Email addresses do not match', () => {
         enforce(model.confirmEmail).equals(model.email);
       });
     });
@@ -49,12 +49,12 @@ export const wizardStep1Suite: NgxVestSuite<WizardStep1Model> = create(
     });
 
     // Confirm password (depends on password)
-    omitWhen(!model.password, () => {
-      test('confirmPassword', 'Please confirm your password', () => {
-        enforce(model.confirmPassword).isNotBlank();
-      });
+    test('confirmPassword', 'Confirm password is required', () => {
+      enforce(model.confirmPassword).isNotBlank();
+    });
 
-      test('confirmPassword', 'Passwords must match', () => {
+    omitWhen(!model.password || !model.confirmPassword, () => {
+      test('confirmPassword', 'Passwords do not match', () => {
         enforce(model.confirmPassword).equals(model.password);
       });
     });
@@ -88,7 +88,7 @@ export const wizardStep2Suite: NgxVestSuite<WizardStep2Model> = create(
       enforce(model.phone).isNotBlank();
     });
 
-    test('phone', 'Please enter a valid phone number', () => {
+    test('phone', 'Enter a valid phone number', () => {
       // Accept formats: +1234567890, (123) 456-7890, 123-456-7890, etc.
       enforce(model.phone).matches(/^[+]?[\d\s()-]{10,}$/);
     });
@@ -99,7 +99,7 @@ export const wizardStep2Suite: NgxVestSuite<WizardStep2Model> = create(
 
     // Conditional: Newsletter frequency only required when subscribed
     omitWhen(!model.subscribeNewsletter, () => {
-      test('newsletterFrequency', 'Please select newsletter frequency', () => {
+      test('newsletterFrequency', 'Newsletter frequency is required', () => {
         enforce(model.newsletterFrequency).isNotBlank();
       });
     });
@@ -112,11 +112,11 @@ export const wizardStep2Suite: NgxVestSuite<WizardStep2Model> = create(
  */
 export const wizardStep3Suite: NgxVestSuite<WizardStep3Model> = create(
   (model: WizardStep3Model) => {
-    test('acceptTerms', 'You must accept the terms of service', () => {
+    test('acceptTerms', 'Accept the terms of service to continue', () => {
       enforce(model.acceptTerms).isTruthy();
     });
 
-    test('acceptPrivacy', 'You must accept the privacy policy', () => {
+    test('acceptPrivacy', 'Accept the privacy policy to continue', () => {
       enforce(model.acceptPrivacy).isTruthy();
     });
 

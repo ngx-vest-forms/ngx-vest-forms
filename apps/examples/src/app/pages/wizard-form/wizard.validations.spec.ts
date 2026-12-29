@@ -1,8 +1,8 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { wizardStep1Suite, wizardStep2Suite } from './wizard.validations';
 
-const INVALID_EMAIL = 'Please enter a valid email address';
-const INVALID_PHONE = 'Please enter a valid phone number';
+const INVALID_EMAIL = 'Enter a valid email address';
+const INVALID_PHONE = 'Enter a valid phone number';
 
 describe('Wizard validations', () => {
   // Vest 6 suites are stateful; reset so each case starts clean.

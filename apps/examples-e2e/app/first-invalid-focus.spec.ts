@@ -9,12 +9,12 @@ import { expect, test } from '../fixtures';
 const cases = [
   {
     route: '/validation-config-demo',
-    submit: /submit form/i,
+    submit: /save details/i,
     field: 'password',
   },
   {
     route: '/date-range-adapter',
-    submit: /submit form/i,
+    submit: /save travel dates/i,
     field: 'departureDate',
   },
 ];

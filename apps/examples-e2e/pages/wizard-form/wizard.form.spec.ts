@@ -49,8 +49,12 @@ test.describe('Wizard Form - Multi-Form Validation', () => {
         await nextButton.click();
 
         // Primary required fields should show errors
-        // Note: confirmEmail/confirmPassword use omitWhen(!email/!password)
-        // so they only validate when primary field has a value
+        // Note: confirmEmail uses omitWhen(!email), so it only validates once
+        // email has a value. Confirm password is required from the start.
+        await expectFieldHasError(
+          page.getByLabel('Confirm Password'),
+          /confirm password is required/i
+        );
         await expectFieldHasError(
           page.getByLabel(/email address/i),
           /required/i
@@ -179,7 +183,7 @@ test.describe('Wizard Form - Multi-Form Validation', () => {
         await frequencyField.blur();
         await expectFieldHasError(
           frequencyField,
-          /please select newsletter frequency/i
+          /newsletter frequency is required/i
         );
       });
 
@@ -242,26 +246,34 @@ test.describe('Wizard Form - Multi-Form Validation', () => {
         await expect(termsCheckbox).not.toBeChecked();
         await expect(privacyCheckbox).not.toBeChecked();
 
-        // Submit All button is always enabled (not disabled based on validity)
+        // Complete registration button is always enabled (not disabled based on validity)
         // This is a11y best practice: users can click to see validation errors
-        const submitButton = page.getByRole('button', { name: /submit all/i });
+        const submitButton = page.getByRole('button', {
+          name: /complete registration/i,
+        });
         await expect(submitButton).toBeEnabled();
       });
 
-      await test.step('Click Submit All shows validation errors for unchecked fields', async () => {
-        const submitButton = page.getByRole('button', { name: /submit all/i });
+      await test.step('Click Complete registration shows validation errors for unchecked fields', async () => {
+        const submitButton = page.getByRole('button', {
+          name: /complete registration/i,
+        });
         await submitButton.click();
 
         await expect(
-          page.getByText(/please complete all steps/i)
+          page.getByText(/^complete all steps before submitting/i)
         ).toBeVisible();
 
         // Field-level validation errors should also appear (fields are now touched)
         await expect(
-          page.locator('form').getByText(/you must accept the terms/i)
+          page
+            .locator('form')
+            .getByText(/accept the terms of service to continue/i)
         ).toBeVisible();
         await expect(
-          page.locator('form').getByText(/you must accept the privacy policy/i)
+          page
+            .locator('form')
+            .getByText(/accept the privacy policy to continue/i)
         ).toBeVisible();
       });
 
@@ -277,14 +289,20 @@ test.describe('Wizard Form - Multi-Form Validation', () => {
 
         // Validation errors should be gone
         await expect(
-          page.locator('form').getByText(/you must accept the terms/i)
+          page
+            .locator('form')
+            .getByText(/accept the terms of service to continue/i)
         ).not.toBeVisible();
         await expect(
-          page.locator('form').getByText(/you must accept the privacy policy/i)
+          page
+            .locator('form')
+            .getByText(/accept the privacy policy to continue/i)
         ).not.toBeVisible();
 
-        // Submit All button remains enabled
-        const submitButton = page.getByRole('button', { name: /submit all/i });
+        // Complete registration button remains enabled
+        const submitButton = page.getByRole('button', {
+          name: /complete registration/i,
+        });
         await expect(submitButton).toBeEnabled();
       });
     });
@@ -310,7 +328,7 @@ test.describe('Wizard Form - Multi-Form Validation', () => {
   });
 
   test.describe('Final Submit - All Forms Validation', () => {
-    test('CRITICAL: Submit All triggers validation on ALL forms', async ({
+    test('CRITICAL: Complete registration triggers validation on ALL forms', async ({
       page,
     }) => {
       await test.step('Complete step 1 and step 2 fully, leave step 3 incomplete', async () => {
@@ -329,8 +347,10 @@ test.describe('Wizard Form - Multi-Form Validation', () => {
         await page.getByLabel(/accept.*terms/i).check();
         // Leave privacy unchecked
 
-        // Submit All button is enabled (a11y: never disable based on validity)
-        const submitButton = page.getByRole('button', { name: /submit all/i });
+        // Complete registration button is enabled (a11y: never disable based on validity)
+        const submitButton = page.getByRole('button', {
+          name: /complete registration/i,
+        });
         await expect(submitButton).toBeEnabled();
 
         // Click submit to trigger validation
@@ -338,17 +358,19 @@ test.describe('Wizard Form - Multi-Form Validation', () => {
 
         // Should show error about incomplete steps
         await expect(
-          page.getByText(/please complete all steps/i)
+          page.getByText(/^complete all steps before submitting/i)
         ).toBeVisible();
 
         // Field-level validation error should appear for unchecked privacy checkbox
         await expect(
-          page.locator('form').getByText(/you must accept the privacy policy/i)
+          page
+            .locator('form')
+            .getByText(/accept the privacy policy to continue/i)
         ).toBeVisible();
       });
     });
 
-    test('CRITICAL: Submit All with invalid step 1 navigates to step 1', async ({
+    test('CRITICAL: Complete registration with invalid step 1 navigates to step 1', async ({
       page,
     }) => {
       await test.step('Complete all steps, then break step 1, and submit', async () => {
@@ -412,7 +434,7 @@ test.describe('Wizard Form - Multi-Form Validation', () => {
         await expect(
           page
             .locator('form')
-            .getByText(/email addresses must match/i)
+            .getByText(/email addresses do not match/i)
             .first()
         ).toBeVisible();
 
@@ -450,7 +472,7 @@ test.describe('Wizard Form - Multi-Form Validation', () => {
         await page.getByLabel(/accept.*terms/i).check();
         await page.getByLabel(/accept.*privacy/i).check();
 
-        // Submit All
+        // Complete registration
         await clickSubmitAll(page);
 
         // Should show success message
@@ -459,7 +481,7 @@ test.describe('Wizard Form - Multi-Form Validation', () => {
         });
         await expect(successHeading).toBeVisible({ timeout: 3000 }); // Wait for API simulation
 
-        // "Submit All" is gone; focus on the heading announces the result.
+        // "Complete registration" is gone; focus on the heading announces the result.
         await expect(successHeading).toBeFocused();
 
         // Every step was validated and submitted, so the sidebar must not

@@ -264,7 +264,7 @@ export class WizardFormPageComponent {
 
     if (!(step1IsValid && step2IsValid && step3IsValid)) {
       this.submitError.set(
-        'Please complete all steps before submitting. Check each step for errors.'
+        'Complete all steps before submitting. Check each step for errors.'
       );
 
       if (!step1IsValid) {

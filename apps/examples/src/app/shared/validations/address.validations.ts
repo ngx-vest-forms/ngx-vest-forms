@@ -13,7 +13,7 @@ export function addressValidations(
   test(`${field}.city`, 'City is required', () => {
     enforce(model?.city).isNotBlank();
   });
-  test(`${field}.zipcode`, 'Zipcode is required', () => {
+  test(`${field}.zipcode`, 'Postal code is required', () => {
     enforce(model?.zipcode).isNotBlank();
   });
   test(`${field}.number`, 'Number is required', () => {

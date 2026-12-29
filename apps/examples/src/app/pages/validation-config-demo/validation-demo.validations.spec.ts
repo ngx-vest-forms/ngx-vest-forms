@@ -39,8 +39,18 @@ describe('Validation Demo Validations', () => {
       expect(result.hasWarnings('password')).toBe(false);
     });
 
-    it('does not ask for confirmation before a password exists', () => {
+    it('requires a confirmation even before a password exists', () => {
       const result = validationDemoSuite.only('confirmPassword').run({});
+
+      expect(result.getErrors('confirmPassword')).toEqual([
+        'Confirm password is required',
+      ]);
+    });
+
+    it('does not compare the passwords while one of them is empty', () => {
+      const result = validationDemoSuite
+        .only('confirmPassword')
+        .run({ confirmPassword: 'typed-first' });
 
       expect(result.hasErrors('confirmPassword')).toBe(false);
     });
@@ -51,7 +61,7 @@ describe('Validation Demo Validations', () => {
         .run({ password: 'longenough1' });
 
       expect(result.getErrors('confirmPassword')).toContain(
-        'Please confirm your password'
+        'Confirm password is required'
       );
     });
 
@@ -61,7 +71,7 @@ describe('Validation Demo Validations', () => {
         .run({ password: 'longenough1', confirmPassword: 'different' });
 
       expect(result.getErrors('confirmPassword')).toContain(
-        'Passwords must match'
+        'Passwords do not match'
       );
     });
 
@@ -91,7 +101,7 @@ describe('Validation Demo Validations', () => {
         .run({ quantityJustification: 'Event' });
 
       expect(result.getErrors('quantity')).toContain(
-        'Quantity is required when justification is provided'
+        'Quantity is required when a justification is provided'
       );
     });
 

@@ -43,7 +43,7 @@ describe('Zod Schema Demo Validations', () => {
       const result = zodSchemaDemoSuite.run({ ...validModel, email: 'ada@' });
 
       expect(result.getErrors('email')).toEqual([
-        'Must be a valid email address',
+        'Enter a valid email address',
       ]);
     });
   });
@@ -64,18 +64,18 @@ describe('Zod Schema Demo Validations', () => {
     it('rejects an age under 18', () => {
       const result = zodSchemaDemoSuite.run({ ...validModel, age: 17 });
 
-      expect(result.getErrors('age')).toEqual(['Must be at least 18']);
+      expect(result.getErrors('age')).toEqual(['Age must be at least 18']);
     });
 
     it('rejects an age over 120', () => {
       const result = zodSchemaDemoSuite.run({ ...validModel, age: 121 });
 
-      expect(result.getErrors('age')).toEqual(['Must be at most 120']);
+      expect(result.getErrors('age')).toEqual(['Age must be at most 120']);
     });
   });
 
   describe('nested address', () => {
-    it('requires street, city and ZIP code on their dotted paths', () => {
+    it('requires street, city and postal code on their dotted paths', () => {
       const result = zodSchemaDemoSuite.run({ ...validModel, address: {} });
 
       expect(result.getErrors('address.street')).toContain(
@@ -83,7 +83,7 @@ describe('Zod Schema Demo Validations', () => {
       );
       expect(result.getErrors('address.city')).toContain('City is required');
       expect(result.getErrors('address.zipCode')).toContain(
-        'ZIP code is required'
+        'Postal code is required'
       );
     });
 
@@ -98,7 +98,7 @@ describe('Zod Schema Demo Validations', () => {
     });
 
     it.each(['123', '1234567', 'abcde'])(
-      'rejects the ZIP code %j',
+      'rejects the postal code %j',
       (zipCode) => {
         const result = zodSchemaDemoSuite.run({
           ...validModel,
@@ -106,12 +106,12 @@ describe('Zod Schema Demo Validations', () => {
         });
 
         expect(result.getErrors('address.zipCode')).toContain(
-          'ZIP code must be 4-6 digits'
+          'Postal code must be 4 to 6 digits'
         );
       }
     );
 
-    it.each(['1234', '123456'])('accepts the ZIP code %j', (zipCode) => {
+    it.each(['1234', '123456'])('accepts the postal code %j', (zipCode) => {
       const result = zodSchemaDemoSuite.run({
         ...validModel,
         address: { ...validModel.address, zipCode },

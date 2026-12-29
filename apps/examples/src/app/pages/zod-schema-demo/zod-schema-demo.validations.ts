@@ -29,7 +29,7 @@ export const zodSchemaDemoSuite: NgxVestSuite<ZodSchemaDemoModel> = create(
       enforce(model.email).isNotBlank();
     });
 
-    test('email', 'Must be a valid email address', () => {
+    test('email', 'Enter a valid email address', () => {
       enforce(model.email ?? '').matches(EMAIL_PATTERN);
     });
 
@@ -38,11 +38,11 @@ export const zodSchemaDemoSuite: NgxVestSuite<ZodSchemaDemoModel> = create(
       enforce(model.age).isTruthy();
     });
 
-    test('age', 'Must be at least 18', () => {
+    test('age', 'Age must be at least 18', () => {
       enforce(model.age).greaterThanOrEquals(18);
     });
 
-    test('age', 'Must be at most 120', () => {
+    test('age', 'Age must be at most 120', () => {
       enforce(model.age).lessThanOrEquals(120);
     });
 
@@ -55,11 +55,11 @@ export const zodSchemaDemoSuite: NgxVestSuite<ZodSchemaDemoModel> = create(
       enforce(model.address?.city).isNotBlank();
     });
 
-    test('address.zipCode', 'ZIP code is required', () => {
+    test('address.zipCode', 'Postal code is required', () => {
       enforce(model.address?.zipCode).isNotBlank();
     });
 
-    test('address.zipCode', 'ZIP code must be 4-6 digits', () => {
+    test('address.zipCode', 'Postal code must be 4 to 6 digits', () => {
       enforce(model.address?.zipCode).matches(/^\d{4,6}$/);
     });
   }

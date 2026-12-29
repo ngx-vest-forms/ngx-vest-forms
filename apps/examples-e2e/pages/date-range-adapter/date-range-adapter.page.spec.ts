@@ -44,7 +44,7 @@ test('confirms a valid submit', async ({ page }) => {
   await page.goto('/date-range-adapter');
   await page.getByLabel('Departure Date').fill('2030-01-01');
   await page.getByLabel('Return Date').fill('2030-01-10');
-  await page.getByRole('button', { name: 'Submit Form' }).click();
+  await page.getByRole('button', { name: 'Save travel dates' }).click();
 
   await expect(
     page.getByRole('status').filter({ hasText: 'Form submitted' })

@@ -25,7 +25,7 @@ export const conditionalStructureSuite: NgxVestSuite<ConditionalStructureModel> 
       });
 
       omitWhen(!model.deliveryEmail, () => {
-        test('deliveryEmail', 'Enter a valid delivery email', () => {
+        test('deliveryEmail', 'Enter a valid email address', () => {
           enforce(model.deliveryEmail ?? '').matches(EMAIL_PATTERN);
         });
       });

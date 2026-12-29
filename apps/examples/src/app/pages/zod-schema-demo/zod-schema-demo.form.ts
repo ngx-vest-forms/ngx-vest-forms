@@ -25,6 +25,7 @@ export class ZodSchemaDemoFormBody {
 
   readonly formValueChange = output<ZodSchemaDemoModel>();
   readonly submitted = output<NgxSubmitSettledEvent<ZodSchemaDemoModel>>();
+  readonly resetRequested = output();
 
   private readonly vestForm = viewChild('vestForm', {
     read: FormDirective<ZodSchemaDemoModel>,
@@ -36,5 +37,13 @@ export class ZodSchemaDemoFormBody {
     event: NgxSubmitSettledEvent<ZodSchemaDemoModel>
   ): void {
     this.submitted.emit(event);
+  }
+
+  protected onReset(): void {
+    this.resetRequested.emit();
+  }
+
+  resetFormState(value: ZodSchemaDemoModel): void {
+    this.vestForm()?.resetForm(value);
   }
 }

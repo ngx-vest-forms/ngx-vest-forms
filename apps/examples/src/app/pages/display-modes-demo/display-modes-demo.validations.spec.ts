@@ -24,7 +24,7 @@ describe('Display Modes Demo Validations', () => {
     '%s is a required field that blocks the form',
     (field) => {
       const empty = displayModesDemoSuite.only(field).run({});
-      expect(empty.getErrors(field)).toEqual(['This field is required']);
+      expect(empty.getErrors(field)).toEqual(['Username is required']);
       expect(empty.isValid()).toBe(false);
 
       displayModesDemoSuite.reset();
@@ -68,7 +68,7 @@ describe('Display Modes Demo Validations', () => {
   it('leaves other fields untested in a focused run', () => {
     const result = displayModesDemoSuite.only('alwaysError').run({});
 
-    expect(result.getErrors('alwaysError')).toEqual(['This field is required']);
+    expect(result.getErrors('alwaysError')).toEqual(['Username is required']);
     expect(result.isTested('dirtyError')).toBe(false);
     expect(result.hasErrors('dirtyError')).toBe(false);
   });

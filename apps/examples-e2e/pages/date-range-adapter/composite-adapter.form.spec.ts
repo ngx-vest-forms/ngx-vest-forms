@@ -110,7 +110,7 @@ test.describe('Composite Adapter - Form Behavior', () => {
   });
 
   test('should toggle aria-invalid on adapter inputs', async ({ page }) => {
-    await page.getByRole('button', { name: /submit/i }).click();
+    await page.getByRole('button', { name: /save travel dates/i }).click();
     await waitForValidationToSettle(page);
 
     const departure = page.getByLabel(/departure date/i);
@@ -145,7 +145,7 @@ test.describe('Composite Adapter - Form Behavior', () => {
   test('should use aria-describedby linking inputs to error region', async ({
     page,
   }) => {
-    await page.getByRole('button', { name: /submit/i }).click();
+    await page.getByRole('button', { name: /save travel dates/i }).click();
     await waitForValidationToSettle(page);
 
     const departure = page.getByLabel(/departure date/i);
@@ -159,7 +159,7 @@ test.describe('Composite Adapter - Form Behavior', () => {
     page,
   }) => {
     // Submit to show errors
-    await page.getByRole('button', { name: /submit/i }).click();
+    await page.getByRole('button', { name: /save travel dates/i }).click();
     await waitForValidationToSettle(page);
 
     const departure = page.getByLabel(/departure date/i);

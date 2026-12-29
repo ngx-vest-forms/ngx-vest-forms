@@ -50,12 +50,12 @@ describe('Validation Config demo page: submit feedback', () => {
 
     await fillValid();
     expect(status()).toBeUndefined();
-    await click('Submit Form');
+    await click('Save details');
     await vi.waitFor(() => {
       expect(status()).toBeDefined();
     });
 
-    await click('Reset Form');
+    await click('Reset');
     expect(status()).toBeUndefined();
   });
 
@@ -63,12 +63,12 @@ describe('Validation Config demo page: submit feedback', () => {
     const { click, fillValid, status } = await setup();
 
     await fillValid();
-    await click('Submit Form');
+    await click('Save details');
     await vi.waitFor(() => {
       expect(status()?.textContent).toContain('Valid submits: 1.');
     });
 
-    await click('Submit Form');
+    await click('Save details');
     await vi.waitFor(() => {
       expect(status()?.textContent).toContain('Valid submits: 2.');
     });
@@ -78,13 +78,13 @@ describe('Validation Config demo page: submit feedback', () => {
     const { click, fill, fillValid, status } = await setup();
 
     await fillValid();
-    await click('Submit Form');
+    await click('Save details');
     await vi.waitFor(() => {
       expect(status()).toBeDefined();
     });
 
     await fill('endDate', '2026-03-01');
-    await click('Submit Form');
+    await click('Save details');
     await vi.waitFor(() => {
       expect(status()).toBeUndefined();
     });
