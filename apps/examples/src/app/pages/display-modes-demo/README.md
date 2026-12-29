@@ -40,6 +40,7 @@ This page sets the mode on the wrapper. To change the default for every wrapper
 below a component, a route or the whole app, provide a token. The input on a
 wrapper overrides it.
 
+<!-- snippet-check: fragment providers entry of a component, a route or the app config -->
 ```ts
 providers: [
   { provide: NGX_ERROR_DISPLAY_MODE_TOKEN, useValue: 'on-submit' },
