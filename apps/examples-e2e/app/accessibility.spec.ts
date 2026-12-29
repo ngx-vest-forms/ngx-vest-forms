@@ -51,6 +51,54 @@ test.describe('JSON preview', () => {
   });
 });
 
+test.describe('Form State column', () => {
+  test('the keyboard scrolls it and leaves it on a short screen', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 500 });
+    await page.goto('/purchase');
+    await page.getByRole('button', { name: 'Submit Order' }).click();
+
+    const column = page.getByRole('region', { name: 'Live form output' });
+    await expect(column).toHaveAttribute('tabindex', '0');
+
+    await page.getByRole('button', { name: 'Submit Order' }).focus();
+    await page.keyboard.press('Tab');
+    await expect(column).toBeFocused();
+
+    await expect
+      .poll(async () => {
+        for (let presses = 0; presses < 8; presses++) {
+          await page.keyboard.press('ArrowDown');
+        }
+        return column.evaluate(
+          (node) => node.scrollHeight - node.clientHeight - node.scrollTop
+        );
+      })
+      .toBeLessThanOrEqual(1);
+
+    await page.keyboard.press('Tab');
+    await expect(
+      page.getByRole('region', { name: 'Form Value' })
+    ).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(column.locator(':focus')).toHaveCount(0);
+    await expect(column).not.toBeFocused();
+  });
+
+  test('it is no tab stop when everything fits', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto('/starter');
+    await expect(
+      page.getByRole('complementary', { name: 'Form State' })
+    ).toBeVisible();
+
+    await expect(
+      page.getByRole('region', { name: 'Live form output' })
+    ).toHaveCount(0);
+  });
+});
+
 test.describe('Error summary', () => {
   test('its buttons are at least 24px high', async ({ page }) => {
     await page.goto('/submission-patterns');

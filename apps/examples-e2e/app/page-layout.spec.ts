@@ -56,12 +56,15 @@ test.describe('Page layout', () => {
       const { form, formState } = await formAndFormState(page);
       expect(formState.top).toBeGreaterThanOrEqual(form.bottom);
 
-      const overflow = await page.evaluate(
-        () =>
-          document.documentElement.scrollWidth -
-          document.documentElement.clientWidth
-      );
-      expect(overflow).toBe(0);
+      expect(await sidewaysOverflow(page)).toBe(0);
+    });
+
+    test(`${route} reflows on a 320px screen`, async ({ page }) => {
+      await page.setViewportSize({ width: 320, height: 640 });
+      await page.goto(route);
+      await expect(page.locator('form').first()).toBeVisible();
+
+      expect(await sidewaysOverflow(page)).toBe(0);
     });
 
     test(`${route} links to source files that exist`, async ({ page }) => {
@@ -90,6 +93,23 @@ test.describe('Page layout', () => {
       }
     });
   }
+
+  // The open app sidebar appears at 1024px and narrows the page.
+  test('a wider screen never moves Form State back below the form', async ({
+    page,
+  }) => {
+    await page.goto('/purchase');
+    const beside: boolean[] = [];
+    for (const width of [900, 1000, 1023, 1024, 1040, 1100, 1184, 1240, 1280]) {
+      await page.setViewportSize({ width, height: 800 });
+      await expectTextInputsWideEnough(page);
+      const { form, formState } = await formAndFormState(page);
+      beside.push(formState.left >= form.right);
+    }
+
+    expect(beside.at(-1)).toBe(true);
+    expect(beside.lastIndexOf(false)).toBeLessThan(beside.indexOf(true));
+  });
 
   test('Form State stays in view while a long form scrolls', async ({
     page,
@@ -123,6 +143,14 @@ test.describe('Page layout', () => {
     });
   }
 });
+
+function sidewaysOverflow(page: Page): Promise<number> {
+  return page.evaluate(
+    () =>
+      document.documentElement.scrollWidth -
+      document.documentElement.clientWidth
+  );
+}
 
 async function expectFirstFieldInView(page: Page): Promise<void> {
   // Two demos start with a custom control, whose first focusable is a button.
@@ -159,8 +187,7 @@ async function formAndFormState(
 ): Promise<{ form: DOMRect; formState: DOMRect }> {
   const formState = page
     .getByRole('main')
-    .getByRole('complementary')
-    .filter({ has: page.getByRole('heading', { name: 'Form State' }) });
+    .getByRole('complementary', { name: 'Form State' });
   await expect(formState).toBeVisible();
 
   return formState.evaluate((panel) => {

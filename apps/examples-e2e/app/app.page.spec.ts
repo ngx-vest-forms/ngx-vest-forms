@@ -28,6 +28,23 @@ test.describe('App Shell', () => {
     await expect(page).toHaveURL(/\/purchase$/);
   });
 
+  test('the skip link does not leave the heading under the mobile header', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/purchase');
+    const skipLink = page.getByRole('link', { name: 'Skip to main content' });
+    await skipLink.focus();
+    await skipLink.press('Enter');
+
+    await expect(page.getByRole('main')).toBeFocused();
+    const header = await page.getByRole('banner').boundingBox();
+    const heading = await page.getByRole('heading', { level: 1 }).boundingBox();
+    expect(heading?.y).toBeGreaterThanOrEqual(
+      (header?.y ?? 0) + (header?.height ?? Infinity)
+    );
+  });
+
   test('opens each example with its heading, tab title, and Form State panel', async ({
     page,
   }) => {
