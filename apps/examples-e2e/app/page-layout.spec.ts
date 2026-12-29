@@ -116,16 +116,20 @@ test.describe('Page layout', () => {
   }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto('/purchase');
-    const formState = page.getByRole('main').getByRole('heading', {
-      name: 'Form State',
-    });
-    await expect(formState).toBeInViewport();
+    const formState = page
+      .getByRole('main')
+      .getByRole('complementary', { name: 'Form State' });
+    const heading = formState.getByRole('heading', { name: 'Form State' });
+    await expect(heading).toBeInViewport();
 
-    await page.getByRole('button', { name: 'Submit Order' }).focus();
-
+    await page.getByLabel('City').focus();
     await expect
       .poll(() => page.evaluate(() => window.scrollY))
       .toBeGreaterThan(400);
+    await expect(heading).toBeInViewport({ ratio: 1 });
+
+    // At the end of the form the column leaves with it, heading first.
+    await page.getByRole('button', { name: 'Submit Order' }).focus();
     await expect(formState).toBeInViewport();
   });
 
@@ -169,13 +173,13 @@ async function expectTextInputsWideEnough(page: Page): Promise<void> {
     .getByRole('main')
     .locator('input:not([type=checkbox], [type=radio]), textarea')
     .filter({ visible: true });
+  await expect(inputs.first()).toBeVisible();
   const widths = await inputs.evaluateAll((elements) =>
     elements.map((element) => ({
       field: element.id || element.getAttribute('name'),
       width: element.getBoundingClientRect().width,
     }))
   );
-  expect(widths).not.toHaveLength(0);
   expect(
     widths.filter(({ width }) => width < MIN_TEXT_INPUT_WIDTH)
   ).toHaveLength(0);

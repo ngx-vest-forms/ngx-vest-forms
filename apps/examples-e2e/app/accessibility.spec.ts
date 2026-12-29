@@ -58,6 +58,8 @@ test.describe('Form State column', () => {
     await page.setViewportSize({ width: 1280, height: 500 });
     await page.goto('/purchase');
     await page.getByRole('button', { name: 'Submit Order' }).click();
+    // The async User ID check settles first; then the form focuses this field.
+    await expect(page.getByLabel('Product')).toBeFocused();
 
     const column = page.getByRole('region', { name: 'Live form output' });
     await expect(column).toHaveAttribute('tabindex', '0');
