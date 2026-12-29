@@ -165,7 +165,7 @@ export class WizardFormPageComponent {
    * because it focuses the first invalid field instead.
    */
   private showStep(step: WizardStep): void {
-    if (step === this.currentStep()) return;
+    if (this.isSubmitting() || step === this.currentStep()) return;
     this.currentStep.set(step);
     this.focusCardHeading();
   }
@@ -239,6 +239,18 @@ export class WizardFormPageComponent {
   }
 
   protected async submitAll(): Promise<void> {
+    if (this.isSubmitting()) return;
+    // Locks the steps and Reset until the result is known, so a late result
+    // cannot replace a step the user moved to or a wizard the user cleared.
+    this.isSubmitting.set(true);
+    try {
+      await this.checkAndSubmit();
+    } finally {
+      this.isSubmitting.set(false);
+    }
+  }
+
+  private async checkAndSubmit(): Promise<void> {
     this.currentForm()?.markAllAsTouched();
 
     await this.waitForNextRender();
@@ -277,7 +289,6 @@ export class WizardFormPageComponent {
     }
 
     this.submitError.set(null);
-    this.isSubmitting.set(true);
 
     try {
       const completeData = {
@@ -293,8 +304,6 @@ export class WizardFormPageComponent {
       this.submitError.set(
         error instanceof Error ? error.message : 'Submission failed'
       );
-    } finally {
-      this.isSubmitting.set(false);
     }
   }
 
@@ -315,6 +324,7 @@ export class WizardFormPageComponent {
 
   /** Returns the whole wizard to its first load, for Reset and for a new registration. */
   protected resetWizard(): void {
+    if (this.isSubmitting()) return;
     const step1Form = this.currentStep() === 1 ? this.currentForm() : undefined;
     this.step1Data.set({});
     this.step2Data.set({ subscribeNewsletter: false });

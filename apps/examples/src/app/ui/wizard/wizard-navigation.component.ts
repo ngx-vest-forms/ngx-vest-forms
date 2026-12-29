@@ -22,6 +22,7 @@ import { Component, input, output } from '@angular/core';
         <button
           type="button"
           class="btn btn-secondary gap-2"
+          [disabled]="isSubmitting()"
           (click)="previous.emit()"
         >
           <svg
@@ -44,7 +45,7 @@ import { Component, input, output } from '@angular/core';
 
       <button
         type="button"
-        class="btn btn-secondary ml-auto disabled:cursor-not-allowed disabled:opacity-50"
+        class="btn btn-secondary ml-auto"
         [disabled]="isSubmitting()"
         (click)="resetRequested.emit()"
       >

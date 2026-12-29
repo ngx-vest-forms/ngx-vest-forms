@@ -513,7 +513,15 @@ test.describe('Wizard Form - Multi-Form Validation', () => {
         level: 2,
       });
       const email = page.getByLabel(/email address/i);
+      const newsletter = page.getByLabel('Subscribe to Newsletter');
+      const frequency = page.getByLabel('Newsletter Frequency');
       const invalidFields = page.locator('form [aria-invalid="true"]');
+      // One row per step; the overall badge has its own labels.
+      const wizardState = page
+        .locator('ngx-card')
+        .filter({ has: page.getByRole('heading', { name: 'Wizard State' }) });
+      const validSteps = wizardState.getByLabel('Valid', { exact: true });
+      const invalidSteps = wizardState.getByLabel('Invalid', { exact: true });
 
       await test.step('On step 1, after a failed submit', async () => {
         await fillAndBlur(email, 'john@example.com');
@@ -528,34 +536,108 @@ test.describe('Wizard Form - Multi-Form Validation', () => {
         await expect(reset).toBeFocused();
       });
 
-      await test.step('On step 3, with every step filled in', async () => {
+      await test.step('On step 2, with a newsletter frequency', async () => {
         await fillValidStep1(page);
         await goToProfileStep(page);
+        await newsletter.check();
+        await fillValidStep2(page);
+        await frequency.selectOption('weekly');
+        await expect(validSteps).toHaveCount(2);
+
+        await reset.click();
+
+        await expect(step1Heading).toBeFocused();
+        await expect(email).toHaveValue('');
+        await expect(invalidSteps).toHaveCount(3);
+      });
+
+      await test.step('Step 2 starts empty again', async () => {
+        await fillValidStep1(page);
+        await goToProfileStep(page);
+        await expect(page.getByLabel(/first name/i)).toHaveValue('');
+        await expect(invalidFields).toHaveCount(0);
+        await expect(newsletter).not.toBeChecked();
+        await newsletter.check();
+        await expect(frequency).toHaveValue('');
+        await newsletter.uncheck();
+      });
+
+      await test.step('On step 3, with every step valid', async () => {
         await fillValidStep2(page);
         await clickNext(page);
         await expectWizardStep(page, 3, STEP_HEADINGS[3]);
         await page.getByLabel(/accept.*terms/i).check();
+        await page.getByLabel(/accept.*privacy/i).check();
+        await expect(validSteps).toHaveCount(3);
 
         await reset.click();
 
         await expect(step1Heading).toBeFocused();
         await expect(email).toHaveValue('');
         await expect(invalidFields).toHaveCount(0);
-        await expect(
-          page.getByRole('main').getByLabel('Valid', { exact: true })
-        ).toHaveCount(0);
+        await expect(invalidSteps).toHaveCount(3);
       });
 
-      await test.step('Steps 2 and 3 start empty again', async () => {
+      await test.step('Step 3 starts empty again', async () => {
         await fillValidStep1(page);
         await goToProfileStep(page);
-        await expect(page.getByLabel(/first name/i)).toHaveValue('');
-        await expect(invalidFields).toHaveCount(0);
-
         await fillValidStep2(page);
         await clickNext(page);
         await expect(page.getByLabel(/accept.*terms/i)).not.toBeChecked();
+        await expect(page.getByLabel(/accept.*privacy/i)).not.toBeChecked();
+        await expect(validSteps).toHaveCount(2);
       });
+    });
+
+    test('Previous, Edit and Reset do nothing during the final submit', async ({
+      page,
+    }) => {
+      await fillValidStep1(page);
+      await goToProfileStep(page);
+      await fillValidStep2(page);
+      await clickNext(page);
+      await expectWizardStep(page, 3, STEP_HEADINGS[3]);
+      await page.getByLabel(/accept.*terms/i).check();
+      await page.getByLabel(/accept.*privacy/i).check();
+      const locked = [
+        page.getByRole('button', { name: 'Previous' }),
+        page.getByRole('button', { name: 'Edit Account Details' }),
+        page.getByRole('button', { name: 'Edit Profile Details' }),
+        page.getByRole('button', { name: 'Reset', exact: true }),
+      ];
+
+      // All clicks in one tick, so the buttons are not disabled yet.
+      await page.locator('form').evaluate((form) => {
+        const buttons = [...form.querySelectorAll('button')];
+        const click = (label: string): void => {
+          const button = buttons.find((candidate) =>
+            candidate.textContent.includes(label)
+          );
+          if (!button) throw new Error(`No ${label} button.`);
+          button.click();
+        };
+        for (const label of [
+          'Complete registration',
+          'Previous',
+          'Edit',
+          'Reset',
+        ]) {
+          click(label);
+        }
+      });
+
+      await expect(page.getByRole('button', { name: 'Saving' })).toBeVisible();
+      for (const button of locked) {
+        await expect(button).toBeDisabled();
+      }
+      await expect(
+        page.getByRole('heading', { name: STEP_HEADINGS[3] })
+      ).toBeVisible();
+      await expect(page.getByLabel(/accept.*terms/i)).toBeChecked();
+
+      await expect(
+        page.getByRole('heading', { name: /registration complete/i })
+      ).toBeFocused();
     });
 
     test('CRITICAL: markAllAsTouched shows errors on all untouched fields', async ({
