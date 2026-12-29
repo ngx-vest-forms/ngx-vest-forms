@@ -4,45 +4,15 @@ import type { DisplayModesDemoModel } from './display-modes-demo.model';
 
 export const displayModesDemoSuite: NgxVestSuite<DisplayModesDemoModel> =
   create((model: DisplayModesDemoModel) => {
-    // Error validations
-    test('tokenDefaultError', 'Username is required', () => {
-      enforce(model.tokenDefaultError).isNotBlank();
-    });
-
-    test('alwaysError', 'Username is required', () => {
-      enforce(model.alwaysError).isNotBlank();
-    });
-
-    test('dirtyError', 'Username is required', () => {
-      enforce(model.dirtyError).isNotBlank();
-    });
-
-    test('submitError', 'Username is required', () => {
-      enforce(model.submitError).isNotBlank();
-    });
-
-    // Warning validations
-    test(
-      'tokenDefaultWarning',
-      'Username should be at least 5 characters',
-      () => {
-        warn();
-        enforce(model.tokenDefaultWarning).longerThanOrEquals(5);
-      }
-    );
-
-    test('alwaysWarning', 'Username should be at least 5 characters', () => {
+    // The warning comes first: Vest skips the later tests of a field that has
+    // an error, and an empty field must warn too. Otherwise no warning mode
+    // could show anything before the user types.
+    test('username', 'Username should be at least 5 characters', () => {
       warn();
-      enforce(model.alwaysWarning).longerThanOrEquals(5);
+      enforce(model.username).longerThanOrEquals(5);
     });
 
-    test('dirtyWarning', 'Username should be at least 5 characters', () => {
-      warn();
-      enforce(model.dirtyWarning).longerThanOrEquals(5);
-    });
-
-    test('touchWarning', 'Username should be at least 5 characters', () => {
-      warn();
-      enforce(model.touchWarning).longerThanOrEquals(5);
+    test('username', 'Username is required', () => {
+      enforce(model.username).isNotBlank();
     });
   });

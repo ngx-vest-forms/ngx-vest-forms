@@ -1,13 +1,71 @@
 <ngx-example-layout [content]="exampleContent">
+  <div exampleControls class="mb-6">
+    <div class="grid gap-x-6 gap-y-3 sm:grid-cols-2">
+      <div>
+        <label for="errorMode" class="label-text">Error display mode</label>
+        <select
+          id="errorMode"
+          #errorModeSelect
+          class="input-field"
+          aria-describedby="errorMode-description displayMode-help"
+          [value]="errorMode()"
+          (change)="onErrorModeChange(errorModeSelect.value)"
+        >
+          @for (mode of errorModes; track mode) {
+            <option [value]="mode">{{ mode }}</option>
+          }
+        </select>
+        <p
+          id="errorMode-description"
+          class="field-hint min-h-10"
+          aria-live="polite"
+        >
+          {{ errorModeDescriptions[errorMode()] }}
+        </p>
+      </div>
+
+      <div>
+        <label for="warningMode" class="label-text">Warning display mode</label>
+        <select
+          id="warningMode"
+          #warningModeSelect
+          class="input-field"
+          aria-describedby="warningMode-description displayMode-help warningMode-note"
+          [value]="warningMode()"
+          (change)="onWarningModeChange(warningModeSelect.value)"
+        >
+          @for (mode of warningModes; track mode) {
+            <option [value]="mode">{{ mode }}</option>
+          }
+        </select>
+        <p
+          id="warningMode-description"
+          class="field-hint min-h-10"
+          aria-live="polite"
+        >
+          {{ warningModeDescriptions[warningMode()] }}
+        </p>
+      </div>
+    </div>
+    <p id="displayMode-help" class="field-hint">
+      Changing a mode resets the form.
+    </p>
+    <p id="warningMode-note" class="field-hint">
+      The form validates the field when it loads. That is why
+      <code>on-validated-or-touch</code> and <code>always</code> show the
+      warning at the same moment here.
+    </p>
+  </div>
+
   @switch (outcome()) {
     @case ('success') {
       <ngx-alert-panel tone="success" title="Form submitted">
-        <p>All fields passed validation.</p>
+        <p>The username passed validation.</p>
       </ngx-alert-panel>
     }
     @case ('invalid') {
       <ngx-alert-panel tone="error" title="Form not submitted">
-        <p>Fix the highlighted fields and submit again.</p>
+        <p>Enter a username and submit again.</p>
       </ngx-alert-panel>
     }
   }
@@ -16,6 +74,8 @@
     #formBody
     [formValue]="formValue()"
     [suite]="suite"
+    [errorMode]="errorMode()"
+    [warningMode]="warningMode()"
     (formValueChange)="onFormValueChange($event)"
     (submitted)="onSubmit($event)"
     (resetRequested)="reset()"

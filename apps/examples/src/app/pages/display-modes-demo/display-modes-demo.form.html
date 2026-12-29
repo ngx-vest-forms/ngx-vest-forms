@@ -1,231 +1,53 @@
-<ngx-card
-  title="Display Mode Examples"
-  subtitle="Compare immediate and interaction-based error/warning timing."
->
+<ngx-card>
   <form
     #vestForm="ngxVestForm"
     ngxVestForm
     [suite]="suite()"
     [formValue]="formValue()"
     (formValueChange)="formValueChange.emit($event)"
-    (submitSettled)="onSubmitSettled($event)"
-    class="space-y-8"
+    (submitSettled)="submitted.emit($event)"
+    class="space-y-6"
   >
-    <ngx-form-section
-      title="Token default: errorDisplayMode='on-submit'"
-      description="This wrapper does not set errorDisplayMode itself — the page-level NGX_ERROR_DISPLAY_MODE_TOKEN provides the default."
+    <ngx-control-wrapper
+      [errorDisplayMode]="errorMode()"
+      [warningDisplayMode]="warningMode()"
+      ariaRequired
     >
-      <ngx-control-wrapper ariaRequired>
-        <label for="tokenDefaultError" class="label-text label-required"
-          >Username (Token Default Error)</label
-        >
-        <p
-          id="tokenDefaultError-hint"
-          class="mb-2 text-sm text-gray-600 dark:text-gray-300"
-        >
-          Leave it empty, then use the programmatic submit button below the
-          form.
-        </p>
-        <input
-          id="tokenDefaultError"
-          name="tokenDefaultError"
-          [ngModel]="formValue().tokenDefaultError"
-          aria-describedby="tokenDefaultError-hint"
-          class="input-field"
-        />
-      </ngx-control-wrapper>
-    </ngx-form-section>
-
-    <ngx-form-section
-      title="Token default: warningDisplayMode='on-touch'"
-      description="This wrapper relies on the page-level NGX_WARNING_DISPLAY_MODE_TOKEN, then the explicit examples below override it per field."
-    >
-      <ngx-control-wrapper>
-        <label for="tokenDefaultWarning" class="label-text"
-          >Username (Token Default Warning)</label
-        >
-        <p
-          id="tokenDefaultWarning-hint"
-          class="mb-2 text-sm text-gray-600 dark:text-gray-300"
-        >
-          Type fewer than 5 characters, then leave the field.
-        </p>
-        <input
-          id="tokenDefaultWarning"
-          name="tokenDefaultWarning"
-          [ngModel]="formValue().tokenDefaultWarning"
-          aria-describedby="tokenDefaultWarning-hint"
-          class="input-field"
-        />
-      </ngx-control-wrapper>
-    </ngx-form-section>
-
-    <ngx-form-section
-      title="Error Display Mode: 'always'"
-      description="Errors appear immediately, even on pristine fields."
-    >
-      <ngx-control-wrapper errorDisplayMode="always" ariaRequired>
-        <label for="alwaysError" class="label-text label-required"
-          >Username (Always Mode)</label
-        >
-        <p
-          id="alwaysError-hint"
-          class="mb-2 text-sm text-gray-600 dark:text-gray-300"
-        >
-          The error shows before you type; type anything to clear it.
-        </p>
-        <input
-          id="alwaysError"
-          name="alwaysError"
-          [ngModel]="formValue().alwaysError"
-          aria-describedby="alwaysError-hint"
-          class="input-field"
-        />
-      </ngx-control-wrapper>
-    </ngx-form-section>
-
-    <ngx-form-section
-      title="Error Display Mode: 'on-dirty'"
-      description="Errors appear as soon as you type."
-    >
-      <ngx-control-wrapper errorDisplayMode="on-dirty" ariaRequired>
-        <label for="dirtyError" class="label-text label-required"
-          >Username (On-Dirty Mode)</label
-        >
-        <p
-          id="dirtyError-hint"
-          class="mb-2 text-sm text-gray-600 dark:text-gray-300"
-        >
-          Type a character, then delete it.
-        </p>
-        <input
-          id="dirtyError"
-          name="dirtyError"
-          [ngModel]="formValue().dirtyError"
-          aria-describedby="dirtyError-hint"
-          class="input-field"
-        />
-      </ngx-control-wrapper>
-    </ngx-form-section>
-
-    <ngx-form-section
-      title="Error Display Mode: 'on-submit'"
-      description="This field stays quiet until the parent container submits the form programmatically."
-    >
-      <ngx-control-wrapper errorDisplayMode="on-submit" ariaRequired>
-        <label for="submitError" class="label-text label-required"
-          >Username (On-Submit Mode)</label
-        >
-        <input
-          id="submitError"
-          name="submitError"
-          [ngModel]="formValue().submitError"
-          aria-describedby="submit-error-help"
-          class="input-field"
-        />
-      </ngx-control-wrapper>
-      <p
-        id="submit-error-help"
-        class="mt-3 text-sm text-gray-600 dark:text-gray-300"
-      >
-        Use the external button below to simulate a parent component calling
-        <code>requestSubmit()</code> on the form, which dispatches a real submit
-        event through the form's submit pipeline.
+      <label for="username" class="label-text label-required">Username</label>
+      <input
+        id="username"
+        name="username"
+        [ngModel]="formValue().username"
+        aria-describedby="username-hint"
+        autocomplete="off"
+        class="input-field"
+      />
+      <p id="username-hint" class="field-hint">
+        Leave it empty to get the error. Use fewer than 5 characters to get the
+        warning.
       </p>
-    </ngx-form-section>
+    </ngx-control-wrapper>
 
-    <ngx-form-section
-      title="Warning Display Mode: 'always'"
-      description="Warnings appear immediately on pristine fields."
-    >
-      <ngx-control-wrapper warningDisplayMode="always">
-        <label for="alwaysWarning" class="label-text"
-          >Username (Always Warning)</label
-        >
-        <p
-          id="alwaysWarning-hint"
-          class="mb-2 text-sm text-gray-600 dark:text-gray-300"
-        >
-          The warning shows before you type; 5 or more characters clear it.
-        </p>
-        <input
-          id="alwaysWarning"
-          name="alwaysWarning"
-          [ngModel]="formValue().alwaysWarning"
-          aria-describedby="alwaysWarning-hint"
-          class="input-field"
-        />
-      </ngx-control-wrapper>
-    </ngx-form-section>
-
-    <ngx-form-section
-      title="Warning Display Mode: 'on-dirty'"
-      description="Warnings appear as soon as you type."
-    >
-      <ngx-control-wrapper warningDisplayMode="on-dirty">
-        <label for="dirtyWarning" class="label-text"
-          >Username (On-Dirty Warning)</label
-        >
-        <p
-          id="dirtyWarning-hint"
-          class="mb-2 text-sm text-gray-600 dark:text-gray-300"
-        >
-          Type fewer than 5 characters; the warning shows while you type.
-        </p>
-        <input
-          id="dirtyWarning"
-          name="dirtyWarning"
-          [ngModel]="formValue().dirtyWarning"
-          aria-describedby="dirtyWarning-hint"
-          class="input-field"
-        />
-      </ngx-control-wrapper>
-    </ngx-form-section>
-
-    <ngx-form-section
-      title="Warning Display Mode: 'on-touch'"
-      description="Warnings appear after blur (traditional behavior)."
-    >
-      <ngx-control-wrapper warningDisplayMode="on-touch">
-        <label for="touchWarning" class="label-text"
-          >Username (On-Touch Warning)</label
-        >
-        <p
-          id="touchWarning-hint"
-          class="mb-2 text-sm text-gray-600 dark:text-gray-300"
-        >
-          Type fewer than 5 characters, then leave the field.
-        </p>
-        <input
-          id="touchWarning"
-          name="touchWarning"
-          [ngModel]="formValue().touchWarning"
-          aria-describedby="touchWarning-hint"
-          class="input-field"
-        />
-      </ngx-control-wrapper>
-    </ngx-form-section>
-
-    <div class="flex justify-end gap-3 pt-2">
-      <button type="button" class="btn btn-secondary" (click)="onReset()">
+    <div class="flex justify-end gap-3">
+      <button
+        type="button"
+        class="btn btn-secondary"
+        (click)="resetRequested.emit()"
+      >
         Reset
       </button>
-      <button type="submit" class="btn btn-primary">Save usernames</button>
+      <button type="submit" class="btn btn-primary">Save username</button>
     </div>
   </form>
 
-  <div class="mt-4 flex flex-wrap gap-3">
-    <p
-      id="programmatic-submit-help"
-      class="text-sm text-gray-600 dark:text-gray-300"
-    >
-      This mirrors a parent-controlled submit flow where submission is triggered
-      externally/programmatically. The token-default submit field above relies
-      entirely on this provider-driven path.
+  <div class="mt-6 border-t border-gray-200 pt-4 dark:border-gray-700">
+    <p id="programmatic-submit-help" class="field-hint mt-0">
+      A parent component can submit the form too. This button is outside the
+      form and calls <code>requestSubmit()</code> on it.
     </p>
     <button
       type="button"
-      class="btn btn-secondary"
+      class="btn btn-secondary mt-3"
       aria-describedby="programmatic-submit-help"
       (click)="submitProgrammatically()"
     >
