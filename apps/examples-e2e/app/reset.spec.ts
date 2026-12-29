@@ -103,7 +103,11 @@ test('/display-modes-demo Reset restores the initial state', async ({
   await save.click();
   await expect(username).toHaveAttribute('aria-invalid', 'true');
   await expect(outcome).toBeVisible();
+  await expect(username).toBeFocused();
   await reset.click();
+  // The error of an empty field can only show once the new check has finished.
+  await expect(username).toHaveClass(/ng-untouched/);
+  await expect(username).toHaveClass(/ng-invalid/);
   await expect(username).not.toHaveAttribute('aria-invalid', 'true');
   await expect(outcome).toHaveCount(0);
 
