@@ -136,18 +136,37 @@ test.describe('Business Hours Form', () => {
   });
 
   test.describe('ROOT_FORM Array Validation', () => {
-    test('should show ROOT_FORM error when no business hours are added', async ({
+    test('should show the ROOT_FORM error after an empty submit, not on load', async ({
       page,
     }) => {
-      await test.step('Verify empty form shows ROOT_FORM error', async () => {
-        await expect(
-          page
-            .locator('form')
-            .getByText('You should have at least one business hour', {
-              exact: true,
-            })
-        ).toBeVisible();
-      });
+      const status = page.locator('form').getByRole('status');
+      const error = status.getByText(
+        'You should have at least one business hour',
+        { exact: true }
+      );
+
+      // An invalid form proves that the suite has already run.
+      await expect(page.locator('form')).toHaveClass(/ng-invalid/);
+      await expect(error).toHaveCount(0);
+
+      await page.getByRole('button', { name: 'Save hours' }).click();
+      await expect(error).toBeVisible();
+
+      await page.getByRole('button', { name: 'Reset' }).click();
+      await expect(error).toHaveCount(0);
+    });
+
+    test('should confirm a valid submit', async ({ page }) => {
+      await addTimeSlot(page, '0900', '1700');
+      await waitForAddFormReady(getAddFromTime(page), getAddToTime(page));
+      await page.getByRole('button', { name: 'Save hours' }).click();
+
+      await expect(
+        page
+          .locator('form')
+          .getByRole('status')
+          .filter({ hasText: 'Business hours saved' })
+      ).toBeVisible();
     });
 
     test('should clear ROOT_FORM error when a valid business hour is added', async ({
@@ -188,6 +207,22 @@ test.describe('Business Hours Form', () => {
           .toBe('1700');
       });
     });
+  });
+
+  test.describe('Layout', () => {
+    for (const width of [390, 820, 1280, 1440]) {
+      test(`should give the time inputs room at ${width}px`, async ({
+        page,
+      }) => {
+        await page.setViewportSize({ width, height: 900 });
+
+        for (const input of [getAddFromTime(page), getAddToTime(page)]) {
+          const box = await input.boundingBox();
+          // Room for "00:00" and the padding of the input.
+          expect(box?.width).toBeGreaterThanOrEqual(80);
+        }
+      });
+    }
   });
 
   test.describe('Time Field Validation', () => {
@@ -306,6 +341,20 @@ test.describe('Business Hours Form', () => {
         await addTimeSlot(page, '1300', '1700');
 
         await expect(valuesGroup.locator('input[name="from"]')).toHaveCount(2);
+
+        // The group names count from 1, like the remove buttons inside them.
+        for (const slot of [1, 2]) {
+          await expect(
+            page
+              .getByRole('group', {
+                name: `Business hour slot ${slot}`,
+                exact: true,
+              })
+              .getByRole('button', {
+                name: `Remove business hour slot ${slot}`,
+              })
+          ).toBeVisible();
+        }
 
         await expect
           .poll(async () =>

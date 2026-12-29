@@ -11,7 +11,7 @@ import { ActivatedRoute } from '@angular/router';
   template: `
     <header class="mb-5">
       <h1
-        class="text-4xl font-bold tracking-tight text-balance text-gray-950 dark:text-gray-50"
+        class="text-3xl font-bold tracking-tight text-balance wrap-break-word text-gray-950 sm:text-4xl dark:text-gray-50"
       >
         {{ title }}
       </h1>

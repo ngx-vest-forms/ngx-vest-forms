@@ -69,10 +69,11 @@
             id="age"
             name="age"
             [ngModel]="formValue().age"
-            placeholder="Must be 18-120"
+            aria-describedby="age-hint"
             inputmode="numeric"
           />
         </label>
+        <p id="age-hint" class="field-hint">From 18 to 120</p>
       </ngx-control-wrapper>
     </ngx-form-section>
 
@@ -122,11 +123,12 @@
                 id="zipCode"
                 name="zipCode"
                 [ngModel]="formValue().address?.zipCode"
-                placeholder="4-6 digits"
+                aria-describedby="zipCode-hint"
                 autocomplete="postal-code"
                 spellcheck="false"
               />
             </label>
+            <p id="zipCode-hint" class="field-hint">4 to 6 digits</p>
           </ngx-control-wrapper>
         </div>
       </ngx-form-group-wrapper>

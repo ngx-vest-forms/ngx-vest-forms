@@ -19,6 +19,9 @@ the reference for "how do all of these pieces fit together in a real form".
   test cancels the in-flight request when the validation `signal` aborts.
 - Enforces **cross-field** rules: passwords must match, and the billing and
   shipping addresses must not be identical when shipping differs.
+- Waits for data before it applies a dependent rule: a missing age asks for no
+  emergency contact, and two blank addresses are not "the same".
+- Confirms a valid submit in a `role="status"` region.
 - Enforces a **ROOT_FORM** rule ("Brecht is not 30 anymore") that spans
   `firstName`, `lastName`, and `age`.
 - Emits **non-blocking warnings** (`warn()`) for weak passwords alongside the
@@ -53,6 +56,9 @@ the reference for "how do all of these pieces fit together in a real form".
 
 ## Behaviour notes
 
+- The gender `<fieldset>` is both the control wrapper and the `radiogroup`. The
+  wrapper then puts `aria-invalid` and the message on the group, because a
+  single radio does not accept `aria-invalid` (ADR-0010).
 - Typing "Luke" as the first name auto-triggers the data fetch; a manual fetch
   temporarily overrides that.
 - Typing "Brecht Billiet" auto-fills some fields to make the ROOT_FORM rule and

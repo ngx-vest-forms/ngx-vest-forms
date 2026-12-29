@@ -28,10 +28,7 @@
               aria-describedby="projectName-help"
             />
           </label>
-          <p
-            id="projectName-help"
-            class="mt-2 text-sm text-gray-600 dark:text-gray-300"
-          >
+          <p id="projectName-help" class="field-hint">
             Blur this field to queue a draft save. Enter
             <code>fail</code> to simulate a save error.
           </p>
@@ -146,6 +143,18 @@
         Reset Form
       </button>
       <button type="submit" class="btn btn-primary">Submit Form</button>
+    </div>
+
+    <!-- Stays mounted, so screen readers announce the panel when it appears. -->
+    <div role="status">
+      @if (validSubmits(); as count) {
+        <ngx-alert-panel tone="success" title="Form submitted" live="off">
+          <p>
+            Every rule passed. The draft status shows the last save. Valid
+            submits: {{ count }}.
+          </p>
+        </ngx-alert-panel>
+      }
     </div>
   </form>
 </ngx-card>

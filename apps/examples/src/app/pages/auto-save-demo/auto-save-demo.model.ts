@@ -2,7 +2,7 @@ import type { NgxDeepPartial } from 'ngx-vest-forms';
 
 export type AutoSaveDemoModel = NgxDeepPartial<{
   projectName: string;
-  quantity: string;
+  quantity: number;
   quantityJustification: string;
   preferredContactMethod: 'email' | 'in-app';
   email: string;

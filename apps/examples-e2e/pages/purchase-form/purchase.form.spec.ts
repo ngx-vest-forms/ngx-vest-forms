@@ -125,6 +125,25 @@ test.describe('Purchase Form', () => {
     });
   });
 
+  test.describe('Gender', () => {
+    test('should show the required error at the radio group after an empty submit', async ({
+      page,
+    }) => {
+      const gender = page.getByRole('radiogroup', { name: 'Select gender' });
+      await expect(gender).not.toHaveAttribute('aria-invalid', 'true');
+
+      await page.getByRole('button', { name: /submit order/i }).click();
+
+      await expect(gender).toHaveAttribute('aria-invalid', 'true');
+      await expect(gender).toHaveAttribute('aria-required', 'true');
+      await expect(gender).toHaveAccessibleDescription(/gender is required/i);
+      await expect(gender.getByText('Gender is required')).toBeVisible();
+
+      await gender.getByRole('radio', { name: 'Female' }).check();
+      await expect(gender).not.toHaveAttribute('aria-invalid', 'true');
+    });
+  });
+
   test.describe('Conditional Field Validation - Gender Other', () => {
     test('should show and require genderOther field when gender is "other"', async ({
       page,

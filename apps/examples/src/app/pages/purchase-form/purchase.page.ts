@@ -5,7 +5,6 @@ import { Card } from '../../ui/card/card.component';
 import { ExampleCardsComponent } from '../../ui/example-cards/example-cards.component';
 import { FormStateCardComponent } from '../../ui/form-state/form-state.component';
 import { PageTitle } from '../../ui/page-title/page-title.component';
-import type { PurchaseFormModel } from './purchase-form.model';
 import { purchaseContent } from './purchase.content';
 import { type FetchErrorScenario, PurchaseForm } from './purchase.form';
 import {
@@ -85,10 +84,6 @@ export class PurchasePageComponent {
 
   protected prefillBillingAddress(): void {
     this.purchaseForm()?.prefillBillingAddress();
-  }
-
-  protected save(_value: PurchaseFormModel): void {
-    // Intentionally no console output in examples to keep CI and demos quiet
   }
 
   private isFetchErrorScenario(value: string): value is FetchErrorScenario {

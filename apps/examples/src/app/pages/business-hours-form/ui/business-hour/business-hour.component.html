@@ -1,43 +1,47 @@
-<div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-  <ngx-control-wrapper class="form-field" [ariaRequired]="required()">
-    <label
-      class="label-text"
-      [class.label-required]="required()"
-      [attr.for]="idPrefix() + '-from'"
-      >From</label
-    >
-    <input
-      [id]="idPrefix() + '-from'"
-      mask="00:00"
-      placeholder="00:00"
-      type="text"
-      [ngModel]="businessHour()?.from"
-      name="from"
-      class="input-field"
-      inputmode="numeric"
-      autocomplete="off"
-      spellcheck="false"
-    />
-  </ngx-control-wrapper>
+<div class="@container">
+  <div class="grid grid-cols-1 gap-4 @min-[12rem]:grid-cols-2">
+    <ngx-control-wrapper class="form-field" [ariaRequired]="required()">
+      <label
+        class="label-text"
+        [class.label-required]="required()"
+        [attr.for]="idPrefix() + '-from'"
+        >From</label
+      >
+      <input
+        [id]="idPrefix() + '-from'"
+        mask="00:00"
+        placeholder="00:00"
+        type="text"
+        [ngModel]="businessHour()?.from"
+        name="from"
+        class="input-field"
+        aria-describedby="business-hours-time-hint"
+        inputmode="numeric"
+        autocomplete="off"
+        spellcheck="false"
+      />
+    </ngx-control-wrapper>
 
-  <ngx-control-wrapper class="form-field" [ariaRequired]="required()">
-    <label
-      class="label-text"
-      [class.label-required]="required()"
-      [attr.for]="idPrefix() + '-to'"
-      >To</label
-    >
-    <input
-      [id]="idPrefix() + '-to'"
-      mask="00:00"
-      placeholder="00:00"
-      type="text"
-      [ngModel]="businessHour()?.to"
-      name="to"
-      class="input-field"
-      inputmode="numeric"
-      autocomplete="off"
-      spellcheck="false"
-    />
-  </ngx-control-wrapper>
+    <ngx-control-wrapper class="form-field" [ariaRequired]="required()">
+      <label
+        class="label-text"
+        [class.label-required]="required()"
+        [attr.for]="idPrefix() + '-to'"
+        >To</label
+      >
+      <input
+        [id]="idPrefix() + '-to'"
+        mask="00:00"
+        placeholder="00:00"
+        type="text"
+        [ngModel]="businessHour()?.to"
+        name="to"
+        class="input-field"
+        aria-describedby="business-hours-time-hint"
+        inputmode="numeric"
+        autocomplete="off"
+        spellcheck="false"
+      />
+    </ngx-control-wrapper>
+  </div>
 </div>

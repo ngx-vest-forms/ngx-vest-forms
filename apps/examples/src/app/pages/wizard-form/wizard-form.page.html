@@ -67,7 +67,12 @@
       @if (submitSuccess()) {
         <ngx-card>
           <div class="text-center">
-            <h2 class="text-xl font-semibold text-gray-900 dark:text-white">
+            <!-- Takes focus after the submit, which announces the result. -->
+            <h2
+              #cardHeading
+              tabindex="-1"
+              class="text-xl font-semibold text-gray-900 focus:outline-none dark:text-white"
+            >
               Registration Complete!
             </h2>
             <p class="mt-2 text-gray-600 dark:text-gray-400">
@@ -103,7 +108,7 @@
             announce the new step and keyboard users start at its top.
           -->
           <h2
-            #stepHeading
+            #cardHeading
             tabindex="-1"
             class="mb-6 text-xl font-semibold text-gray-900 focus:outline-none dark:text-white"
           >

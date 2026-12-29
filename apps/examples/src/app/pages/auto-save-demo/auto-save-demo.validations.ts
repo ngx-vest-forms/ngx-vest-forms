@@ -50,7 +50,8 @@ export const autoSaveDemoSuite: NgxVestSuite<AutoSaveDemoModel> = create(
         'quantity',
         'Quantity is required when a justification is provided',
         () => {
-          enforce(model.quantity).isNotBlank();
+          // `<input type="number">` writes a number, or `null` once it is cleared.
+          enforce(model.quantity).isNotNullish();
         }
       );
     });

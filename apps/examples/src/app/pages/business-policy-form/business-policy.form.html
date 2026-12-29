@@ -27,7 +27,7 @@
                 name="accountType"
                 [ngModel]="formValue().accountType"
               >
-                <option value="">Select account type...</option>
+                <option [ngValue]="undefined">Select account type...</option>
                 <option value="personal">Personal</option>
                 <option value="business">Business</option>
               </select>
@@ -60,7 +60,7 @@
                 name="country"
                 [ngModel]="formValue().country"
               >
-                <option value="">Select country...</option>
+                <option [ngValue]="undefined">Select country...</option>
                 <option value="GB">United Kingdom (non-EU)</option>
                 <option value="US">United States (non-EU)</option>
                 @for (code of euCountries; track code) {

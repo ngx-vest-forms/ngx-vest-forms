@@ -454,9 +454,13 @@ test.describe('Wizard Form - Multi-Form Validation', () => {
         await clickSubmitAll(page);
 
         // Should show success message
-        await expect(page.getByText(/registration complete/i)).toBeVisible({
-          timeout: 3000,
-        }); // Wait for API simulation
+        const successHeading = page.getByRole('heading', {
+          name: /registration complete/i,
+        });
+        await expect(successHeading).toBeVisible({ timeout: 3000 }); // Wait for API simulation
+
+        // "Submit All" is gone; focus on the heading announces the result.
+        await expect(successHeading).toBeFocused();
 
         // Every step was validated and submitted, so the sidebar must not
         // fall back to "Pristine" once the step forms are gone.

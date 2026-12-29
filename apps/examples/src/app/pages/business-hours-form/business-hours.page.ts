@@ -88,4 +88,9 @@ export class BusinessHoursPageComponent {
     // - Any conditional validations that depend on the structure
     this.formBody()?.triggerValidation();
   }
+
+  protected reset(): void {
+    this.formBody()?.resetFormState(initialBusinessHoursFormValue);
+    this.formValue.set(initialBusinessHoursFormValue);
+  }
 }

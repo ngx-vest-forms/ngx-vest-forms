@@ -49,9 +49,10 @@
       id="password"
       name="password"
       [ngModel]="formValue().password"
-      placeholder="At least 8 characters"
+      aria-describedby="password-hint"
       autocomplete="new-password"
     />
+    <p id="password-hint" class="field-hint">At least 8 characters</p>
   </ngx-control-wrapper>
 
   <ngx-control-wrapper class="form-field" ariaRequired>
