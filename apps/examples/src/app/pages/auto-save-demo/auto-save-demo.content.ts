@@ -6,7 +6,7 @@ export const autoSaveContent = defineExampleContent({
     { label: 'Component', path: 'auto-save-demo/auto-save-demo.form.ts' },
     { label: 'Suite', path: 'auto-save-demo/auto-save-demo.validations.ts' },
   ],
-  why: 'A blur saves a draft even when the form is invalid, so the user does not lose work. Submit is a separate step that needs a valid form.',
+  why: 'Leaving a changed field queues a draft save, unless that draft is already saved or queued. The form can still be invalid at that point; only submit needs a valid form.',
   demonstrates: {
     icon: '💾',
     title: 'What this demonstrates',

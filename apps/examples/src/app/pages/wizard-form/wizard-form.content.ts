@@ -11,14 +11,14 @@ export const wizardContent = defineExampleContent({
     { label: 'Page component', path: 'wizard-form/wizard-form.page.ts' },
     { label: 'Suites', path: 'wizard-form/wizard.validations.ts' },
   ],
-  why: 'Each step is its own form with its own suite, so Next validates only that step. The final submit validates every step again, and going back keeps the entered data.',
+  why: 'Each step is its own form with its own suite, so Next validates only that step. The final submit checks the validity of all three steps, and going back keeps the entered data.',
   demonstrates: {
     icon: '🧭',
     title: 'What this demonstrates',
     points: [
       'Three independent forms (Account, Profile, Review) each with their own Vest suite and model, coordinated by one page.',
       'Per-step validation gates navigation: a step must be valid before Next advances.',
-      'A single final submit re-checks every step together and routes the user to the first invalid step.',
+      'A single final submit checks the validity of all three steps and routes the user to the first invalid step.',
       'Step 1 bidirectional validation: email ↔ confirmEmail and password ↔ confirmPassword.',
       'Step 2 conditional validation: newsletterFrequency is only required when subscribeNewsletter is on (config rebuilt reactively via computed).',
       'Step 3 optional field: comments is optional() but must pass length validation when provided.',

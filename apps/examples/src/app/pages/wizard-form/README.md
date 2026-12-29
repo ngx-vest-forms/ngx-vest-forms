@@ -18,8 +18,10 @@ parent page that orchestrates navigation, validity, and the final submit.
   form component (`wizard-step1/2/3.form.ts`) with its own suite and model.
 - `Next` validates only the current step. If valid it advances; if not, focus
   moves to the step's first invalid control.
-- The final submit calls `submitAll()`, which re-validates every step, and on
-  failure jumps to and focuses the first invalid step. On success, focus moves
+- The final submit calls `submitAll()`, which checks the validity of all three
+  steps. It reads the rendered step's form and the stored validity of the other
+  two; it does not run their suites again. On failure it opens the first invalid
+  step and focuses its first invalid control. On success, focus moves
   to the heading of the success card, so a screen reader announces the result.
 - Step 1 demonstrates bidirectional confirmation validation (email and
   password). Step 2 demonstrates conditional validation (newsletter frequency
@@ -59,8 +61,8 @@ parent page that orchestrates navigation, validity, and the final submit.
 
 ## Behavior notes
 
-- Advancing requires the current step to be valid; the final submit re-checks
-  all steps regardless of how the user navigated.
+- Advancing requires the current step to be valid; the final submit checks
+  the validity of all steps regardless of how the user navigated.
 - Validity and entered data persist across step navigation by design.
 - Focus management deliberately differs on Step 2 to show
   `NgxFirstInvalidOptions` in use.
