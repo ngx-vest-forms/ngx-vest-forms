@@ -1,4 +1,8 @@
-<a href="#main-content" class="sr-only focus:not-sr-only"
+<!-- With <base href="/"> the browser would resolve the hash to the start page. -->
+<a
+  href="#main-content"
+  class="sr-only focus:not-sr-only"
+  (click)="$event.preventDefault(); main.focus()"
   >Skip to main content</a
 >
 
@@ -230,7 +234,12 @@
   </aside>
 
   <!-- Main content -->
-  <main id="main-content" class="min-w-0 flex-1">
+  <main
+    #main
+    id="main-content"
+    tabindex="-1"
+    class="min-w-0 flex-1 scroll-mt-16 outline-none lg:scroll-mt-0"
+  >
     <router-outlet />
   </main>
 
