@@ -19,7 +19,8 @@ parent page that orchestrates navigation, validity, and the final submit.
 - `Next` validates only the current step. If valid it advances; if not, focus
   moves to the step's first invalid control.
 - The final submit calls `submitAll()`, which re-validates every step, and on
-  failure jumps to and focuses the first invalid step.
+  failure jumps to and focuses the first invalid step. On success, focus moves
+  to the heading of the success card, so a screen reader announces the result.
 - Step 1 demonstrates bidirectional confirmation validation (email and
   password). Step 2 demonstrates conditional validation (newsletter frequency
   required only when subscribed), with the validation config rebuilt inside a

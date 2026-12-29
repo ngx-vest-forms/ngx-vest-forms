@@ -80,7 +80,7 @@ describe('Auto Save Demo Validations', () => {
     });
 
     it('asks for a justification once a quantity is entered', () => {
-      const result = autoSaveDemoSuite.run({ ...validModel, quantity: '5' });
+      const result = autoSaveDemoSuite.run({ ...validModel, quantity: 5 });
 
       expect(result.getErrors('quantityJustification')).toContain(
         'Justification is required when quantity is provided'
@@ -100,10 +100,21 @@ describe('Auto Save Demo Validations', () => {
       expect(result.hasErrors('quantityJustification')).toBe(false);
     });
 
+    it('asks for a quantity again once the number input is cleared', () => {
+      const result = autoSaveDemoSuite.run({
+        ...validModel,
+        // A cleared number input writes `null`, which the model type leaves out.
+        quantity: null as unknown as undefined,
+        quantityJustification: 'Launch week',
+      });
+
+      expect(result.hasErrors('quantity')).toBe(true);
+    });
+
     it('accepts both together', () => {
       const result = autoSaveDemoSuite.run({
         ...validModel,
-        quantity: '5',
+        quantity: 5,
         quantityJustification: 'Launch week',
       });
 
@@ -203,8 +214,8 @@ describe('Auto Save Demo Validations', () => {
     const models = [
       {},
       { projectName: 'ab' },
-      { quantity: '5', quantityJustification: '' },
-      { quantity: '', quantityJustification: 'why' },
+      { quantity: 5, quantityJustification: '' },
+      { quantityJustification: 'why' },
       { preferredContactMethod: 'email' as const },
       { preferredContactMethod: 'email' as const, email: 'nope' },
       { notes: 'short' },

@@ -78,7 +78,7 @@ describe('Validation Demo Validations', () => {
     it('requires a justification once a quantity is given', () => {
       const result = validationDemoSuite
         .only('quantityJustification')
-        .run({ quantity: '3' });
+        .run({ quantity: 3 });
 
       expect(result.getErrors('quantityJustification')).toContain(
         'Justification is required when quantity is provided'
@@ -93,6 +93,16 @@ describe('Validation Demo Validations', () => {
       expect(result.getErrors('quantity')).toContain(
         'Quantity is required when justification is provided'
       );
+    });
+
+    it('accepts a quantity together with a justification', () => {
+      const result = validationDemoSuite.run({
+        quantity: 3,
+        quantityJustification: 'Event',
+      });
+
+      expect(result.hasErrors('quantity')).toBe(false);
+      expect(result.hasErrors('quantityJustification')).toBe(false);
     });
 
     it('requires neither when both are empty', () => {

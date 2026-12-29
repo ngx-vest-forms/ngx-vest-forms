@@ -6,7 +6,7 @@ export type ValidationDemoModel = NgxDeepPartial<{
   confirmPassword: string;
 
   // Cross-field requirement example
-  quantity: string;
+  quantity: number;
   quantityJustification: string;
 
   // Conditional validation example
@@ -26,7 +26,7 @@ export type ValidationDemoModel = NgxDeepPartial<{
 export const validationDemoContract: NgxDeepRequired<ValidationDemoModel> = {
   password: '',
   confirmPassword: '',
-  quantity: '',
+  quantity: 0,
   quantityJustification: '',
   requiresJustification: false,
   justification: '',

@@ -57,7 +57,9 @@ type FormSectionTone =
       </h3>
 
       @if (description()) {
-        <p class="mb-4 text-sm text-gray-600 dark:text-gray-400">
+        <p
+          class="mb-4 text-sm wrap-break-word text-gray-600 dark:text-gray-400"
+        >
           {{ description() }}
         </p>
       }

@@ -96,8 +96,8 @@ export class WizardFormPageComponent {
   private readonly formBody = viewChild(WizardFormBodyComponent);
   /** The rendered step's `FormDirective`. */
   private readonly currentForm = computed(() => this.formBody()?.currentForm());
-  private readonly stepHeading =
-    viewChild<ElementRef<HTMLElement>>('stepHeading');
+  private readonly cardHeading =
+    viewChild<ElementRef<HTMLElement>>('cardHeading');
 
   protected readonly step1Valid = signal(false);
   protected readonly step2Valid = signal(false);
@@ -175,12 +175,15 @@ export class WizardFormPageComponent {
   private showStep(step: WizardStep): void {
     if (step === this.currentStep()) return;
     this.currentStep.set(step);
-    this.focusStepHeading();
+    this.focusCardHeading();
   }
 
-  /** Focuses the current step's heading after the next render. */
-  private focusStepHeading(): void {
-    afterNextRender(() => this.stepHeading()?.nativeElement.focus(), {
+  /**
+   * Focuses the heading of the visible card (a step or the success card) after
+   * the next render.
+   */
+  private focusCardHeading(): void {
+    afterNextRender(() => this.cardHeading()?.nativeElement.focus(), {
       injector: this.injector,
     });
   }
@@ -293,6 +296,7 @@ export class WizardFormPageComponent {
 
       await this.simulateApiSubmit(completeData);
       this.submitSuccess.set(true);
+      this.focusCardHeading();
     } catch (error) {
       this.submitError.set(
         error instanceof Error ? error.message : 'Submission failed'
@@ -326,6 +330,6 @@ export class WizardFormPageComponent {
     this.submitError.set(null);
     // The pressed "Start New Registration" button leaves with the success
     // card: focus the step 1 heading once the form is back.
-    this.focusStepHeading();
+    this.focusCardHeading();
   }
 }

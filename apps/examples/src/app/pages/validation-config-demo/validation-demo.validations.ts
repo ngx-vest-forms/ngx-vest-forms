@@ -46,7 +46,8 @@ export const validationDemoSuite: NgxVestSuite<ValidationDemoModel> = create(
         'quantity',
         'Quantity is required when justification is provided',
         () => {
-          enforce(model.quantity).isNotBlank();
+          // `<input type="number">` writes a number, or `null` once it is cleared.
+          enforce(model.quantity).isNotNullish();
         }
       );
     });
