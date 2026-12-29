@@ -23,6 +23,41 @@ describe('Wizard validations', () => {
     });
   });
 
+  describe.each([
+    [
+      'email',
+      'confirmEmail',
+      'Confirm email is required',
+      'Email addresses do not match',
+    ],
+    [
+      'password',
+      'confirmPassword',
+      'Confirm password is required',
+      'Passwords do not match',
+    ],
+  ] as const)(
+    'step 1 %s confirmation',
+    (field, confirm, required, mismatch) => {
+      it('is required even before the first value exists', () => {
+        const result = wizardStep1Suite.only(confirm).run({});
+        expect(result.getErrors(confirm)).toEqual([required]);
+      });
+
+      it('drops the mismatch once the first value is only whitespace', () => {
+        const differs = wizardStep1Suite
+          .only(confirm)
+          .run({ [field]: 'one@example.com', [confirm]: 'two@example.com' });
+        expect(differs.getErrors(confirm)).toEqual([mismatch]);
+
+        const blank = wizardStep1Suite
+          .only(confirm)
+          .run({ [field]: '   ', [confirm]: 'two@example.com' });
+        expect(blank.getErrors(confirm)).toEqual([]);
+      });
+    }
+  );
+
   describe('step 2 phone format', () => {
     it('rejects a number that is too short', () => {
       const result = wizardStep2Suite.run({ phone: '123' });

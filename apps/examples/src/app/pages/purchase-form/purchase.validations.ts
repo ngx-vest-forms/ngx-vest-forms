@@ -45,7 +45,7 @@ export const createPurchaseValidationSuite = (
       test('lastName', 'Last name is required', () => {
         enforce(model.lastName).isNotBlank();
       });
-      test('birthDate', 'Birth date is required', () => {
+      test('birthDate', 'Date of birth is required', () => {
         enforce(model.birthDate).isNotEmpty();
       });
       test('age', 'Age is required', () => {
@@ -139,7 +139,8 @@ export const createPurchaseValidationSuite = (
         enforce(model.passwords?.confirmPassword).isNotBlank();
       });
       omitWhen(
-        !model.passwords?.password || !model.passwords?.confirmPassword,
+        !model.passwords?.password?.trim() ||
+          !model.passwords?.confirmPassword?.trim(),
         () => {
           test('passwords', 'Passwords do not match', () => {
             enforce(model.passwords?.confirmPassword).equals(
@@ -172,7 +173,7 @@ export const purchaseValidationErrorRulesByField = {
   userId: ['User ID is already taken'],
   firstName: ['First name is required'],
   lastName: ['Last name is required'],
-  birthDate: ['Birth date is required'],
+  birthDate: ['Date of birth is required'],
   age: ['Age is required'],
   emergencyContact: ['Emergency contact is required'],
   gender: ['Gender is required'],
@@ -195,7 +196,7 @@ export const purchaseValidationErrorRulesByField = {
   'passwords.confirmPassword': ['Confirm password is required'],
   passwords: ['Passwords do not match'],
   phonenumbers: ['Add at least one phone number'],
-  _flat: ['Enter a valid phone number'],
+  _flat: ['Phone number is required'],
 } satisfies RulesByField;
 
 export const purchaseValidationWarningRulesByField = {

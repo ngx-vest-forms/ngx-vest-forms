@@ -24,12 +24,12 @@ export const wizardStep1Suite: NgxVestSuite<WizardStep1Model> = create(
       enforce(model.email ?? '').matches(EMAIL_PATTERN);
     });
 
-    // Confirm email (depends on email)
-    omitWhen(!model.email, () => {
-      test('confirmEmail', 'Confirm email is required', () => {
-        enforce(model.confirmEmail).isNotBlank();
-      });
+    // Confirm email: required on its own, compared once both have a value
+    test('confirmEmail', 'Confirm email is required', () => {
+      enforce(model.confirmEmail).isNotBlank();
+    });
 
+    omitWhen(!model.email?.trim() || !model.confirmEmail?.trim(), () => {
       test('confirmEmail', 'Email addresses do not match', () => {
         enforce(model.confirmEmail).equals(model.email);
       });
@@ -53,7 +53,7 @@ export const wizardStep1Suite: NgxVestSuite<WizardStep1Model> = create(
       enforce(model.confirmPassword).isNotBlank();
     });
 
-    omitWhen(!model.password || !model.confirmPassword, () => {
+    omitWhen(!model.password?.trim() || !model.confirmPassword?.trim(), () => {
       test('confirmPassword', 'Passwords do not match', () => {
         enforce(model.confirmPassword).equals(model.password);
       });

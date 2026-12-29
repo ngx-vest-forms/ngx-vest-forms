@@ -75,6 +75,20 @@ describe('Validation Demo Validations', () => {
       );
     });
 
+    it('drops the mismatch once the password is only whitespace', () => {
+      const mismatch = validationDemoSuite
+        .only('confirmPassword')
+        .run({ password: 'longenough1', confirmPassword: 'different' });
+      expect(mismatch.getErrors('confirmPassword')).toEqual([
+        'Passwords do not match',
+      ]);
+
+      const blank = validationDemoSuite
+        .only('confirmPassword')
+        .run({ password: '   ', confirmPassword: 'different' });
+      expect(blank.getErrors('confirmPassword')).toEqual([]);
+    });
+
     it('accepts a matching confirmation', () => {
       const result = validationDemoSuite
         .only('confirmPassword')

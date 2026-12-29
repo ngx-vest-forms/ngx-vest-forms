@@ -13,7 +13,7 @@ describe('phonenumberValidations', () => {
 
     suite.run({ values: { '0': '', '1': '555' } });
     expect(suite.get().getErrors('phonenumbers.values.0')).toEqual([
-      'Enter a valid phone number',
+      'Phone number is required',
     ]);
     expect(suite.get().hasErrors('phonenumbers.values.1')).toBe(false);
 

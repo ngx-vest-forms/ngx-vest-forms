@@ -105,7 +105,7 @@ test.describe('Password Warnings - Vest warn() Integration', () => {
       // Fill minimum required fields
       await fillAndBlur(page.getByLabel(/first name/i), 'John');
       await fillAndBlur(page.getByLabel(/last name/i), 'Doe');
-      await fillAndBlur(page.getByLabel(/birth date/i), '1990-01-01');
+      await fillAndBlur(page.getByLabel(/date of birth/i), '1990-01-01');
       await fillAndBlur(page.getByLabel(/age/i), '33');
 
       // Gender selection - use locator by id due to label structure
@@ -129,7 +129,7 @@ test.describe('Password Warnings - Vest warn() Integration', () => {
       await fillAndBlur(page.getByLabel(/street/i).first(), 'Main St');
       await fillAndBlur(page.getByLabel(/number/i).first(), '123');
       await fillAndBlur(page.getByLabel(/city/i).first(), 'New York');
-      await fillAndBlur(page.getByLabel(/zipcode/i).first(), '10001');
+      await fillAndBlur(page.getByLabel(/postal code/i).first(), '10001');
       await fillAndBlur(page.getByLabel(/country/i).first(), 'USA');
     });
 

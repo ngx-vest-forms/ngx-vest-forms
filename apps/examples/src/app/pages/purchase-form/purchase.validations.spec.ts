@@ -111,4 +111,15 @@ describe('Purchase Validations', () => {
     expect(hasError('')).toBe(false);
     expect(hasError('Main St')).toBe(true);
   });
+
+  it('drops the password mismatch once the password is only whitespace', () => {
+    const suite = createPurchaseValidationSuite(mockSwapiService);
+    const mismatch = (password: string) =>
+      suite
+        .run({ passwords: { password, confirmPassword: 'different' } })
+        .getErrors('passwords');
+
+    expect(mismatch('longenough1')).toEqual(['Passwords do not match']);
+    expect(mismatch('   ')).toEqual([]);
+  });
 });

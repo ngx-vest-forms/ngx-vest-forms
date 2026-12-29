@@ -16,7 +16,7 @@ export function phonenumberValidations(
   // directive revalidates every row whose value changes, so a removed row's
   // result does not reach the page.
   each(phonenumbers, (phonenumber, index) => {
-    test(`${field}.values.${index}`, 'Enter a valid phone number', () => {
+    test(`${field}.values.${index}`, 'Phone number is required', () => {
       enforce(phonenumber).isNotBlank();
     });
   });

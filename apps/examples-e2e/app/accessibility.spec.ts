@@ -20,25 +20,34 @@ test.describe('Confirm Password is required from the start', () => {
 });
 
 test.describe('JSON preview', () => {
-  test('the keyboard reaches each named preview', async ({ page }) => {
-    await page.goto('/conditional-structure');
-    const formValue = page.getByRole('region', { name: 'Form Value' });
-    const payload = page.getByRole('region', { name: 'Payload preview' });
-    await expect(formValue).toBeVisible();
-    await expect(payload).toBeVisible();
+  test('the keyboard reaches and scrolls a named preview', async ({ page }) => {
+    await page.goto('/purchase');
+    // A long value makes the preview wider than its box. It grows with its
+    // lines, so sideways is the direction it scrolls.
+    await page.getByLabel('First Name').fill('A'.repeat(200));
 
-    for (const preview of [formValue, payload]) {
-      await expect(preview).toHaveAttribute('tabindex', '0');
-    }
+    const preview = page.getByRole('region', { name: 'Form Value' });
+    await expect(preview).toHaveAttribute('tabindex', '0');
+    await expect
+      .poll(() =>
+        preview.evaluate((node) => node.scrollWidth > node.clientWidth)
+      )
+      .toBe(true);
 
     // The sidebar and theme switch come first, so allow plenty of presses.
     for (let presses = 0; presses < 60; presses++) {
       await page.keyboard.press('Tab');
-      if (await formValue.evaluate((node) => node === document.activeElement)) {
+      if (await preview.evaluate((node) => node === document.activeElement)) {
         break;
       }
     }
-    await expect(formValue).toBeFocused();
+    await expect(preview).toBeFocused();
+
+    const before = await preview.evaluate((node) => node.scrollLeft);
+    await page.keyboard.press('ArrowRight');
+    await expect
+      .poll(() => preview.evaluate((node) => node.scrollLeft))
+      .toBeGreaterThan(before);
   });
 });
 

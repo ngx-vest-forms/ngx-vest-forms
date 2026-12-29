@@ -49,8 +49,12 @@ test.describe('Wizard Form - Multi-Form Validation', () => {
         await nextButton.click();
 
         // Primary required fields should show errors
-        // Note: confirmEmail uses omitWhen(!email), so it only validates once
-        // email has a value. Confirm password is required from the start.
+        // The confirm fields are required from the start; only their match
+        // rules wait for two values.
+        await expectFieldHasError(
+          page.getByLabel(/confirm email/i),
+          /confirm email is required/i
+        );
         await expectFieldHasError(
           page.getByLabel('Confirm Password'),
           /confirm password is required/i
@@ -73,7 +77,7 @@ test.describe('Wizard Form - Multi-Form Validation', () => {
         await expectWizardStep(page, 1, STEP_HEADINGS[1]);
       });
 
-      await test.step('Fill email but not confirm, click shows confirm error', async () => {
+      await test.step('Fill email but not confirm, the confirm error stays', async () => {
         await fillAndBlur(
           page.getByLabel(/email address/i),
           'test@example.com'
@@ -84,10 +88,9 @@ test.describe('Wizard Form - Multi-Form Validation', () => {
         });
         await nextButton.click();
 
-        // Now confirmEmail should show error (omitWhen condition no longer true)
         await expectFieldHasError(
           page.getByLabel(/confirm email/i),
-          /confirm/i
+          /confirm email is required/i
         );
 
         await expectWizardStep(page, 1, STEP_HEADINGS[1]);

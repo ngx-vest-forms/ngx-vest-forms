@@ -22,7 +22,7 @@ test.describe('Purchase Form', () => {
       await test.step('Focus and blur required fields to trigger validation', async () => {
         const firstName = page.getByLabel(/first name/i);
         const lastName = page.getByLabel(/last name/i);
-        const dateOfBirth = page.getByLabel(/birth date/i);
+        const dateOfBirth = page.getByLabel(/date of birth/i);
         const age = page.getByLabel(/age/i);
 
         await firstName.focus();
@@ -49,7 +49,7 @@ test.describe('Purchase Form', () => {
       await test.step('Fill required fields and verify errors clear', async () => {
         const firstName = page.getByLabel(/first name/i);
         const lastName = page.getByLabel(/last name/i);
-        const dateOfBirth = page.getByLabel(/birth date/i);
+        const dateOfBirth = page.getByLabel(/date of birth/i);
         const age = page.getByLabel(/age/i);
 
         // Fill all fields first, then verify validity
@@ -474,7 +474,7 @@ test.describe('Purchase Form', () => {
       await expect(second).toHaveValue('222');
 
       await fillAndBlur(first, '');
-      await expectFieldHasError(first, /enter a valid phone number/i);
+      await expectFieldHasError(first, /phone number is required/i);
 
       await page.getByRole('button', { name: 'Remove phone number 1' }).click();
 
@@ -484,7 +484,7 @@ test.describe('Purchase Form', () => {
       await expect(
         first
           .locator('xpath=ancestor::ngx-control-wrapper[1]')
-          .getByText(/enter a valid phone number/i)
+          .getByText(/phone number is required/i)
       ).toHaveCount(0);
       await expect(
         page.getByLabel('Phone number 2', { exact: true })

@@ -25,7 +25,7 @@ export const validationDemoSuite: NgxVestSuite<ValidationDemoModel> = create(
       enforce(model.confirmPassword).isNotBlank();
     });
 
-    omitWhen(!model.password || !model.confirmPassword, () => {
+    omitWhen(!model.password?.trim() || !model.confirmPassword?.trim(), () => {
       test('confirmPassword', 'Passwords do not match', () => {
         enforce(model.confirmPassword).equals(model.password);
       });

@@ -58,10 +58,16 @@ test.describe('Zod Schema Demo Form', () => {
       await test.step('Fill postal code with invalid pattern', async () => {
         const zipCode = page.getByLabel(/postal code/i);
         await fillAndBlur(zipCode, '12'); // Too short
-        await expectFieldHasError(zipCode, /4-6 digits/i);
+        await expectFieldHasError(
+          zipCode,
+          /postal code must be 4 to 6 digits/i
+        );
 
         await fillAndBlur(zipCode, '1234567'); // Too long
-        await expectFieldHasError(zipCode, /4-6 digits/i);
+        await expectFieldHasError(
+          zipCode,
+          /postal code must be 4 to 6 digits/i
+        );
       });
     });
 
