@@ -21,12 +21,12 @@ export const validationDemoSuite: NgxVestSuite<ValidationDemoModel> = create(
       });
     });
 
-    omitWhen(!model.password, () => {
-      test('confirmPassword', 'Please confirm your password', () => {
-        enforce(model.confirmPassword).isNotBlank();
-      });
+    test('confirmPassword', 'Confirm password is required', () => {
+      enforce(model.confirmPassword).isNotBlank();
+    });
 
-      test('confirmPassword', 'Passwords must match', () => {
+    omitWhen(!model.password?.trim() || !model.confirmPassword?.trim(), () => {
+      test('confirmPassword', 'Passwords do not match', () => {
         enforce(model.confirmPassword).equals(model.password);
       });
     });
@@ -44,7 +44,7 @@ export const validationDemoSuite: NgxVestSuite<ValidationDemoModel> = create(
     omitWhen(!model.quantityJustification, () => {
       test(
         'quantity',
-        'Quantity is required when justification is provided',
+        'Quantity is required when a justification is provided',
         () => {
           // `<input type="number">` writes a number, or `null` once it is cleared.
           enforce(model.quantity).isNotNullish();

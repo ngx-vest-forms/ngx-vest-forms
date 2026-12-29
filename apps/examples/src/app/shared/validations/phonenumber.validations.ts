@@ -9,14 +9,14 @@ export function phonenumberValidations(
 ): void {
   const phonenumbers = model?.values ? Object.values(model.values) : [];
 
-  test(field, 'You should have at least one phonenumber', () => {
+  test(field, 'Add at least one phone number', () => {
     enforce(phonenumbers.length).greaterThan(0);
   });
   // No key: rows are an index-keyed map with no stable id, and the form
   // directive revalidates every row whose value changes, so a removed row's
   // result does not reach the page.
   each(phonenumbers, (phonenumber, index) => {
-    test(`${field}.values.${index}`, 'Should be a valid phonenumber', () => {
+    test(`${field}.values.${index}`, 'Phone number is required', () => {
       enforce(phonenumber).isNotBlank();
     });
   });

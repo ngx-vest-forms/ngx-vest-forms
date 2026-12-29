@@ -220,7 +220,7 @@ test.describe('Auto-Save Draft Demo', () => {
 
     await test.step('Start a blur save and reset before it completes', async () => {
       const projectName = page.getByLabel('Project name', { exact: true });
-      const resetButton = page.getByRole('button', { name: /reset form/i });
+      const resetButton = page.getByRole('button', { name: /^reset$/i });
 
       await typeAndBlur(projectName, 'Transient draft', 0);
 
@@ -278,7 +278,7 @@ test.describe('Auto-Save Draft Demo', () => {
       )
       .toBe('Five editors work on the site.');
 
-    await page.getByRole('button', { name: 'Submit Form' }).click();
+    await page.getByRole('button', { name: 'Submit project' }).click();
 
     await expect(
       page.getByRole('status').filter({ hasText: 'Form submitted' })

@@ -19,7 +19,7 @@ test.describe('Display Modes Demo Form', () => {
         .locator('form')
         .getByRole('status')
         .filter({
-          hasText: /this field is required/i,
+          hasText: /username is required/i,
         })
     ).toHaveCount(1);
   });
@@ -39,7 +39,7 @@ test.describe('Display Modes Demo Form', () => {
 
     await expect(
       tokenDefaultWrapper.getByRole('status').filter({
-        hasText: /this field is required/i,
+        hasText: /username is required/i,
       })
     ).toHaveCount(0);
 
@@ -49,7 +49,7 @@ test.describe('Display Modes Demo Form', () => {
 
     await expect(
       tokenDefaultWrapper.getByRole('status').filter({
-        hasText: /this field is required/i,
+        hasText: /username is required/i,
       })
     ).toHaveCount(1);
   });
@@ -57,7 +57,7 @@ test.describe('Display Modes Demo Form', () => {
   test('should show invalid submit feedback from the settled submit', async ({
     page,
   }) => {
-    await page.getByRole('button', { name: /^submit$/i }).click();
+    await page.getByRole('button', { name: /^save usernames$/i }).click();
 
     await expect(page.getByText('Form not submitted')).toBeVisible();
     await expect(page.getByText('Form submitted')).toHaveCount(0);
@@ -83,7 +83,7 @@ test.describe('Display Modes Demo Form', () => {
     await page.locator('#dirtyError').fill('ada');
     await page.locator('#submitError').fill('ada');
 
-    await page.getByRole('button', { name: /^submit$/i }).click();
+    await page.getByRole('button', { name: /^save usernames$/i }).click();
 
     await expect(page.getByText('Form submitted')).toBeVisible();
     await expect(page.getByText('Form not submitted')).toHaveCount(0);
@@ -103,7 +103,7 @@ test.describe('Display Modes Demo Form', () => {
 
     await expect(
       dirtyWrapper.getByRole('status').filter({
-        hasText: /this field is required/i,
+        hasText: /username is required/i,
       })
     ).toHaveCount(1);
     await expect(dirtyError).toHaveAttribute('aria-invalid', 'true');
@@ -122,7 +122,7 @@ test.describe('Display Modes Demo Form', () => {
 
     await expect(
       submitErrorWrapper.getByRole('status').filter({
-        hasText: /this field is required/i,
+        hasText: /username is required/i,
       })
     ).toHaveCount(0);
 
@@ -132,7 +132,7 @@ test.describe('Display Modes Demo Form', () => {
 
     await expect(
       submitErrorWrapper.getByRole('status').filter({
-        hasText: /this field is required/i,
+        hasText: /username is required/i,
       })
     ).toHaveCount(1);
     await expect(submitError).toHaveAttribute('aria-invalid', 'true');

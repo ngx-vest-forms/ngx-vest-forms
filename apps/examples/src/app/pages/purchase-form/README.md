@@ -17,7 +17,7 @@ the reference for "how do all of these pieces fit together in a real form".
   addresses, a password pair, and a dynamic list of phone numbers.
 - Validates a **User ID** asynchronously against a mock SWAPI-style service. The
   test cancels the in-flight request when the validation `signal` aborts.
-- Enforces **cross-field** rules: passwords must match, and the billing and
+- Enforces **cross-field** rules: the two passwords have to be equal, and the billing and
   shipping addresses must not be identical when shipping differs.
 - Waits for data before it applies a dependent rule: a missing age asks for no
   emergency contact, and two blank addresses are not "the same".

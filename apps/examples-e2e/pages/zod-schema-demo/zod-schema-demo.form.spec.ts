@@ -55,19 +55,27 @@ test.describe('Zod Schema Demo Form', () => {
         await expectFieldHasError(age, /at most 120/i);
       });
 
-      await test.step('Fill ZIP code with invalid pattern', async () => {
-        const zipCode = page.getByLabel(/zip code/i);
+      await test.step('Fill postal code with invalid pattern', async () => {
+        const zipCode = page.getByLabel(/postal code/i);
         await fillAndBlur(zipCode, '12'); // Too short
-        await expectFieldHasError(zipCode, /4-6 digits/i);
+        await expectFieldHasError(
+          zipCode,
+          /postal code must be 4 to 6 digits/i
+        );
 
         await fillAndBlur(zipCode, '1234567'); // Too long
-        await expectFieldHasError(zipCode, /4-6 digits/i);
+        await expectFieldHasError(
+          zipCode,
+          /postal code must be 4 to 6 digits/i
+        );
       });
     });
 
     test('should show all validation errors on submit', async ({ page }) => {
       await test.step('Submit empty form to show the Vest errors for every required field', async () => {
-        const submitButton = page.getByRole('button', { name: /submit/i });
+        const submitButton = page.getByRole('button', {
+          name: /save profile/i,
+        });
         await submitButton.click();
         await waitForFormProcessing(page);
 
@@ -80,7 +88,7 @@ test.describe('Zod Schema Demo Form', () => {
         // Address fields
         await expectFieldHasError(page.getByLabel(/street/i), /required/i);
         await expectFieldHasError(page.getByLabel(/city/i), /required/i);
-        await expectFieldHasError(page.getByLabel(/zip code/i), /required/i);
+        await expectFieldHasError(page.getByLabel(/postal code/i), /required/i);
 
         await expect(page.getByText('Form not submitted')).toBeVisible();
         await expect(page.getByText('Form submitted')).toHaveCount(0);
@@ -98,7 +106,7 @@ test.describe('Zod Schema Demo Form', () => {
 
         await fillAndBlur(page.getByLabel(/street/i), 'Allianz Arena 1');
         await fillAndBlur(page.getByLabel(/city/i), 'Munich');
-        await fillAndBlur(page.getByLabel(/zip code/i), '80939');
+        await fillAndBlur(page.getByLabel(/postal code/i), '80939');
 
         await waitForFormProcessing(page);
 
@@ -106,12 +114,14 @@ test.describe('Zod Schema Demo Form', () => {
         await expectFieldValid(page.getByLabel(/first name/i));
 
         // Submit form
-        const submitButton = page.getByRole('button', { name: /submit/i });
+        const submitButton = page.getByRole('button', {
+          name: /save profile/i,
+        });
         await submitButton.click();
         await waitForFormProcessing(page);
 
         // At this point, field-level validations should pass for entered values.
-        await expectFieldValid(page.getByLabel(/zip code/i));
+        await expectFieldValid(page.getByLabel(/postal code/i));
 
         await expect(page.getByText('Form submitted')).toBeVisible();
         await expect(page.getByText('Form not submitted')).toHaveCount(0);

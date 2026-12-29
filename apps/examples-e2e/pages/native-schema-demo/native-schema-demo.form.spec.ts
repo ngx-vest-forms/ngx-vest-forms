@@ -44,15 +44,15 @@ test.describe('Native Schema Demo Form', () => {
 
     await fillAndBlur(page.getByLabel(/street/i), 'Allianz Arena 1');
     await fillAndBlur(page.getByLabel(/city/i), 'Munich');
-    await fillAndBlur(page.getByLabel(/zip code/i), '80939');
+    await fillAndBlur(page.getByLabel(/postal code/i), '80939');
 
     await waitForFormProcessing(page);
     await expectFieldValid(page.getByLabel(/first name/i));
 
-    await page.getByRole('button', { name: /submit/i }).click();
+    await page.getByRole('button', { name: /save profile/i }).click();
     await waitForFormProcessing(page);
 
-    await expectFieldValid(page.getByLabel(/zip code/i));
+    await expectFieldValid(page.getByLabel(/postal code/i));
     await expect(page.getByText('Form submitted')).toBeVisible();
     await expect(page.getByText('Form not submitted')).toHaveCount(0);
     await expect(
@@ -63,7 +63,7 @@ test.describe('Native Schema Demo Form', () => {
   test('should show invalid feedback when submitting an empty form', async ({
     page,
   }) => {
-    await page.getByRole('button', { name: /^submit$/i }).click();
+    await page.getByRole('button', { name: /^save profile$/i }).click();
     await waitForFormProcessing(page);
 
     await expect(page.getByText('Form not submitted')).toBeVisible();

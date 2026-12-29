@@ -12,7 +12,7 @@ Model. The two have separate jobs:
   value whenever the value changes and logs a warning for each issue. It never
   changes whether a field is valid.
 - **Vest owns the rules.** Required fields, the email format, age 18 to 120 and
-  the ZIP code pattern live in `test()` callbacks, because the suite is the
+  the postal code pattern live in `test()` callbacks, because the suite is the
   only thing that produces Errors and Warnings.
 
 Two separate choices follow from this. Every field in the schema is

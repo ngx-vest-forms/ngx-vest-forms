@@ -6,6 +6,7 @@ import {
   NgxVestForms,
   type NgxVestSuite,
 } from 'ngx-vest-forms';
+import { clearResetValues } from '../../shared/clear-reset-values';
 import { Card } from '../../ui/card/card.component';
 import { FormSectionComponent } from '../../ui/form-section/form-section.component';
 import {
@@ -25,6 +26,7 @@ export class ZodSchemaDemoFormBody {
 
   readonly formValueChange = output<ZodSchemaDemoModel>();
   readonly submitted = output<NgxSubmitSettledEvent<ZodSchemaDemoModel>>();
+  readonly resetRequested = output();
 
   private readonly vestForm = viewChild('vestForm', {
     read: FormDirective<ZodSchemaDemoModel>,
@@ -36,5 +38,17 @@ export class ZodSchemaDemoFormBody {
     event: NgxSubmitSettledEvent<ZodSchemaDemoModel>
   ): void {
     this.submitted.emit(event);
+  }
+
+  protected onReset(): void {
+    this.resetRequested.emit();
+  }
+
+  resetFormState(value: ZodSchemaDemoModel): void {
+    const vestForm = this.vestForm();
+    if (vestForm) {
+      vestForm.resetForm(value);
+      clearResetValues(vestForm.ngForm.form);
+    }
   }
 }

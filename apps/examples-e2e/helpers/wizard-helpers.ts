@@ -69,7 +69,7 @@ export async function clickPrevious(page: Page): Promise<void> {
 }
 
 export async function clickSubmitAll(page: Page): Promise<void> {
-  await clickWizardNavigationButton(page, /submit all/i);
+  await clickWizardNavigationButton(page, /complete registration/i);
 }
 
 export async function expectWizardStep(

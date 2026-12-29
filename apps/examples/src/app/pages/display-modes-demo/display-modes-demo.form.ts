@@ -13,6 +13,7 @@ import {
   NgxVestForms,
   type NgxVestSuite,
 } from 'ngx-vest-forms';
+import { clearResetValues } from '../../shared/clear-reset-values';
 import { Card } from '../../ui/card/card.component';
 import { FormSectionComponent } from '../../ui/form-section/form-section.component';
 import type { DisplayModesDemoModel } from './display-modes-demo.model';
@@ -28,6 +29,7 @@ export class DisplayModesDemoFormBody {
 
   readonly formValueChange = output<DisplayModesDemoModel>();
   readonly submitted = output<NgxSubmitSettledEvent<DisplayModesDemoModel>>();
+  readonly resetRequested = output();
 
   private readonly vestForm =
     viewChild<FormDirective<DisplayModesDemoModel>>('vestForm');
@@ -54,5 +56,17 @@ export class DisplayModesDemoFormBody {
     event: NgxSubmitSettledEvent<DisplayModesDemoModel>
   ): void {
     this.submitted.emit(event);
+  }
+
+  protected onReset(): void {
+    this.resetRequested.emit();
+  }
+
+  resetFormState(value: DisplayModesDemoModel): void {
+    const vestForm = this.vestForm();
+    if (vestForm) {
+      vestForm.resetForm(value);
+      clearResetValues(vestForm.ngForm.form);
+    }
   }
 }

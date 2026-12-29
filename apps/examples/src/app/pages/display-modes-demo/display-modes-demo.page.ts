@@ -1,4 +1,4 @@
-import { Component, signal } from '@angular/core';
+import { Component, signal, viewChild } from '@angular/core';
 import {
   NGX_ERROR_DISPLAY_MODE_TOKEN,
   NGX_WARNING_DISPLAY_MODE_TOKEN,
@@ -50,6 +50,8 @@ export class DisplayModesDemoPageComponent {
 
   protected readonly outcome = signal<'success' | 'invalid' | null>(null);
 
+  private readonly formBody = viewChild(DisplayModesDemoFormBody);
+
   protected onFormValueChange(value: DisplayModesDemoModel): void {
     this.formValue.set(value);
     // The outcome describes the value that was submitted; an edit makes it stale.
@@ -60,5 +62,11 @@ export class DisplayModesDemoPageComponent {
     event: NgxSubmitSettledEvent<DisplayModesDemoModel>
   ): void {
     this.outcome.set(event.valid ? 'success' : 'invalid');
+  }
+
+  protected reset(): void {
+    this.outcome.set(null);
+    this.formBody()?.resetFormState({});
+    this.formValue.set({});
   }
 }

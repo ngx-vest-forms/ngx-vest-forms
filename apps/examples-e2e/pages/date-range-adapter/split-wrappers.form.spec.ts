@@ -62,7 +62,7 @@ test.describe('Split Wrappers - Form Behavior', () => {
   test('should show required error on return field after submit', async ({
     page,
   }) => {
-    await page.getByRole('button', { name: /submit/i }).click();
+    await page.getByRole('button', { name: /save travel dates/i }).click();
     await waitForValidationToSettle(page);
 
     const returnDate = page.getByLabel(/return date/i);
@@ -88,7 +88,7 @@ test.describe('Split Wrappers - Form Behavior', () => {
   test('should use library-managed aria-invalid on individual fields', async ({
     page,
   }) => {
-    await page.getByRole('button', { name: /submit/i }).click();
+    await page.getByRole('button', { name: /save travel dates/i }).click();
     await waitForValidationToSettle(page);
 
     const departure = page.getByLabel(/departure date/i);
@@ -110,7 +110,7 @@ test.describe('Split Wrappers - Form Behavior', () => {
   test('should show library-managed aria-describedby linking to error region', async ({
     page,
   }) => {
-    await page.getByRole('button', { name: /submit/i }).click();
+    await page.getByRole('button', { name: /save travel dates/i }).click();
     await waitForValidationToSettle(page);
 
     const departure = page.getByLabel(/departure date/i);

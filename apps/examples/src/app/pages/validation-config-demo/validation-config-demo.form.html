@@ -137,7 +137,7 @@
     <ngx-form-section
       tone="purple"
       title="Cascade Validation"
-      description="Changing country triggers state and zip code validation."
+      description="Changing country triggers state and postal code validation."
     >
       <div class="grid grid-cols-1 gap-6 sm:grid-cols-3">
         <ngx-control-wrapper class="form-field" ariaRequired>
@@ -175,7 +175,7 @@
 
         <ngx-control-wrapper class="form-field" ariaRequired>
           <label>
-            <span class="label-text label-required">Postal Code</span>
+            <span class="label-text label-required">Postal code</span>
             <input
               class="input-field"
               type="text"
@@ -227,9 +227,9 @@
 
     <div class="flex justify-end gap-3 pt-4">
       <button type="button" class="btn btn-secondary" (click)="onReset()">
-        Reset Form
+        Reset
       </button>
-      <button type="submit" class="btn btn-primary">Submit Form</button>
+      <button type="submit" class="btn btn-primary">Save details</button>
     </div>
 
     <!-- Stays mounted, so screen readers announce the panel when it appears. -->

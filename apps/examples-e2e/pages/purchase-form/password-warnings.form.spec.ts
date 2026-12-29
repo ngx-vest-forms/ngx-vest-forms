@@ -71,7 +71,7 @@ test.describe('Password Warnings - Vest warn() Integration', () => {
       );
 
       // Should contain actual warning messages
-      await expect(warningsContainer).toContainText(/12 characters/i);
+      await expect(warningsContainer).toContainText(/use 12\+ characters/i);
       await expect(warningsContainer).toContainText(
         /mix of uppercase, lowercase/i
       );
@@ -105,7 +105,7 @@ test.describe('Password Warnings - Vest warn() Integration', () => {
       // Fill minimum required fields
       await fillAndBlur(page.getByLabel(/first name/i), 'John');
       await fillAndBlur(page.getByLabel(/last name/i), 'Doe');
-      await fillAndBlur(page.getByLabel(/birth date/i), '1990-01-01');
+      await fillAndBlur(page.getByLabel(/date of birth/i), '1990-01-01');
       await fillAndBlur(page.getByLabel(/age/i), '33');
 
       // Gender selection - use locator by id due to label structure
@@ -129,7 +129,7 @@ test.describe('Password Warnings - Vest warn() Integration', () => {
       await fillAndBlur(page.getByLabel(/street/i).first(), 'Main St');
       await fillAndBlur(page.getByLabel(/number/i).first(), '123');
       await fillAndBlur(page.getByLabel(/city/i).first(), 'New York');
-      await fillAndBlur(page.getByLabel(/zipcode/i).first(), '10001');
+      await fillAndBlur(page.getByLabel(/postal code/i).first(), '10001');
       await fillAndBlur(page.getByLabel(/country/i).first(), 'USA');
     });
 
@@ -211,7 +211,7 @@ test.describe('Password Warnings - Vest warn() Integration', () => {
       await expect(warningsContainer).toContainText(/characters/i);
 
       // Should show length warning
-      await expect(warningsContainer).toContainText(/12 characters/i);
+      await expect(warningsContainer).toContainText(/use 12\+ characters/i);
 
       // Should NOT show complexity warning (complexity satisfied)
       await expect(warningsContainer).not.toContainText(
@@ -237,7 +237,7 @@ test.describe('Password Warnings - Vest warn() Integration', () => {
       );
 
       // Should NOT show length warning (12+ chars)
-      await expect(warningsContainer).not.toContainText(/12 characters/i);
+      await expect(warningsContainer).not.toContainText(/use 12\+ characters/i);
     });
   });
 
@@ -288,7 +288,7 @@ test.describe('Password Warnings - Vest warn() Integration', () => {
       );
 
       // Should show length warning
-      const lengthWarning = warningsContainer.getByText(/12 characters/i);
+      const lengthWarning = warningsContainer.getByText(/use 12\+ characters/i);
       await expect(lengthWarning).toBeVisible();
 
       // Should show complexity warning
@@ -336,7 +336,7 @@ test.describe('Password Warnings - Vest warn() Integration', () => {
 
       // Warnings should still be visible
       await expect(warningsContainer).toBeVisible();
-      await expect(warningsContainer).toContainText(/12 characters/i);
+      await expect(warningsContainer).toContainText(/use 12\+ characters/i);
     });
   });
 });

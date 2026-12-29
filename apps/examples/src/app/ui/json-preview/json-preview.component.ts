@@ -13,8 +13,12 @@ import { Component, computed, input } from '@angular/core';
       </h3>
     }
 
+    <!-- Focusable so the keyboard can scroll it. -->
     <pre
-      class="mt-2 overflow-x-auto overflow-y-auto rounded-lg bg-gray-50 p-3 text-xs text-gray-800 dark:bg-gray-900 dark:text-gray-300"
+      tabindex="0"
+      role="region"
+      [attr.aria-label]="title() || 'JSON preview'"
+      class="focus-visible:outline-primary-600 dark:focus-visible:outline-primary-400 mt-2 overflow-x-auto overflow-y-auto rounded-lg bg-gray-50 p-3 text-xs text-gray-800 focus-visible:outline-2 focus-visible:outline-offset-2 dark:bg-gray-900 dark:text-gray-300"
       [style.resize]="'vertical'"
       [style.minBlockSize]="'8lh'"
       [style.blockSize]="'min(' + maxLines() + 'lh, max-content)'"

@@ -432,7 +432,7 @@ export class PurchaseForm {
         return {
           title: 'Network error',
           message:
-            'We could not reach the people service. Please check your connection and try again.',
+            'We could not reach the people service. Check your connection and try again.',
           detail,
         };
       }
@@ -455,8 +455,8 @@ export class PurchaseForm {
       title: 'Request failed',
       message:
         request?.personId === '1'
-          ? 'We could not load Luke Skywalker right now. Please try again.'
-          : 'We could not load demo data for this request. Please try again.',
+          ? 'We could not load Luke Skywalker right now. Try again.'
+          : 'We could not load demo data for this request. Try again.',
     };
   }
 

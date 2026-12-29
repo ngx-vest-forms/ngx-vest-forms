@@ -10,7 +10,7 @@ export const complexNestedContent = defineExampleContent({
       'A dynamic, repeatable teamMembers collection stored as an id-keyed record',
       'Add/remove rows that mutate the keyed record immutably and emit (formValueChange)',
       'Validation refreshing correctly after a structural change — removed rows drop their tests',
-      'A ROOT_FORM rule ("At least one team member is required") plus a warn() advisory for large teams',
+      'A ROOT_FORM rule ("Add at least one team member") plus a warn() advisory for large teams',
       'Decomposition into deep modules: model, suite, child component, form-body, and page',
     ],
   },

@@ -54,5 +54,5 @@ from the suite.
 schema marks every property `enforce.optional(...)`, so a focused run never
 fails purely because sibling fields are absent. The nested `address` object is
 described once inside the schema instead of being duplicated in an external
-contract, and business rules (required fields, email pattern, age 18–120, ZIP
-4–6 digits) live in `test()` callbacks close to the form UI.
+contract, and business rules (required fields, email pattern, age 18–120, a postal
+code of 4 to 6 digits) live in `test()` callbacks close to the form UI.

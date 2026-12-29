@@ -148,8 +148,8 @@ This system explicitly rejects: heavy-handed SaaS dashboard aesthetics (gradient
 One tightly-focused accent ramp; neutral Tailwind grays fill everything else.
 
 ### Primary
-- **Confident Teal 700** (`oklch(0.473 0.111 191.25)` ≈ `#1f6d6e`): Primary button background, active sidebar indicator. The anchor of the action vocabulary.
-- **Confident Teal 600** (`oklch(0.551 0.128 189.206)` ≈ `#27888a`): Dark-mode primary button background.
+- **Confident Teal 700** (`oklch(0.473 0.111 191.25)` ≈ `#1f6d6e`): Primary button background in both themes, active sidebar indicator. The anchor of the action vocabulary.
+- **Confident Teal 600** (`oklch(0.551 0.128 189.206)` ≈ `#27888a`): Active navigation indicator and completed-step fill.
 - **Confident Teal 500** (`oklch(0.647 0.138 186.42)` ≈ `#38a9ab`): Focus rings, active input borders.
 - **Confident Teal 50–200**: Hover tints, active nav highlight backgrounds, form section subtonal fills.
 
@@ -212,10 +212,10 @@ When cards need internal structure (e.g. the `ngx-form-section` component), the 
 
 ### Buttons
 - **Shape:** rounded-lg (8px) for all buttons. Full-pill (`rounded-full`) reserved for status badges and icon-only circular actions only.
-- **Primary** (`btn-primary`): teal-700 bg, white text, hover → teal-800. Focus: 4-ring at teal-300 (light) or teal-800 (dark). The dominant call-to-action.
+- **Primary** (`btn-primary`): teal-700 bg, white text, hover → teal-800, in both themes. Focus: 4-ring at teal-300 (light) or teal-800 (dark). The dominant call-to-action.
 - **Secondary** (`btn-secondary`): white bg, gray-700 text, 1px gray-300 border. Hover → gray-50. The "reset" or "cancel" register. Pair with primary; don't stack two primaries.
 - **Danger** (`btn-danger`): white bg, red-700 text, 1px red-300 border. Destructive actions only. Focus: 4-ring red-200.
-- **Success** (`btn-success`): green-600 bg, white text. Submission confirmation; appears after successful validation pass.
+- **Success** (`btn-success`): green-700 bg, white text, hover → green-800, in both themes. Submission confirmation; appears after successful validation pass.
 - **Input action** (`btn-input-action`): small (xs text, 3/1.5 padding), positioned inside input containers. Comes in primary (blue tint) and danger (red tint) variants.
 - **States:** every button variant must implement default → hover → focus → active → disabled. Disabled uses `opacity-50 cursor-not-allowed`; do not change color or shape.
 

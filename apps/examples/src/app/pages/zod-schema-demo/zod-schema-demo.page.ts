@@ -1,4 +1,4 @@
-import { Component, signal } from '@angular/core';
+import { Component, signal, viewChild } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import type { NgxSubmitSettledEvent } from 'ngx-vest-forms';
 import { AlertPanel } from '../../ui/alert-panel/alert-panel.component';
@@ -38,6 +38,8 @@ export class ZodSchemaDemoPageComponent {
 
   protected readonly outcome = signal<'success' | 'invalid' | null>(null);
 
+  private readonly formBody = viewChild(ZodSchemaDemoFormBody);
+
   protected onFormValueChange(value: ZodSchemaDemoModel): void {
     this.formValue.set(value);
     // The outcome describes the value that was submitted; an edit makes it stale.
@@ -46,5 +48,11 @@ export class ZodSchemaDemoPageComponent {
 
   protected onSubmit(event: NgxSubmitSettledEvent<ZodSchemaDemoModel>): void {
     this.outcome.set(event.valid ? 'success' : 'invalid');
+  }
+
+  protected reset(): void {
+    this.outcome.set(null);
+    this.formBody()?.resetFormState({});
+    this.formValue.set({});
   }
 }

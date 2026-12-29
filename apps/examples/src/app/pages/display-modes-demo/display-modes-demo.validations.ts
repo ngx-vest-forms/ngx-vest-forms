@@ -5,19 +5,19 @@ import type { DisplayModesDemoModel } from './display-modes-demo.model';
 export const displayModesDemoSuite: NgxVestSuite<DisplayModesDemoModel> =
   create((model: DisplayModesDemoModel) => {
     // Error validations
-    test('tokenDefaultError', 'This field is required', () => {
+    test('tokenDefaultError', 'Username is required', () => {
       enforce(model.tokenDefaultError).isNotBlank();
     });
 
-    test('alwaysError', 'This field is required', () => {
+    test('alwaysError', 'Username is required', () => {
       enforce(model.alwaysError).isNotBlank();
     });
 
-    test('dirtyError', 'This field is required', () => {
+    test('dirtyError', 'Username is required', () => {
       enforce(model.dirtyError).isNotBlank();
     });
 
-    test('submitError', 'This field is required', () => {
+    test('submitError', 'Username is required', () => {
       enforce(model.submitError).isNotBlank();
     });
 

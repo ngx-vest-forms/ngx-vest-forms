@@ -22,7 +22,7 @@ test.describe('Purchase Form', () => {
       await test.step('Focus and blur required fields to trigger validation', async () => {
         const firstName = page.getByLabel(/first name/i);
         const lastName = page.getByLabel(/last name/i);
-        const dateOfBirth = page.getByLabel(/birth date/i);
+        const dateOfBirth = page.getByLabel(/date of birth/i);
         const age = page.getByLabel(/age/i);
 
         await firstName.focus();
@@ -49,7 +49,7 @@ test.describe('Purchase Form', () => {
       await test.step('Fill required fields and verify errors clear', async () => {
         const firstName = page.getByLabel(/first name/i);
         const lastName = page.getByLabel(/last name/i);
-        const dateOfBirth = page.getByLabel(/birth date/i);
+        const dateOfBirth = page.getByLabel(/date of birth/i);
         const age = page.getByLabel(/age/i);
 
         // Fill all fields first, then verify validity
@@ -474,7 +474,7 @@ test.describe('Purchase Form', () => {
       await expect(second).toHaveValue('222');
 
       await fillAndBlur(first, '');
-      await expectFieldHasError(first, /valid phonenumber/i);
+      await expectFieldHasError(first, /phone number is required/i);
 
       await page.getByRole('button', { name: 'Remove phone number 1' }).click();
 
@@ -484,7 +484,7 @@ test.describe('Purchase Form', () => {
       await expect(
         first
           .locator('xpath=ancestor::ngx-control-wrapper[1]')
-          .getByText(/valid phonenumber/i)
+          .getByText(/phone number is required/i)
       ).toHaveCount(0);
       await expect(
         page.getByLabel('Phone number 2', { exact: true })
@@ -537,7 +537,9 @@ test.describe('Purchase Form', () => {
         const streetError = billingSection.getByText(/street.*required/i);
         const numberError = billingSection.getByText(/number.*required/i);
         const cityError = billingSection.getByText(/city.*required/i);
-        const zipcodeError = billingSection.getByText(/zipcode.*required/i);
+        const zipcodeError = billingSection.getByText(
+          /postal code is required/i
+        );
         const countryError = billingSection.getByText(/country.*required/i);
 
         // Verify all address validation errors are visible

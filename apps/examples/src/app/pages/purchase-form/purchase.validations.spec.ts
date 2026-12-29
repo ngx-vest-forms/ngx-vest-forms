@@ -33,7 +33,7 @@ describe('Purchase Validations', () => {
 
     const { result } = await waitForSuiteResult(run);
     expect(result.hasErrors('userId')).toBe(true);
-    expect(result.getErrors('userId')).toContain('userId is already taken');
+    expect(result.getErrors('userId')).toContain('User ID is already taken');
   });
 
   it('should pass validation when userId does not exist (async)', async () => {
@@ -63,7 +63,7 @@ describe('Purchase Validations', () => {
     );
 
     expect(mockSwapiService.userIdExists).toHaveBeenCalledTimes(1);
-    expect(result.getErrors('userId')).toContain('userId is already taken');
+    expect(result.getErrors('userId')).toContain('User ID is already taken');
   });
 
   // A userId can be in the model before its field is validated: an edit
@@ -82,7 +82,7 @@ describe('Purchase Validations', () => {
     const { result } = await waitForSuiteResult(run);
 
     expect(mockSwapiService.userIdExists).toHaveBeenCalledTimes(1);
-    expect(result.getErrors('userId')).toContain('userId is already taken');
+    expect(result.getErrors('userId')).toContain('User ID is already taken');
   });
 
   it('requires an emergency contact only for a known age under 18', () => {
@@ -110,5 +110,16 @@ describe('Purchase Validations', () => {
 
     expect(hasError('')).toBe(false);
     expect(hasError('Main St')).toBe(true);
+  });
+
+  it('drops the password mismatch once the password is only whitespace', () => {
+    const suite = createPurchaseValidationSuite(mockSwapiService);
+    const mismatch = (password: string) =>
+      suite
+        .run({ passwords: { password, confirmPassword: 'different' } })
+        .getErrors('passwords');
+
+    expect(mismatch('longenough1')).toEqual(['Passwords do not match']);
+    expect(mismatch('   ')).toEqual([]);
   });
 });

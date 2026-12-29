@@ -55,7 +55,7 @@
         #formBody
         [formValue]="formValue()"
         [suite]="suite"
-        [validationConfig]="validationConfig"
+        [validationConfig]="validationConfig()"
         (formValueChange)="formValue.set($event)"
         (fieldBlurred)="handleFieldBlur($event)"
         (submitted)="save($event)"

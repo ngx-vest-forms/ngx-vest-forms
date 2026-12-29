@@ -6,7 +6,7 @@ export const zodSchemaContent = defineExampleContent({
     title: 'What this demonstrates',
     points: [
       'A Zod schema (z.object) bound through [formContract] as the Form Contract: it describes the expected structure of the Form Model, and in development it logs a warning when the value does not match',
-      'The Form Contract never changes validity. Only the Vest Suite produces Errors, so the rules live in test() callbacks: required fields, email format, age 18 to 120 and a ZIP code of 4 to 6 digits',
+      'The Form Contract never changes validity. Only the Vest Suite produces Errors, so the rules live in test() callbacks: required fields, email format, age 18 to 120 and a postal code of 4 to 6 digits',
       'Every Zod field is optional because the Form Model is partial while the user types. The schema carries no rules because a Form Contract issue only reaches the console in development and never becomes a field Error',
       'ngx-vest-forms running focused per-field validation via suite.only(field).run(model)',
       'Live form state, warnings, validated fields, and pending status via createFormFeedbackSignals',

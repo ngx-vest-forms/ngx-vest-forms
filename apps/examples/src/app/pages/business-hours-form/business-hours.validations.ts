@@ -13,7 +13,7 @@ export const businessHoursSuite: NgxVestSuite<BusinessHoursFormModel> = create(
     const entries = Object.entries(model.businessHours?.values ?? {});
     const addValue = model.businessHours?.addValue;
 
-    test(ROOT_FORM, 'You should have at least one business hour', () => {
+    test(ROOT_FORM, 'Add at least one business hour', () => {
       enforce((values?.length || 0) > 0).isTruthy();
     });
     omitWhen(values?.length < 2, () => {
@@ -81,21 +81,21 @@ function validateBusinessHourModel(
   // Skip all validation if both fields are empty and that's allowed (add-new UI)
   omitWhen(isEmptyPair, () => {
     // Required validations
-    test(`${field}.from`, 'Required', () => {
+    test(`${field}.from`, 'From is required', () => {
       enforce(model?.from).isNotBlank();
     });
-    test(`${field}.to`, 'Required', () => {
+    test(`${field}.to`, 'To is required', () => {
       enforce(model?.to).isNotBlank();
     });
 
     // Format validation - only when field has a value
     omitWhen(isBlank(model?.from), () => {
-      test(`${field}.from`, 'Should be a valid time', () => {
+      test(`${field}.from`, 'Enter a valid time', () => {
         enforce(isValidTime(model?.from)).isTruthy();
       });
     });
     omitWhen(isBlank(model?.to), () => {
-      test(`${field}.to`, 'Should be a valid time', () => {
+      test(`${field}.to`, 'Enter a valid time', () => {
         enforce(isValidTime(model?.to)).isTruthy();
       });
     });

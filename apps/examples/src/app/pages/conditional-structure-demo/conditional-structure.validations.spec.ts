@@ -70,7 +70,7 @@ describe('Conditional Structure Validations', () => {
       });
 
       expect(result.getErrors('deliveryEmail')).toContain(
-        'Enter a valid delivery email'
+        'Enter a valid email address'
       );
     });
 

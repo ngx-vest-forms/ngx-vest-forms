@@ -39,17 +39,13 @@ export const submissionPatternsSuite: NgxVestSuite<SubmissionPatternsModel> =
 
       // Advisory, non-blocking guidance: an 8–11 char password is allowed
       // but nudged toward something stronger.
-      test(
-        'password',
-        'Consider using 12+ characters for a stronger password',
-        () => {
-          warn();
-          enforce(model.password ?? '').longerThanOrEquals(12);
-        }
-      );
+      test('password', 'For better security, use 12+ characters', () => {
+        warn();
+        enforce(model.password ?? '').longerThanOrEquals(12);
+      });
     });
 
-    test('acceptTerms', 'You must accept the terms', () => {
+    test('acceptTerms', 'Accept the terms of service to continue', () => {
       enforce(model.acceptTerms).isTruthy();
     });
   });

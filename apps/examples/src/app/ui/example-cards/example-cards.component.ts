@@ -85,7 +85,7 @@ import { Card } from '../card/card.component';
             @if (content().learn.nextStep; as nextStep) {
               <a
                 [routerLink]="['/', nextStep.route]"
-                class="text-primary-700 hover:text-primary-800 dark:text-primary-400 dark:hover:text-primary-300 col-start-2 mt-4 inline-flex items-center gap-1 justify-self-start text-sm font-medium"
+                class="text-primary-700 hover:text-primary-800 dark:text-primary-400 dark:hover:text-primary-300 col-start-2 mt-4 inline-flex min-h-6 items-center gap-1 justify-self-start text-sm font-medium"
               >
                 {{ nextStep.label }}
                 <span aria-hidden="true">→</span>

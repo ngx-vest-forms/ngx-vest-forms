@@ -28,7 +28,7 @@ export const createPurchaseValidationSuite = (
       });
 
       omitWhen(!model.userId || (model.userId as string).trim() === '', () => {
-        test('userId', 'userId is already taken', async ({ signal }) => {
+        test('userId', 'User ID is already taken', async ({ signal }) => {
           const exists = await lastValueFrom(
             swapiService
               .userIdExists(model.userId as string)
@@ -45,7 +45,7 @@ export const createPurchaseValidationSuite = (
       test('lastName', 'Last name is required', () => {
         enforce(model.lastName).isNotBlank();
       });
-      test('birthDate', 'Birth date is required', () => {
+      test('birthDate', 'Date of birth is required', () => {
         enforce(model.birthDate).isNotEmpty();
       });
       test('age', 'Age is required', () => {
@@ -62,13 +62,9 @@ export const createPurchaseValidationSuite = (
         enforce(model.gender).isNotBlank();
       });
       omitWhen(model.gender !== 'other', () => {
-        test(
-          'genderOther',
-          'If gender is other, you have to specify the gender',
-          () => {
-            enforce(model.genderOther).isNotBlank();
-          }
-        );
+        test('genderOther', 'Specify your gender', () => {
+          enforce(model.genderOther).isNotBlank();
+        });
       });
       test('productId', 'Product is required', () => {
         enforce(model.productId).isNotBlank();
@@ -110,14 +106,14 @@ export const createPurchaseValidationSuite = (
           });
         }
       );
-      test('passwords.password', 'Password is not filled in', () => {
+      test('passwords.password', 'Password is required', () => {
         enforce(model.passwords?.password).isNotBlank();
       });
       // Non-blocking password strength warnings
       omitWhen(!model.passwords?.password, () => {
         test(
           'passwords.password',
-          'Password should be at least 12 characters for better security',
+          'For better security, use 12+ characters',
           () => {
             warn();
             enforce(model.passwords?.password).longerThanOrEquals(12);
@@ -138,17 +134,13 @@ export const createPurchaseValidationSuite = (
           }
         );
       });
-      omitWhen(!model.passwords?.password, () => {
-        test(
-          'passwords.confirmPassword',
-          'Confirm password is not filled in',
-          () => {
-            enforce(model.passwords?.confirmPassword).isNotBlank();
-          }
-        );
+      // Required even while Password is empty, so an empty submit reports it.
+      test('passwords.confirmPassword', 'Confirm password is required', () => {
+        enforce(model.passwords?.confirmPassword).isNotBlank();
       });
       omitWhen(
-        !model.passwords?.password || !model.passwords?.confirmPassword,
+        !model.passwords?.password?.trim() ||
+          !model.passwords?.confirmPassword?.trim(),
         () => {
           test('passwords', 'Passwords do not match', () => {
             enforce(model.passwords?.confirmPassword).equals(
@@ -178,38 +170,38 @@ type RulesByField = Partial<
 
 export const purchaseValidationErrorRulesByField = {
   [ROOT_FORM]: ['Brecht is not 30 anymore'],
-  userId: ['userId is already taken'],
+  userId: ['User ID is already taken'],
   firstName: ['First name is required'],
   lastName: ['Last name is required'],
-  birthDate: ['Birth date is required'],
+  birthDate: ['Date of birth is required'],
   age: ['Age is required'],
   emergencyContact: ['Emergency contact is required'],
   gender: ['Gender is required'],
-  genderOther: ['If gender is other, you have to specify the gender'],
+  genderOther: ['Specify your gender'],
   productId: ['Product is required'],
   quantity: ['Quantity is required', 'Quantity must be at least 1'],
   justification: ['Justification is required when quantity exceeds 5'],
   'addresses.billingAddress.street': ['Street is required'],
   'addresses.billingAddress.city': ['City is required'],
-  'addresses.billingAddress.zipcode': ['Zipcode is required'],
+  'addresses.billingAddress.zipcode': ['Postal code is required'],
   'addresses.billingAddress.number': ['Number is required'],
   'addresses.billingAddress.country': ['Country is required'],
   'addresses.shippingAddress.street': ['Street is required'],
   'addresses.shippingAddress.city': ['City is required'],
-  'addresses.shippingAddress.zipcode': ['Zipcode is required'],
+  'addresses.shippingAddress.zipcode': ['Postal code is required'],
   'addresses.shippingAddress.number': ['Number is required'],
   'addresses.shippingAddress.country': ['Country is required'],
   addresses: ['The addresses appear to be the same'],
-  'passwords.password': ['Password is not filled in'],
-  'passwords.confirmPassword': ['Confirm password is not filled in'],
+  'passwords.password': ['Password is required'],
+  'passwords.confirmPassword': ['Confirm password is required'],
   passwords: ['Passwords do not match'],
-  phonenumbers: ['You should have at least one phonenumber'],
-  _flat: ['Should be a valid phonenumber'],
+  phonenumbers: ['Add at least one phone number'],
+  _flat: ['Phone number is required'],
 } satisfies RulesByField;
 
 export const purchaseValidationWarningRulesByField = {
   'passwords.password': [
-    'Password should be at least 12 characters for better security',
+    'For better security, use 12+ characters',
     'Consider using a mix of uppercase, lowercase, numbers, and symbols',
   ],
 } satisfies RulesByField;

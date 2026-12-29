@@ -130,7 +130,7 @@ export class WizardNavigationComponent {
   readonly showSubmit = input(false);
   /** Only disable during active submission to prevent double-clicks */
   readonly isSubmitting = input(false);
-  readonly submitLabel = input('Submit All');
+  readonly submitLabel = input('Complete registration');
 
   readonly previous = output();
   readonly submitAll = output();

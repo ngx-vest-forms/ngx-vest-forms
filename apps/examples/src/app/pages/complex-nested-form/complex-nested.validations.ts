@@ -18,7 +18,7 @@ export const complexNestedSuite: NgxVestSuite<ComplexNestedModel> = create(
   (model: ComplexNestedModel) => {
     const memberEntries = Object.entries(model.teamMembers ?? {});
 
-    test(ROOT_FORM, 'At least one team member is required', () => {
+    test(ROOT_FORM, 'Add at least one team member', () => {
       enforce(memberEntries.length).greaterThan(0);
     });
 
