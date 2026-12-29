@@ -94,11 +94,21 @@ export class AutoSaveDemoPageComponent {
   );
   protected readonly exampleContent = autoSaveContent;
   protected readonly suite = autoSaveDemoSuite;
-  protected readonly validationConfig =
-    createValidationConfig<AutoSaveDemoModel>()
-      .bidirectional('quantity', 'quantityJustification')
-      .whenChanged('preferredContactMethod', 'email')
-      .build();
+  // The email field exists only for email updates. A dependency on a field
+  // that is not rendered makes the form wait for it and log NGX-107.
+  private readonly usesEmail = computed(
+    () => this.formValue().preferredContactMethod === 'email'
+  );
+  protected readonly validationConfig = computed(() => {
+    const config = createValidationConfig<AutoSaveDemoModel>().bidirectional(
+      'quantity',
+      'quantityJustification'
+    );
+    if (this.usesEmail()) {
+      config.whenChanged('preferredContactMethod', 'email');
+    }
+    return config.build();
+  });
 
   protected readonly saveStatus = signal<AutoSaveStatus>({ kind: 'idle' });
   private readonly lastSavedDraftKey = signal(
