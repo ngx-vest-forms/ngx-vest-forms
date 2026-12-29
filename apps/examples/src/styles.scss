@@ -204,7 +204,7 @@ html.dark [ngxFormGroupWrapper] {
   }
 
   .radio-group {
-    @apply flex gap-6;
+    @apply flex flex-wrap gap-x-6 gap-y-2;
   }
 
   .radio-item {
@@ -302,11 +302,12 @@ html.dark [ngxFormGroupWrapper] {
   }
 
   .business-hours-item-layout {
-    @apply flex items-start justify-between gap-4;
+    @apply flex flex-wrap items-start justify-between gap-4;
   }
 
+  /* The button moves below the inputs before they get too narrow. */
   .business-hours-item-main {
-    @apply flex-grow;
+    flex: 1 1 8.75rem;
   }
 
   .business-hours-remove-btn {
