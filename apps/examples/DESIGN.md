@@ -215,7 +215,7 @@ When cards need internal structure (e.g. the `ngx-form-section` component), the 
 - **Primary** (`btn-primary`): teal-700 bg, white text, hover → teal-800, in both themes. Focus: 4-ring at teal-300 (light) or teal-800 (dark). The dominant call-to-action.
 - **Secondary** (`btn-secondary`): white bg, gray-700 text, 1px gray-300 border. Hover → gray-50. The "reset" or "cancel" register. Pair with primary; don't stack two primaries.
 - **Danger** (`btn-danger`): white bg, red-700 text, 1px red-300 border. Destructive actions only. Focus: 4-ring red-200.
-- **Success** (`btn-success`): green-600 bg, white text. Submission confirmation; appears after successful validation pass.
+- **Success** (`btn-success`): green-700 bg, white text, hover → green-800, in both themes. Submission confirmation; appears after successful validation pass.
 - **Input action** (`btn-input-action`): small (xs text, 3/1.5 padding), positioned inside input containers. Comes in primary (blue tint) and danger (red tint) variants.
 - **States:** every button variant must implement default → hover → focus → active → disabled. Disabled uses `opacity-50 cursor-not-allowed`; do not change color or shape.
 
