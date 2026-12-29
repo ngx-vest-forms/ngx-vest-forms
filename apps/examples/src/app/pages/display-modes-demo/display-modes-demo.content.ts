@@ -17,7 +17,6 @@ export const displayModesContent = defineExampleContent({
   ],
   why: 'An error that appears too early interrupts the user, and one that appears too late is easy to miss. Pick a display mode for each and see when the message shows.',
   demonstrates: {
-    icon: '👁️',
     title: 'What this demonstrates',
     points: [
       'errorDisplayMode and warningDisplayMode on ngx-control-wrapper decide when the error and the warning of one field show.',

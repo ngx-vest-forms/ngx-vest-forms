@@ -187,7 +187,7 @@ html.dark [ngxFormGroupWrapper] {
   }
 
   .btn-input-action-primary {
-    @apply bg-blue-100 text-blue-800 hover:bg-blue-200 focus:ring-blue-500 dark:bg-blue-900/30 dark:text-blue-300 dark:hover:bg-blue-900/50;
+    @apply bg-primary-100 text-primary-800 hover:bg-primary-200 focus:ring-primary-500 dark:bg-primary-900/30 dark:text-primary-300 dark:hover:bg-primary-900/50;
   }
 
   .field-hint {

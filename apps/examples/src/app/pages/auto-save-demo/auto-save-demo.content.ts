@@ -8,7 +8,6 @@ export const autoSaveContent = defineExampleContent({
   ],
   why: 'Leaving a changed field queues a draft save, unless that draft is already saved or queued. The form can still be invalid at that point; only submit needs a valid form.',
   demonstrates: {
-    icon: '💾',
     title: 'What this demonstrates',
     points: [
       'Drafts auto-save when a changed field blurs, driven by the fieldBlur output of the library and its NgxFieldBlurEvent payload (field, value, formValue, dirty, touched, valid, pending); the demo form re-exposes it as (fieldBlurred).',

@@ -17,7 +17,6 @@ export const accessibleWrapperContent = defineExampleContent({
   ],
   why: 'A field sometimes needs markup that ngx-control-wrapper does not offer. ngxErrorControl adds the ARIA wiring to your own markup, and the template shows all of it.',
   demonstrates: {
-    icon: '♿',
     title: 'What this demonstrates',
     points: [
       'FormErrorControlDirective gives custom wrappers the same error/warning/pending IDs and ARIA helpers as the built-in wrappers.',

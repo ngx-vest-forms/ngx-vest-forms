@@ -14,7 +14,6 @@ export const businessHoursContent = defineExampleContent({
   ],
   why: 'A list of time ranges needs rules for each row and rules for the whole list. One suite holds both, and it runs again when a row is added or removed.',
   demonstrates: {
-    icon: '🕒',
     title: 'What this demonstrates',
     points: [
       'A dynamic, keyed collection of from/to time ranges that can be added and removed at runtime',

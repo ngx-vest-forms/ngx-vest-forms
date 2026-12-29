@@ -17,7 +17,6 @@ export const conditionalStructureContent = defineExampleContent({
   ],
   why: 'A field that disappears can leave its value in the model and its rule in the suite. This page clears the value, skips the rule and submits only the fields of the active branch.',
   demonstrates: {
-    icon: '🧹',
     title: 'What this demonstrates',
     points: [
       'clearFieldsWhen() removes stale values when a conditional input disappears or becomes irrelevant.',

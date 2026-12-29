@@ -7,7 +7,6 @@ export const starterContent = defineExampleContent({
   ],
   why: 'This is the smallest complete setup: one component, one Vest suite and only public API. Copy starter.form.ts and starter.validations.ts into your app.',
   demonstrates: {
-    icon: '🚀',
     title: 'What this demonstrates',
     points: [
       'The minimal end-to-end setup: one component file plus one Vest suite file',

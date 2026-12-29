@@ -17,7 +17,6 @@ export const signalFormsInteropContent = defineExampleContent({
   ],
   why: 'A control written for Angular Signal Forms also works with [ngModel]. A design system then ships one version of each control, without a ControlValueAccessor.',
   demonstrates: {
-    icon: '🔌',
     title: 'What this demonstrates',
     points: [
       'A seat stepper implementing FormValueControl<number> and a switch implementing FormCheckboxControl, both from @angular/forms/signals',

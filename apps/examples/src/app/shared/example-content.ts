@@ -47,8 +47,6 @@ export type ExampleContent = {
   readonly why: string;
   /** "What this demonstrates" — the capabilities the page exercises. */
   readonly demonstrates: {
-    /** Single emoji used as the card glyph (decorative). */
-    readonly icon: string;
     /** Card title, usually "What this demonstrates". */
     readonly title: string;
     /** Capability bullets — what the running demo proves. */

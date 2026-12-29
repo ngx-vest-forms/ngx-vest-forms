@@ -27,7 +27,7 @@
           </h3>
           <button
             type="button"
-            class="text-xs text-blue-600 hover:underline dark:text-blue-400"
+            class="text-primary-700 dark:text-primary-400 text-xs hover:underline"
             [attr.aria-label]="'Edit ' + section.title"
             (click)="goToStep.emit(section.id)"
           >
@@ -53,7 +53,7 @@
           id="acceptTerms"
           type="checkbox"
           name="acceptTerms"
-          class="mt-1 h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+          class="text-primary-600 focus:ring-primary-500 mt-1 h-4 w-4 rounded border-gray-300"
           aria-required="true"
           [ngModel]="data().acceptTerms"
         />
@@ -72,7 +72,7 @@
           id="acceptPrivacy"
           type="checkbox"
           name="acceptPrivacy"
-          class="mt-1 h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+          class="text-primary-600 focus:ring-primary-500 mt-1 h-4 w-4 rounded border-gray-300"
           aria-required="true"
           [ngModel]="data().acceptPrivacy"
         />

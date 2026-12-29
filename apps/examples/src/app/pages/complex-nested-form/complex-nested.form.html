@@ -19,7 +19,7 @@
   (formValueChange)="formValueChange.emit($event)"
 >
   <div class="form-shell form-stack">
-    <ngx-form-section title="Company" tone="neutral">
+    <ngx-form-section title="Company">
       <ngx-form-group-wrapper class="form-stack" ngModelGroup="company">
         <ngx-control-wrapper class="form-field form-grid-full" ariaRequired>
           <label class="label-text label-required" for="company-name"
@@ -50,7 +50,7 @@
 
     <div class="form-divider" aria-hidden="true"></div>
 
-    <ngx-form-section title="Team members" tone="neutral">
+    <ngx-form-section title="Team members">
       <div class="form-stack">
         <ngx-form-group-wrapper class="form-stack" ngModelGroup="teamMembers">
           @for (entry of memberEntries(); track entry[0]) {

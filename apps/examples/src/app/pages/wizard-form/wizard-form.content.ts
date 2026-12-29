@@ -13,7 +13,6 @@ export const wizardContent = defineExampleContent({
   ],
   why: 'Each step is its own form with its own suite, so Next validates only that step. The final submit checks the validity of all three steps, and going back keeps the entered data.',
   demonstrates: {
-    icon: '🧭',
     title: 'What this demonstrates',
     points: [
       'Three independent forms (Account, Profile, Review) each with their own Vest suite and model, coordinated by one page.',
