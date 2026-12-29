@@ -66,9 +66,14 @@ providers: [
 
 ## Behavior notes
 
-- With `on-validated-or-touch` the warning shows at load, because the form
-  validates its fields when it loads. In a form with `validationConfig` this
-  mode also shows a warning on an untouched field that depends on another one.
+- `on-validated-or-touch` shows the warning when any of these is true: a
+  validation of the field has finished, the user has left the field, or the form
+  was submitted. The first check starts when the field is created, and its
+  result counts. That is why this mode shows the warning at load here, at the
+  same moment as `always`.
+- The two modes can differ when the first check has finished before the wrapper
+  starts to watch the field. `always` then shows the warning at once, and
+  `on-validated-or-touch` waits for the next finished check, a blur or a submit.
 - The warning test comes before the error test. Vest skips the later tests of a
   field that has an error, so in the other order an empty field would never
   show its warning.

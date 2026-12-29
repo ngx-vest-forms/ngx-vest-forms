@@ -48,7 +48,7 @@ export class DisplayModesDemoPageComponent {
     string
   > = {
     'on-validated-or-touch':
-      'Default. The warning shows once validation has run. This form validates when it loads.',
+      'Default. The warning shows once validation has finished, or after you leave the field or submit.',
     'on-touch': 'The warning shows after you leave the field or submit.',
     'on-dirty':
       'The warning shows while you type, or after you leave the field or submit.',

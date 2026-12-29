@@ -30,7 +30,7 @@
           id="warningMode"
           #warningModeSelect
           class="input-field"
-          aria-describedby="warningMode-description displayMode-help"
+          aria-describedby="warningMode-description displayMode-help warningMode-note"
           [value]="warningMode()"
           (change)="onWarningModeChange(warningModeSelect.value)"
         >
@@ -49,6 +49,11 @@
     </div>
     <p id="displayMode-help" class="field-hint">
       Changing a mode resets the form.
+    </p>
+    <p id="warningMode-note" class="field-hint">
+      The form validates the field when it loads. That is why
+      <code>on-validated-or-touch</code> and <code>always</code> show the
+      warning at the same moment here.
     </p>
   </div>
 
