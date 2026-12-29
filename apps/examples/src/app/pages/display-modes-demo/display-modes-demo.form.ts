@@ -13,6 +13,7 @@ import {
   NgxVestForms,
   type NgxVestSuite,
 } from 'ngx-vest-forms';
+import { clearResetValues } from '../../shared/clear-reset-values';
 import { Card } from '../../ui/card/card.component';
 import { FormSectionComponent } from '../../ui/form-section/form-section.component';
 import type { DisplayModesDemoModel } from './display-modes-demo.model';
@@ -62,6 +63,10 @@ export class DisplayModesDemoFormBody {
   }
 
   resetFormState(value: DisplayModesDemoModel): void {
-    this.vestForm()?.resetForm(value);
+    const vestForm = this.vestForm();
+    if (vestForm) {
+      vestForm.resetForm(value);
+      clearResetValues(vestForm.ngForm.form);
+    }
   }
 }
