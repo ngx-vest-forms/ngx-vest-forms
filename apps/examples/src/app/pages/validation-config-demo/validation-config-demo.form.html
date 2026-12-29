@@ -24,10 +24,11 @@
               id="password"
               name="password"
               [ngModel]="formValue().password"
-              placeholder="Enter password (min 8 chars)"
+              aria-describedby="password-hint"
               autocomplete="new-password"
             />
           </label>
+          <p id="password-hint" class="field-hint">At least 8 characters</p>
         </ngx-control-wrapper>
 
         <ngx-control-wrapper class="form-field" ariaRequired>
@@ -148,7 +149,7 @@
               name="country"
               [ngModel]="formValue().country"
             >
-              <option value="">Select country...</option>
+              <option [ngValue]="undefined">Select country...</option>
               <option value="US">United States</option>
               <option value="CA">Canada</option>
               <option value="UK">United Kingdom</option>

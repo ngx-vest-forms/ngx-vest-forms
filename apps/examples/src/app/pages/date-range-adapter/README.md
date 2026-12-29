@@ -53,4 +53,5 @@ model, writes both paths with `setValueAtPath`, and emits the new model.
 bidirectional `validationConfig` revalidates both dates. The Vest suite
 requires both dates, enforces return-after-departure inside `omitWhen`, and
 adds a non-blocking `warn()` suggesting at least three days between dates.
+A valid submit shows a confirmation in a `role="status"` region.
 Switching approaches resets the form and the adapter's touched state.

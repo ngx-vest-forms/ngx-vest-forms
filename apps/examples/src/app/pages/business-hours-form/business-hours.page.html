@@ -48,6 +48,7 @@
           [businessHoursValues]="businessHoursValues()"
           (formValueChange)="formValue.set($event)"
           (businessHoursChange)="onBusinessHoursChange($event)"
+          (resetRequested)="reset()"
         />
       </ngx-card>
     </div>

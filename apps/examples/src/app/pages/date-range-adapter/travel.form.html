@@ -86,5 +86,14 @@
       </button>
       <button type="submit" class="btn btn-primary">Submit Form</button>
     </div>
+
+    <!-- Stays mounted, so screen readers announce the panel when it appears. -->
+    <div role="status">
+      @if (validSubmits(); as count) {
+        <ngx-alert-panel tone="success" title="Form submitted" live="off">
+          <p>Both dates passed every rule. Valid submits: {{ count }}.</p>
+        </ngx-alert-panel>
+      }
+    </div>
   </form>
 </ngx-card>

@@ -41,6 +41,9 @@ import {
   autoSaveDemoValidationWarningRulesByField,
 } from './auto-save-demo.validations';
 
+/** Marks a save that a valid submit started instead of a field blur. */
+const SUBMIT_TRIGGER = 'submit';
+
 type AlertTone = 'error' | 'info' | 'success' | 'warning';
 
 type AutoSaveStatus =
@@ -148,18 +151,20 @@ export class AutoSaveDemoPageComponent {
     switch (status.kind) {
       case 'saving':
         return [
-          `Saving the latest draft after blurring “${this.#humanizeField(status.field)}”.`,
+          `Saving the latest draft after ${this.#describeTrigger(status.field)}.`,
           'Validation keeps running independently, so draft persistence does not pretend to be final submission.',
         ];
       case 'saved':
         return [
-          `Saved after blurring “${this.#humanizeField(status.field)}”.`,
+          `Saved after ${this.#describeTrigger(status.field)}.`,
           `Draft version ${status.version} persisted at ${status.savedAtLabel}.`,
         ];
       case 'error':
         return [
           status.message,
-          `Blur “${this.#humanizeField(status.field)}” again after fixing the draft to retry.`,
+          status.field === SUBMIT_TRIGGER
+            ? 'Submit the form again to retry.'
+            : `Blur “${this.#humanizeField(status.field)}” again after fixing the draft to retry.`,
         ];
       case 'idle':
       default:
@@ -181,7 +186,7 @@ export class AutoSaveDemoPageComponent {
     const status = this.saveStatus();
     if (status.kind === 'saved') {
       messages.push(
-        `Latest blur-save: ${this.#humanizeField(status.field)} at ${status.savedAtLabel}.`
+        `Latest save: after ${this.#describeTrigger(status.field)}, at ${status.savedAtLabel}.`
       );
     }
 
@@ -265,7 +270,7 @@ export class AutoSaveDemoPageComponent {
 
     this.lastQueuedDraftKey.set(key);
     this.autoSaveRequests.next({
-      field: 'submit',
+      field: SUBMIT_TRIGGER,
       key,
       draft,
       generation: this.#saveGeneration,
@@ -335,6 +340,12 @@ export class AutoSaveDemoPageComponent {
       minute: '2-digit',
       second: '2-digit',
     }).format(new Date(value));
+  }
+
+  #describeTrigger(trigger: AutoSaveTrigger): string {
+    return trigger === SUBMIT_TRIGGER
+      ? 'you submitted the form'
+      : `blurring “${this.#humanizeField(trigger)}”`;
   }
 
   #humanizeField(field: AutoSaveTrigger): string {

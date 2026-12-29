@@ -1,8 +1,5 @@
 import { Component, computed, signal, viewChild } from '@angular/core';
-import {
-  createValidationConfig,
-  type NgxSubmitSettledEvent,
-} from 'ngx-vest-forms';
+import { createValidationConfig } from 'ngx-vest-forms';
 import { Card } from '../../ui/card/card.component';
 import { ExampleCardsComponent } from '../../ui/example-cards/example-cards.component';
 import { FormStateCardComponent } from '../../ui/form-state/form-state.component';
@@ -73,12 +70,6 @@ export class TravelPageComponent {
     const warnings = this.feedback()?.warnings() ?? {};
     return warnings['returnDate'] ?? [];
   });
-
-  protected save(event: NgxSubmitSettledEvent<TravelFormModel>): void {
-    if (event.valid) {
-      // Intentionally quiet in examples
-    }
-  }
 
   protected selectApproach(next: TravelFormApproach): void {
     if (this.approach() === next) {

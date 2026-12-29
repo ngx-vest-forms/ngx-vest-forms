@@ -35,6 +35,16 @@
 }
 
 @layer base {
+  /* Scrollbars, date pickers and other native controls follow the app theme,
+     which can differ from the system theme. */
+  html {
+    color-scheme: light;
+  }
+
+  html.dark {
+    color-scheme: dark;
+  }
+
   body {
     min-height: 100vh;
     background: linear-gradient(
@@ -137,7 +147,7 @@ html.dark [ngxFormGroupWrapper] {
   }
 
   .input-field {
-    @apply focus:border-primary-500 focus:ring-primary-500 dark:focus:border-primary-400 dark:focus:ring-primary-300 block w-full rounded-lg border border-gray-300 bg-gray-50 p-2.5 text-sm text-gray-900 dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:placeholder-gray-500;
+    @apply focus:border-primary-500 focus:ring-primary-500 dark:focus:border-primary-400 dark:focus:ring-primary-300 block w-full rounded-lg border border-gray-300 bg-gray-50 p-2.5 text-sm text-gray-900 placeholder-gray-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:placeholder-gray-300;
 
     /* Apply error styling when aria-invalid is true */
     &[aria-invalid='true'] {
@@ -186,6 +196,10 @@ html.dark [ngxFormGroupWrapper] {
     @apply bg-blue-100 text-blue-800 hover:bg-blue-200 focus:ring-blue-500 dark:bg-blue-900/30 dark:text-blue-300 dark:hover:bg-blue-900/50;
   }
 
+  .field-hint {
+    @apply mt-2 text-sm text-gray-600 dark:text-gray-300;
+  }
+
   .error-message {
     @apply mt-1 text-sm text-red-600 dark:text-red-300;
   }
@@ -226,6 +240,8 @@ html.dark [ngxFormGroupWrapper] {
 
   .form-shell {
     display: block;
+    /* A fieldset is otherwise as wide as its widest content. */
+    min-inline-size: 0;
   }
 
   .form-grid {
@@ -354,53 +370,8 @@ html.dark [ngxFormGroupWrapper] {
   }
 }
 
-/* Legacy support for existing components until fully migrated */
 ngx-form-section {
   display: block;
-}
-
-fieldset:not(.form-shell) {
-  @apply grid gap-6 sm:grid-cols-2;
-
-  label span,
-  .label span {
-    @apply mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300;
-  }
-
-  .ngx-control-wrapper {
-    select,
-    input[type='text'],
-    input[type='number'],
-    input[type='password'],
-    input[type='date'],
-    textarea {
-      @apply focus:border-primary-500 focus:ring-primary-500 dark:focus:border-primary-500 dark:focus:ring-primary-500 block w-full rounded-lg border border-gray-300 bg-gray-50 p-2.5 text-sm text-gray-900 dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:placeholder-gray-400;
-
-      /* Disabled state styling */
-      &:disabled {
-        @apply cursor-not-allowed border-gray-200 bg-gray-100 text-gray-500 opacity-70 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400;
-      }
-    }
-
-    &--invalid {
-      label span {
-        @apply text-red-600 dark:text-red-300;
-      }
-
-      select,
-      input[type='text'],
-      input[type='number'],
-      input[type='password'],
-      input[type='date'],
-      textarea {
-        @apply border-red-500 bg-red-50 text-red-900 placeholder-red-700 focus:border-red-500 focus:ring-red-500 dark:border-red-500 dark:bg-gray-700 dark:text-red-300 dark:placeholder-red-300;
-      }
-    }
-
-    &__errors {
-      @apply mt-1 text-sm text-red-600 dark:text-red-300;
-    }
-  }
 }
 
 /*

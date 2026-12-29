@@ -25,8 +25,8 @@ events and a Reset that races an in-flight save.
   carrying an older generation is dropped before it can rewrite the cleared
   draft.
 - Validation runs independently of persistence: a draft can be saved while the
-  form is still invalid. The explicit "Save" button, by contrast, requires a
-  valid form.
+  form is still invalid. The submit button, by contrast, requires a valid
+  form, and confirms a valid submit even when the draft is already saved.
 - Project name `fail` triggers a simulated save failure to exercise the retry
   path.
 

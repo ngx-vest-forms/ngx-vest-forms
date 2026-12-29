@@ -7,14 +7,23 @@
   [suite]="suite()"
   [validationConfig]="validationConfig()"
   (formValueChange)="formValueChange.emit($event)"
+  (submitSettled)="onSubmitSettled($event)"
+  class="space-y-6"
 >
-  @if (rootFormError()) {
-    <ngx-alert-panel tone="error" title="Validation Error">
-      {{ rootFormError() }}
-    </ngx-alert-panel>
-  }
+  <!-- Stays mounted, so screen readers announce the panel when it appears. -->
+  <div role="status">
+    @if (visibleRootFormError(); as error) {
+      <ngx-alert-panel
+        tone="error"
+        title="Check your business hours"
+        live="off"
+      >
+        {{ error }}
+      </ngx-alert-panel>
+    }
+  </div>
 
-  <fieldset class="space-y-6">
+  <fieldset>
     <legend class="sr-only">Business hours configuration</legend>
     <ngx-business-hours
       [values]="businessHoursValues()"
@@ -22,4 +31,20 @@
       (valuesChange)="onBusinessHoursChange($event)"
     />
   </fieldset>
+
+  <div class="form-actions">
+    <button type="button" class="btn btn-secondary" (click)="onReset()">
+      Reset
+    </button>
+    <button type="submit" class="btn btn-primary">Save hours</button>
+  </div>
+
+  <!-- Stays mounted, so screen readers announce the panel when it appears. -->
+  <div role="status">
+    @if (validSubmits(); as count) {
+      <ngx-alert-panel tone="success" title="Business hours saved" live="off">
+        Every rule passed. Valid submits: {{ count }}.
+      </ngx-alert-panel>
+    }
+  </div>
 </form>

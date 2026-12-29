@@ -1,7 +1,7 @@
 <div class="page-container">
   <ngx-page-title />
 
-  <div class="grid gap-8 xl:grid-cols-[280px_minmax(0,1fr)]">
+  <div class="grid grid-cols-1 gap-8 xl:grid-cols-[280px_minmax(0,1fr)]">
     <aside class="sidebar-card-stack">
       <ngx-card title="Form Features">
         <ul class="space-y-2 text-sm text-gray-600 dark:text-gray-300">
@@ -109,7 +109,7 @@
         title="Purchase Form"
         subtitle="Please fill in your details below."
       >
-        <ngx-purchase-form #purchaseForm (saveRequested)="save($event)" />
+        <ngx-purchase-form #purchaseForm />
       </ngx-card>
     </section>
   </div>

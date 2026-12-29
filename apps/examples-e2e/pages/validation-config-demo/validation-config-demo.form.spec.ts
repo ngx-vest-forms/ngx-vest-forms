@@ -466,7 +466,7 @@ test.describe('ValidationConfig Demo', () => {
         const state = page.getByRole('textbox', { name: /state\/province/i });
         const zipCode = page.getByLabel(/postal code/i);
 
-        await country.selectOption('');
+        await country.selectOption({ label: 'Select country...' });
         await waitForValidationToSettle(page);
 
         // Country itself is now required and invalid after blur

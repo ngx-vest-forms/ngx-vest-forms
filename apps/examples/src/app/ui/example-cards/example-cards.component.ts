@@ -38,7 +38,7 @@ import { Card } from '../card/card.component';
                     aria-hidden="true"
                     >▸</span
                   >
-                  <span>{{ point }}</span>
+                  <span class="min-w-0 wrap-anywhere">{{ point }}</span>
                 </li>
               }
             </ul>
@@ -75,7 +75,7 @@ import { Card } from '../card/card.component';
                           aria-hidden="true"
                           >▸</span
                         >
-                        <span>{{ point }}</span>
+                        <span class="min-w-0 wrap-anywhere">{{ point }}</span>
                       </li>
                     }
                   </ul>

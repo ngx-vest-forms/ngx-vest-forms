@@ -21,6 +21,10 @@ validate a list whose shape changes at runtime".
   ranges may overlap.
 - Keeps the **add-new row** non-blocking while both inputs are empty
   (`allowEmptyPair`), and validates it as a pair once the user starts typing.
+- Shows the ROOT_FORM message only after the user adds or removes a slot, or
+  submits. The rule runs from the start (`ngxValidateRootFormMode="live"`), so
+  the form is invalid on load without showing an error.
+- "Save hours" decides the submit in `(submitSettled)` and confirms a valid one.
 - After a structural add/remove, the page calls `triggerFormValidation()` so
   the ROOT_FORM and conditional rules re-evaluate against the new structure.
 

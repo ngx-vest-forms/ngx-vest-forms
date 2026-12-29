@@ -247,4 +247,26 @@ test.describe('Auto-Save Draft Demo', () => {
       await expect(sidebar).not.toContainText(/transient draft/i);
     });
   });
+
+  test('should confirm a valid submit when the draft is already saved', async ({
+    page,
+  }) => {
+    await page
+      .getByLabel('Draft update preference')
+      .selectOption('Keep it in-app only');
+    await typeAndBlur(
+      page.getByLabel('Project name', { exact: true }),
+      'Website refresh',
+      0
+    );
+    await expect(
+      page.getByRole('heading', { name: /draft saved/i })
+    ).toBeVisible();
+
+    await page.getByRole('button', { name: 'Submit Form' }).click();
+
+    await expect(
+      page.getByRole('status').filter({ hasText: 'Form submitted' })
+    ).toBeVisible();
+  });
 });

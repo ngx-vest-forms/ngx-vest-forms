@@ -171,10 +171,7 @@
                 name="emergencyContact"
               />
             </label>
-            <p
-              id="emergencyContact-hint"
-              class="mt-2 text-sm text-gray-600 dark:text-gray-300"
-            >
+            <p id="emergencyContact-hint" class="field-hint">
               Required if under 18
             </p>
           </ngx-control-wrapper>
@@ -197,7 +194,16 @@
         <div class="form-divider" aria-hidden="true"></div>
 
         <div class="form-stack">
-          <fieldset class="form-field" role="radiogroup" aria-required="true">
+          <!--
+            The fieldset is the radio group, so the wrapper puts aria-invalid
+            and the message on it. A single radio does not accept aria-invalid.
+          -->
+          <fieldset
+            ngxControlWrapper
+            role="radiogroup"
+            class="form-shell form-field"
+            ariaRequired
+          >
             <legend class="label-text label-required radio-group-label">
               Select gender
             </legend>
@@ -339,6 +345,15 @@
         Reset
       </button>
       <button type="submit" class="btn btn-primary">Submit Order</button>
+    </div>
+
+    <!-- Stays mounted, so screen readers announce the panel when it appears. -->
+    <div role="status">
+      @if (validSubmits(); as count) {
+        <ngx-alert-panel tone="success" title="Order submitted" live="off">
+          <p>Every rule passed. Valid submits: {{ count }}.</p>
+        </ngx-alert-panel>
+      }
     </div>
   </fieldset>
 </form>

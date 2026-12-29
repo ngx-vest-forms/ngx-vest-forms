@@ -10,6 +10,7 @@ import {
   provideFormContract,
   setValueAtPath,
 } from 'ngx-vest-forms';
+import { AlertPanel } from '../../ui/alert-panel/alert-panel.component';
 import { Card } from '../../ui/card/card.component';
 import { FormSectionComponent } from '../../ui/form-section/form-section.component';
 import {
@@ -24,6 +25,7 @@ export type TravelFormApproach = 'composite-adapter' | 'split-wrappers';
   selector: 'ngx-travel-form-body',
   imports: [
     NgxVestForms,
+    AlertPanel,
     Card,
     FormSectionComponent,
     DateRangeAdapterComponent,
@@ -40,7 +42,6 @@ export class TravelFormBody {
     input.required<NgxValidationConfig<TravelFormModel>>();
 
   readonly formValueChange = output<TravelFormModel>();
-  readonly submitted = output<NgxSubmitSettledEvent<TravelFormModel>>();
   readonly resetRequested = output();
 
   readonly departureErrors = input<string[]>([]);
@@ -53,6 +54,9 @@ export class TravelFormBody {
   private readonly dateRangeAdapter = viewChild(DateRangeAdapterComponent);
 
   readonly formSubmitted = signal(false);
+
+  /** Counts valid submits in a row, so each one changes the status text. */
+  protected readonly validSubmits = signal(0);
 
   readonly feedback = createFormFeedbackSignals(this.vestForm);
 
@@ -69,16 +73,16 @@ export class TravelFormBody {
     event: NgxSubmitSettledEvent<TravelFormModel>
   ): void {
     this.formSubmitted.set(true);
-    this.submitted.emit(event);
+    this.validSubmits.update((count) => (event.valid ? count + 1 : 0));
   }
 
   protected onReset(): void {
-    this.formSubmitted.set(false);
     this.resetRequested.emit();
   }
 
   resetFormState(value: TravelFormModel): void {
     this.formSubmitted.set(false);
+    this.validSubmits.set(0);
     this.dateRangeAdapter()?.resetTouched();
     this.vestForm()?.resetForm(value);
   }

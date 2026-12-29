@@ -1,5 +1,9 @@
 @let entries = values() | keyvalue: byNumericKey;
 <div ngModelGroup="businessHours" class="business-hours-stack">
+  <p id="business-hours-time-hint" class="field-hint">
+    Use 24-hour times, such as 09:30.
+  </p>
+
   <!-- Existing Business Hours List -->
   <fieldset
     ngxFormGroupWrapper

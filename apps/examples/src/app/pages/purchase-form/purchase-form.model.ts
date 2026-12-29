@@ -98,6 +98,6 @@ export const initialPurchaseFormValue: PurchaseFormModel = {
       zipcode: '',
       country: '',
     },
-    shippingAddressDifferentFromBillingAddress: true,
+    shippingAddressDifferentFromBillingAddress: false,
   },
 };

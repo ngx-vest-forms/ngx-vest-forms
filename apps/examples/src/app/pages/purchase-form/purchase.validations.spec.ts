@@ -84,4 +84,31 @@ describe('Purchase Validations', () => {
     expect(mockSwapiService.userIdExists).toHaveBeenCalledTimes(1);
     expect(result.getErrors('userId')).toContain('userId is already taken');
   });
+
+  it('requires an emergency contact only for a known age under 18', () => {
+    const suite = createPurchaseValidationSuite(mockSwapiService);
+    const hasError = (age: number | undefined) =>
+      suite.run({ age }).hasErrors('emergencyContact');
+
+    expect(hasError(undefined)).toBe(false);
+    expect(hasError(17)).toBe(true);
+    expect(hasError(18)).toBe(false);
+  });
+
+  it('compares the addresses only once the billing address has data', () => {
+    const suite = createPurchaseValidationSuite(mockSwapiService);
+    const hasError = (street: string) =>
+      suite
+        .run({
+          addresses: {
+            billingAddress: { street },
+            shippingAddress: { street },
+            shippingAddressDifferentFromBillingAddress: true,
+          },
+        })
+        .hasErrors('addresses');
+
+    expect(hasError('')).toBe(false);
+    expect(hasError('Main St')).toBe(true);
+  });
 });

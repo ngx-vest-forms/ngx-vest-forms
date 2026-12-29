@@ -5,6 +5,7 @@ import {
 } from 'ngx-vest-forms';
 import { fromEvent, lastValueFrom, takeUntil } from 'rxjs';
 import { create, enforce, omitWhen, test, warn } from 'vest';
+import type { AddressModel } from '../../shared/models/address.model';
 import { addressValidations } from '../../shared/validations/address.validations';
 import { phonenumberValidations } from '../../shared/validations/phonenumber.validations';
 import type { PurchaseFormModel } from './purchase-form.model';
@@ -51,7 +52,8 @@ export const createPurchaseValidationSuite = (
         // Vest 6: isNotBlank is typed for string; form inputs are strings at runtime
         enforce(String(model.age ?? '')).isNotBlank();
       });
-      omitWhen((model.age || 0) >= 18, () => {
+      // No age yet means no emergency contact rule yet.
+      omitWhen((model.age ?? 18) >= 18, () => {
         test('emergencyContact', 'Emergency contact is required', () => {
           enforce(model.emergencyContact).isNotBlank();
         });
@@ -98,10 +100,13 @@ export const createPurchaseValidationSuite = (
             model.addresses?.shippingAddress,
             'addresses.shippingAddress'
           );
-          test('addresses', 'The addresses appear to be the same', () => {
-            enforce(JSON.stringify(model.addresses?.billingAddress)).notEquals(
-              JSON.stringify(model.addresses?.shippingAddress)
-            );
+          // Two blank addresses are missing, not the same.
+          omitWhen(isBlankAddress(model.addresses?.billingAddress), () => {
+            test('addresses', 'The addresses appear to be the same', () => {
+              enforce(
+                JSON.stringify(model.addresses?.billingAddress)
+              ).notEquals(JSON.stringify(model.addresses?.shippingAddress));
+            });
           });
         }
       );
@@ -158,6 +163,10 @@ export const createPurchaseValidationSuite = (
 
   return suite;
 };
+
+function isBlankAddress(address: AddressModel | undefined): boolean {
+  return !Object.values(address ?? {}).some((part) => part?.trim());
+}
 
 /**
  * Rule messages per field path. `_flat` is the form-state card's key for

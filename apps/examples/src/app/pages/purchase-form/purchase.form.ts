@@ -116,7 +116,9 @@ export class PurchaseForm {
   );
 
   readonly formValueChange = output<PurchaseFormModel>();
-  readonly saveRequested = output<PurchaseFormModel>();
+
+  /** Counts valid submits in a row, so each one changes the status text. */
+  protected readonly validSubmits = signal(0);
 
   /**
    * Automatically fetch demo data when the first name becomes "Luke".
@@ -385,12 +387,11 @@ export class PurchaseForm {
     // outcome. Focus handling stays with the directive:
     // `focusFirstInvalidOnSubmit` (default true) moves focus to the first
     // invalid control.
-    if (event.valid) {
-      this.saveRequested.emit(this.formValue());
-    }
+    this.validSubmits.update((count) => (event.valid ? count + 1 : 0));
   }
 
   protected onReset(): void {
+    this.validSubmits.set(0);
     this.manualFetchRequest.set(undefined);
     this.fetchErrorNoticeSignal.set(undefined);
     this.fetchedPersonId.set(null);
