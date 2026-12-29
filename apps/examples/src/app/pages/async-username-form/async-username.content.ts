@@ -1,6 +1,17 @@
 import { defineExampleContent } from '../../shared/example-content';
 
 export const asyncUsernameContent = defineExampleContent({
+  sources: [
+    {
+      label: 'Form template',
+      path: 'async-username-form/async-username.form.html',
+    },
+    { label: 'Component', path: 'async-username-form/async-username.form.ts' },
+    {
+      label: 'Suite',
+      path: 'async-username-form/async-username.validations.ts',
+    },
+  ],
   why: 'The remote check runs only after the local rules pass, and new input cancels the request in flight. Its pending state stays separate from the errors, so the user can keep typing and submit.',
   demonstrates: {
     icon: '🌐',

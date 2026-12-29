@@ -1,6 +1,15 @@
 import { defineExampleContent } from '../../shared/example-content';
 
 export const travelContent = defineExampleContent({
+  sources: [
+    { label: 'Form template', path: 'date-range-adapter/travel.form.html' },
+    { label: 'Component', path: 'date-range-adapter/travel.form.ts' },
+    {
+      label: 'Adapter component',
+      path: 'date-range-adapter/date-range-adapter.component.ts',
+    },
+    { label: 'Suite', path: 'date-range-adapter/travel.validations.ts' },
+  ],
   why: 'One date range control can fill two form fields that each have their own rules. Switch the form approach to compare that adapter with two separate wrappers.',
   demonstrates: {
     icon: '🗓️',

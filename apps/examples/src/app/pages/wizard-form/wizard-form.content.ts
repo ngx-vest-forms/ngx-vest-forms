@@ -1,6 +1,16 @@
 import { defineExampleContent } from '../../shared/example-content';
 
 export const wizardContent = defineExampleContent({
+  sources: [
+    { label: 'Step 1 template', path: 'wizard-form/wizard-step1.form.html' },
+    { label: 'Step 1 component', path: 'wizard-form/wizard-step1.form.ts' },
+    { label: 'Step 2 template', path: 'wizard-form/wizard-step2.form.html' },
+    { label: 'Step 2 component', path: 'wizard-form/wizard-step2.form.ts' },
+    { label: 'Step 3 template', path: 'wizard-form/wizard-step3.form.html' },
+    { label: 'Step 3 component', path: 'wizard-form/wizard-step3.form.ts' },
+    { label: 'Page component', path: 'wizard-form/wizard-form.page.ts' },
+    { label: 'Suites', path: 'wizard-form/wizard.validations.ts' },
+  ],
   why: 'Each step is its own form with its own suite, so Next validates only that step. The final submit validates every step again, and going back keeps the entered data.',
   demonstrates: {
     icon: '🧭',

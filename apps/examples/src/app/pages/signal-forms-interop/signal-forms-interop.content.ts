@@ -1,6 +1,20 @@
 import { defineExampleContent } from '../../shared/example-content';
 
 export const signalFormsInteropContent = defineExampleContent({
+  sources: [
+    {
+      label: 'Form template',
+      path: 'signal-forms-interop/signal-forms-interop.form.html',
+    },
+    {
+      label: 'Component',
+      path: 'signal-forms-interop/signal-forms-interop.form.ts',
+    },
+    {
+      label: 'Suite',
+      path: 'signal-forms-interop/signal-forms-interop.validations.ts',
+    },
+  ],
   why: 'A control written for Angular Signal Forms also works with [ngModel]. A design system then ships one version of each control, without a ControlValueAccessor.',
   demonstrates: {
     icon: '🔌',

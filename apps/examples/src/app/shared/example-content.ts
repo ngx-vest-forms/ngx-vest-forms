@@ -11,6 +11,14 @@
  * and intentionally not rendered inside the app shell in this wave.
  */
 
+/** A link to one of the files behind a demo. */
+export type ExampleSource = {
+  /** Link text. Names the file's role, e.g. "Form template". */
+  readonly label: string;
+  /** Path below `apps/examples/src/app/pages/`. */
+  readonly path: string;
+};
+
 /** A titled group of bullet points used in the "What you'll learn" card. */
 export type ExampleLearnSection = {
   /** Short heading for the group of takeaways. */
@@ -33,6 +41,8 @@ export type ExampleNextStep = {
  * `<ngx-example-cards>`.
  */
 export type ExampleContent = {
+  /** Form template(s), component(s) and suite(s), linked below the title. */
+  readonly sources: readonly ExampleSource[];
   /** "Why this matters": one or two sentences. */
   readonly why: string;
   /** "What this demonstrates" — the capabilities the page exercises. */

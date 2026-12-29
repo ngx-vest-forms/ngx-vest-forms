@@ -1,6 +1,20 @@
 import { defineExampleContent } from '../../shared/example-content';
 
 export const businessPolicyContent = defineExampleContent({
+  sources: [
+    {
+      label: 'Form template',
+      path: 'business-policy-form/business-policy.form.html',
+    },
+    {
+      label: 'Component',
+      path: 'business-policy-form/business-policy.form.ts',
+    },
+    {
+      label: 'Suite',
+      path: 'business-policy-form/business-policy.validations.ts',
+    },
+  ],
   why: 'Business rules can depend on other answers, and some of them only advise. One Vest suite holds all of them, and only errors block the submit.',
   demonstrates: {
     icon: '📋',

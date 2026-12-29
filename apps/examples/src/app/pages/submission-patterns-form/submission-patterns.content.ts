@@ -1,6 +1,20 @@
 import { defineExampleContent } from '../../shared/example-content';
 
 export const submissionPatternsContent = defineExampleContent({
+  sources: [
+    {
+      label: 'Form template',
+      path: 'submission-patterns-form/submission-patterns.form.html',
+    },
+    {
+      label: 'Component',
+      path: 'submission-patterns-form/submission-patterns.form.ts',
+    },
+    {
+      label: 'Suite',
+      path: 'submission-patterns-form/submission-patterns.validations.ts',
+    },
+  ],
   why: 'A blocked submit, a server failure and a success each need their own response. The page keeps them apart, so a server failure never appears as a validation error.',
   demonstrates: {
     icon: '📮',

@@ -1,6 +1,14 @@
 import { defineExampleContent } from '../../shared/example-content';
 
 export const zodSchemaContent = defineExampleContent({
+  sources: [
+    {
+      label: 'Form template',
+      path: 'zod-schema-demo/zod-schema-demo.form.html',
+    },
+    { label: 'Component', path: 'zod-schema-demo/zod-schema-demo.form.ts' },
+    { label: 'Suite', path: 'zod-schema-demo/zod-schema-demo.validations.ts' },
+  ],
   why: 'Zod describes the structure. Vest owns the rules.',
   demonstrates: {
     icon: '🔗',

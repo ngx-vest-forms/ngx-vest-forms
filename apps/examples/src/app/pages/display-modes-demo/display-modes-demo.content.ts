@@ -1,6 +1,20 @@
 import { defineExampleContent } from '../../shared/example-content';
 
 export const displayModesContent = defineExampleContent({
+  sources: [
+    {
+      label: 'Form template',
+      path: 'display-modes-demo/display-modes-demo.form.html',
+    },
+    {
+      label: 'Component',
+      path: 'display-modes-demo/display-modes-demo.form.ts',
+    },
+    {
+      label: 'Suite',
+      path: 'display-modes-demo/display-modes-demo.validations.ts',
+    },
+  ],
   why: 'An error that appears too early interrupts the user, and one that appears too late is easy to miss. Set a default timing for errors and warnings, then override it for a single field.',
   demonstrates: {
     icon: '👁️',

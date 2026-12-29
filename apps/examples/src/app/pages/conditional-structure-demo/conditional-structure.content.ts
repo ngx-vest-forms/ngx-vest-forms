@@ -1,6 +1,20 @@
 import { defineExampleContent } from '../../shared/example-content';
 
 export const conditionalStructureContent = defineExampleContent({
+  sources: [
+    {
+      label: 'Form template',
+      path: 'conditional-structure-demo/conditional-structure.form.html',
+    },
+    {
+      label: 'Component',
+      path: 'conditional-structure-demo/conditional-structure.form.ts',
+    },
+    {
+      label: 'Suite',
+      path: 'conditional-structure-demo/conditional-structure.validations.ts',
+    },
+  ],
   why: 'A field that disappears can leave its value in the model and its rule in the suite. This page clears the value, skips the rule and submits only the fields of the active branch.',
   demonstrates: {
     icon: '🧹',

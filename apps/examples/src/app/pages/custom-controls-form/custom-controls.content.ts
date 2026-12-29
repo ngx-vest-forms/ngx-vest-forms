@@ -1,6 +1,20 @@
 import { defineExampleContent } from '../../shared/example-content';
 
 export const customControlsContent = defineExampleContent({
+  sources: [
+    {
+      label: 'Form template',
+      path: 'custom-controls-form/custom-controls.form.html',
+    },
+    {
+      label: 'Component',
+      path: 'custom-controls-form/custom-controls.form.ts',
+    },
+    {
+      label: 'Suite',
+      path: 'custom-controls-form/custom-controls.validations.ts',
+    },
+  ],
   why: 'A control that implements ControlValueAccessor works in the form like a native input. Validation, warnings, touched state and submission need no extra code.',
   demonstrates: {
     icon: '🎛️',

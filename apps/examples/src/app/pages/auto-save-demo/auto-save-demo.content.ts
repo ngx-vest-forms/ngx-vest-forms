@@ -1,6 +1,11 @@
 import { defineExampleContent } from '../../shared/example-content';
 
 export const autoSaveContent = defineExampleContent({
+  sources: [
+    { label: 'Form template', path: 'auto-save-demo/auto-save-demo.form.html' },
+    { label: 'Component', path: 'auto-save-demo/auto-save-demo.form.ts' },
+    { label: 'Suite', path: 'auto-save-demo/auto-save-demo.validations.ts' },
+  ],
   why: 'A blur saves a draft even when the form is invalid, so the user does not lose work. Submit is a separate step that needs a valid form.',
   demonstrates: {
     icon: '💾',

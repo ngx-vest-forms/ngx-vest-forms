@@ -2,9 +2,11 @@ import { Component, input } from '@angular/core';
 import type { ExampleContent } from '../../shared/example-content';
 import { ExampleCardsComponent } from '../example-cards/example-cards.component';
 import { PageTitle } from '../page-title/page-title.component';
+import { SourceLinks } from '../source-links/source-links.component';
 
 /**
- * Layout of every demo page: title, then the form, then the explanation.
+ * Layout of every demo page: title and source links, then the form, then the
+ * explanation.
  *
  * - Default slot: the form and its outcome messages.
  * - `exampleControls`: controls that drive the demo and are not part of the
@@ -15,10 +17,11 @@ import { PageTitle } from '../page-title/page-title.component';
  */
 @Component({
   selector: 'ngx-example-layout',
-  imports: [ExampleCardsComponent, PageTitle],
+  imports: [ExampleCardsComponent, PageTitle, SourceLinks],
   template: `
     <div class="page-container">
       <ngx-page-title />
+      <ngx-source-links class="mb-5" [sources]="content().sources" />
 
       <ng-content select="[exampleControls]" />
 
