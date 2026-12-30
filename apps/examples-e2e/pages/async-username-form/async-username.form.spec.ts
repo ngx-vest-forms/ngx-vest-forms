@@ -59,6 +59,11 @@ test.describe('Async Username Form', () => {
       page.getByLabel('Display name', { exact: true }),
       'Ada Lovelace'
     );
+    // The display name has its own validation and pending message. Installed
+    // while that still runs, the fake clock holds the message on the page, next
+    // to the one of the username.
+    await waitForValidationToSettle(page);
+    await expect(page.getByText(/checking availability/i)).toHaveCount(0);
 
     // A fake clock makes the overlap deterministic. The field debounces for
     // 500ms and the mock answers after 600ms, so at 550ms the "taken" check
