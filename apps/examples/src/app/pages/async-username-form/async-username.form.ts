@@ -49,10 +49,17 @@ export class AsyncUsernameFormBody {
    */
   protected readonly pendingDebounce = { showAfter: 200, minimumDisplay: 500 };
 
-  /** Mirrors the wrapper's pending message, to keep the success hint apart. */
+  /**
+   * Keeps the success hint apart from the wrapper's pending message. The
+   * wrapper has its own timer, so this one ends 100ms later: if both end
+   * together, the browser can show the hint before the message has gone.
+   */
   private readonly checkingShown = createDebouncedPendingState(
     this.feedback.pending,
-    this.pendingDebounce
+    {
+      ...this.pendingDebounce,
+      minimumDisplay: this.pendingDebounce.minimumDisplay + 100,
+    }
   ).showPendingMessage;
 
   private readonly usernameErrors = computed(

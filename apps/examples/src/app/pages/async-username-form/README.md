@@ -34,8 +34,8 @@ first, the network last, every stale request cancelled.
   component-level `NGX_PENDING_LABEL` provider. The same token, provided in
   the application config, translates the message for every wrapper. A
   success hint shows when the field is validated, error-free, and not
-  pending; `createDebouncedPendingState` with the wrapper's timing keeps it
-  hidden while the wrapper still shows the pending message.
+  pending; `createDebouncedPendingState` with the wrapper's timing, and 100ms
+  more at the end, keeps it hidden until the pending message has gone.
 
 ## Public API used
 
