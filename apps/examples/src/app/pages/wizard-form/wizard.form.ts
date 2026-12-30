@@ -54,6 +54,7 @@ export class WizardFormBodyComponent {
 
   readonly goToStep = output<WizardStep>();
   readonly previousStep = output();
+  readonly resetRequested = output();
   readonly step1Submit = output<boolean>();
   readonly step2Submit = output<boolean>();
   readonly step3Submit = output<boolean>();

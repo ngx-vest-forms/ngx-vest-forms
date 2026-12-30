@@ -6,6 +6,7 @@
       [(valid)]="step1Valid"
       [suite]="step1Suite()"
       [validationConfig]="step1ValidationConfig()"
+      (resetRequested)="resetRequested.emit()"
       (stepSubmit)="step1Submit.emit($event)"
     />
   }
@@ -16,6 +17,7 @@
       [suite]="step2Suite()"
       [validationConfig]="step2ValidationConfig()"
       (previous)="previousStep.emit()"
+      (resetRequested)="resetRequested.emit()"
       (stepSubmit)="step2Submit.emit($event)"
     />
   }
@@ -29,6 +31,7 @@
       [isSubmitting]="isSubmitting()"
       (goToStep)="goToStep.emit($event)"
       (previous)="previousStep.emit()"
+      (resetRequested)="resetRequested.emit()"
       (stepSubmit)="step3Submit.emit($event)"
       (submitAll)="submitAll.emit()"
     />

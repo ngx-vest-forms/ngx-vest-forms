@@ -11,7 +11,6 @@
   >
     @if (approach() === 'split-wrappers') {
       <ngx-form-section
-        tone="blue"
         title="Date Range (Split Wrappers)"
         description="Each date field is wrapped individually with &lt;ngx-control-wrapper&gt;.
           The library handles ARIA wiring, error display modes, warnings, and pending states
@@ -59,7 +58,6 @@
       />
 
       <ngx-form-section
-        tone="orange"
         title="Date Range (Composite Adapter)"
         description="A single composite UI control maps to two separate form model fields.
           Errors and warnings are aggregated manually because no single NgModel exists for

@@ -9,6 +9,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { createValidationConfig } from 'ngx-vest-forms';
+import { clearResetValues } from '../../shared/clear-reset-values';
 import { AlertPanel } from '../../ui/alert-panel/alert-panel.component';
 import { Card } from '../../ui/card/card.component';
 import { ExampleLayout } from '../../ui/example-layout/example-layout.component';
@@ -164,7 +165,7 @@ export class WizardFormPageComponent {
    * because it focuses the first invalid field instead.
    */
   private showStep(step: WizardStep): void {
-    if (step === this.currentStep()) return;
+    if (this.isSubmitting() || step === this.currentStep()) return;
     this.currentStep.set(step);
     this.focusCardHeading();
   }
@@ -238,6 +239,18 @@ export class WizardFormPageComponent {
   }
 
   protected async submitAll(): Promise<void> {
+    if (this.isSubmitting()) return;
+    // Locks the steps and Reset until the result is known, so a late result
+    // cannot replace a step the user moved to or a wizard the user cleared.
+    this.isSubmitting.set(true);
+    try {
+      await this.checkAndSubmit();
+    } finally {
+      this.isSubmitting.set(false);
+    }
+  }
+
+  private async checkAndSubmit(): Promise<void> {
     this.currentForm()?.markAllAsTouched();
 
     await this.waitForNextRender();
@@ -276,7 +289,6 @@ export class WizardFormPageComponent {
     }
 
     this.submitError.set(null);
-    this.isSubmitting.set(true);
 
     try {
       const completeData = {
@@ -292,8 +304,6 @@ export class WizardFormPageComponent {
       this.submitError.set(
         error instanceof Error ? error.message : 'Submission failed'
       );
-    } finally {
-      this.isSubmitting.set(false);
     }
   }
 
@@ -312,15 +322,27 @@ export class WizardFormPageComponent {
     await new Promise((resolve) => setTimeout(resolve, 1500));
   }
 
+  /** Returns the whole wizard to its first load, for Reset and for a new registration. */
   protected resetWizard(): void {
+    if (this.isSubmitting()) return;
+    const step1Form = this.currentStep() === 1 ? this.currentForm() : undefined;
     this.step1Data.set({});
     this.step2Data.set({ subscribeNewsletter: false });
     this.step3Data.set({ acceptTerms: false, acceptPrivacy: false });
-    this.currentStep.set(1);
+    this.step1Valid.set(false);
+    this.step2Valid.set(false);
+    this.step3Valid.set(false);
     this.submitSuccess.set(false);
     this.submitError.set(null);
-    // The pressed "Start New Registration" button leaves with the success
-    // card: focus the step 1 heading once the form is back.
+    if (step1Form) {
+      // Step 1 stays on screen, so its controls need the reset too. The other
+      // steps start fresh when they open again.
+      step1Form.resetForm({});
+      clearResetValues(step1Form.ngForm.form);
+      return;
+    }
+    // The pressed button leaves with its step or with the success card.
+    this.currentStep.set(1);
     this.focusCardHeading();
   }
 }

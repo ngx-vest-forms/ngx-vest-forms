@@ -30,6 +30,10 @@ parent page that orchestrates navigation, validity, and the final submit.
 - Step data and per-step validity live in page-level signals, bound two-way
   through `model()` inputs (`[(step1Data)]`, `[(step1Valid)]`), so navigating
   back never discards what the user entered.
+- While the final submit runs, Previous, Edit and Reset are disabled, so a late
+  result cannot overwrite another step or a cleared wizard.
+- Reset, on every step, clears all three steps. From step 2 or 3 it returns to
+  step 1 and moves focus to its heading.
 - The Wizard State card shows per-step validity and overall readiness. The
   form state card shows the rendered step's errors and pending state.
 

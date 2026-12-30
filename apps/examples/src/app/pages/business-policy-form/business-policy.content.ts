@@ -17,7 +17,6 @@ export const businessPolicyContent = defineExampleContent({
   ],
   why: 'Business rules can depend on other answers, and some of them only advise. One Vest suite holds all of them, and only errors block the submit.',
   demonstrates: {
-    icon: '📋',
     title: 'What this demonstrates',
     points: [
       'Conditional rules with omitWhen: VAT ID is required only for EU-based business accounts',

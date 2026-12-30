@@ -139,7 +139,7 @@ This system explicitly rejects: heavy-handed SaaS dashboard aesthetics (gradient
 - Shadow-sm + thin border on cards; no layered or dramatic elevation
 - Teal accent at ≤15% of any screen; earned by primary actions and nav selection only
 - Semantic state vocabulary (error/warning/success/info) is the only place non-teal color appears consistently
-- Form sections use low-saturation tonal tinting (blue/teal/green sections) to group fields without adding visual noise
+- Form sections group fields with a neutral border and heading; a section gets a tone only when the tone has a meaning, such as a warning
 - Dark mode is a first-class peer, not an afterthought
 - Staggered nav entrance animation is the only motion on load; everything else is instant-or-transition
 
@@ -151,7 +151,7 @@ One tightly-focused accent ramp; neutral Tailwind grays fill everything else.
 - **Confident Teal 700** (`oklch(0.473 0.111 191.25)` ≈ `#1f6d6e`): Primary button background in both themes, active sidebar indicator. The anchor of the action vocabulary.
 - **Confident Teal 600** (`oklch(0.551 0.128 189.206)` ≈ `#27888a`): Active navigation indicator and completed-step fill.
 - **Confident Teal 500** (`oklch(0.647 0.138 186.42)` ≈ `#38a9ab`): Focus rings, active input borders.
-- **Confident Teal 50–200**: Hover tints, active nav highlight backgrounds, form section subtonal fills.
+- **Confident Teal 50–200**: Hover tints, active nav highlight backgrounds, the selected option of a picker.
 
 ### Neutral
 - **Near-Black Slate** (`oklch(0.278 0.029 256.848)` ≈ `#1f2937`): All body text in light mode. Slightly blue-shifted; not pure gray, not warm.
@@ -170,7 +170,7 @@ One tightly-focused accent ramp; neutral Tailwind grays fill everything else.
 - **Coastal Mist** — `linear-gradient(to bottom right, oklch(0.924 0.018 267.416), white, oklch(0.954 0.05 195.365))`: cool blue-tinted near-white blending into a teal-tinted near-white. Provides subtle environmental depth without competing with card content. Sits behind the main content layer; never used on cards or form surfaces.
 
 ### Named Rules
-**The One Voice Rule.** Confident Teal is used on ≤15% of any given screen. Its rarity signals importance — primary action, current route, focused control. Using it decoratively erodes that signal. Every non-teal blue in the interface is a semantic tone (info), not the brand.
+**The One Voice Rule.** Confident Teal is used on ≤15% of any given screen. Its rarity signals importance — primary action, current route, focused control. Using it decoratively erodes that signal. Blue appears only as the info tone of `ngx-alert-panel`, never as an accent.
 
 **The Gradient-Behind-Only Rule.** The Coastal Mist gradient belongs to the body background. It never appears inside cards, form sections, or modals. Content lives on flat white or gray-50, not on gradients.
 
@@ -183,16 +183,16 @@ One tightly-focused accent ramp; neutral Tailwind grays fill everything else.
 
 ### Hierarchy
 - **Display** (700, 1.875rem / 30px, lh 1.25, normal tracking): Page `<h1>` — the demo title. One per page. `text-wrap: balance` recommended.
-- **Headline** (700, 1.25rem / 20px, lh 1.4): Card headings (`<h3>`), section headings within cards. The most commonly-seen heading weight in the UI.
+- **Headline** (700, 1.25rem / 20px, lh 1.4): Card titles (`<h2>`). The most commonly-seen heading weight in the UI.
 - **Title** (500, 1.125rem / 18px, lh 1.5): Section-level groupings; `.section-title` class. One step below headline.
 - **Body** (400, 1rem / 16px, lh 1.5): Paragraph text, subtitles, description prose. Max 65–75ch for prose; dense UI and lists may run wider.
 - **Label** (500, 0.875rem / 14px, lh 1.4): Form field labels, nav items, button text, badge text. The dominant type size in the interface.
 - **Caption / Helper** (400, 0.875rem / 14px): Error messages, helper text, metadata, timestamps.
-- **Micro** (600, 0.7rem / ~11px, tracking-[0.18em], uppercase): Sidebar category headings only. Do not use this style outside the nav grouping context; wide-tracked uppercase at this size becomes an eyebrow cliché anywhere else.
+- **Micro** (600, 0.7rem / ~11px, tracking-[0.18em], uppercase): Sidebar category headings. The sidebar has two variants: the "Examples" line under the logotype (500, 0.75rem, tracking-[0.2em], teal-700, teal-400 in dark mode) and the "Start" badge (600, 0.6rem, tracking-wide, white on teal-700). Do not use uppercase outside the sidebar.
 - **Mono Brand** (600, 0.875rem, tracking-tight): The `ngx-vest-forms` logotype in the sidebar and mobile header. Nowhere else.
 
 ### Named Rules
-**The Micro Rule.** Wide-tracked uppercase text is used exactly once: sidebar category labels. It earns its place because nav categories need to be visually distinct from nav items without adding extra decoration. Using this style as section eyebrows on content pages is explicitly banned.
+**The Micro Rule.** Uppercase text appears only in the sidebar: the category headings, the "Examples" line and the "Start" badge. There it sets them apart from the nav items without extra decoration. Using this style as section eyebrows on content pages is explicitly banned.
 
 ## 4. Elevation
 
@@ -203,7 +203,7 @@ This system is flat-first with ambient lift. Surfaces are separated by value (wh
 - **No shadow**: Everything else — form sections, sidebars, nav items, badges, form controls. Elevation is implied by background value, not shadow.
 
 ### Tonal Layering
-When cards need internal structure (e.g. the `ngx-form-section` component), the pattern is a tinted border + 3–10% tinted background, not a nested card. Form sections use this for blue, teal, green, purple, orange tones. The floating legend (positioned `h2` at `-top-3`) is the section label technique; it avoids adding shadow or card nesting.
+When cards need internal structure (e.g. the `ngx-form-section` component), use a form section, a divider or a heading, not a nested card. A form section is a flat, neutral border with a small heading above its fields. It has no shadow.
 
 ### Named Rules
 **The Flat-By-Default Rule.** Shadows appear only on cards sitting directly on the gradient body. Everything inside a card is flat. Nested cards with their own shadows are always wrong — the whole point of the card is that it's the containment surface.
@@ -213,28 +213,30 @@ When cards need internal structure (e.g. the `ngx-form-section` component), the 
 ### Buttons
 - **Shape:** rounded-lg (8px) for all buttons. Full-pill (`rounded-full`) reserved for status badges and icon-only circular actions only.
 - **Primary** (`btn-primary`): teal-700 bg, white text, hover → teal-800, in both themes. Focus: 4-ring at teal-300 (light) or teal-800 (dark). The dominant call-to-action.
-- **Secondary** (`btn-secondary`): white bg, gray-700 text, 1px gray-300 border. Hover → gray-50. The "reset" or "cancel" register. Pair with primary; don't stack two primaries.
+- **Secondary** (`btn-secondary`): white bg, gray-700 text, 1px gray-300 border. Hover → gray-50. Focus: 2px outline with a 2px gap, teal-600 (teal-400 in dark mode). The "reset" or "cancel" register. Pair with primary; don't stack two primaries.
 - **Danger** (`btn-danger`): white bg, red-700 text, 1px red-300 border. Destructive actions only. Focus: 4-ring red-200.
 - **Success** (`btn-success`): green-700 bg, white text, hover → green-800, in both themes. Submission confirmation; appears after successful validation pass.
-- **Input action** (`btn-input-action`): small (xs text, 3/1.5 padding), positioned inside input containers. Comes in primary (blue tint) and danger (red tint) variants.
+- **Input action** (`btn-input-action`): small (xs text, 3/1.5 padding), positioned inside input containers. Comes in primary (teal tint) and danger (red tint) variants. The primary variant has the focus outline of the secondary button.
 - **States:** every button variant must implement default → hover → focus → active → disabled. Disabled uses `opacity-50 cursor-not-allowed`; do not change color or shape.
 
 ### Cards (`ngx-card`)
 - **Shape:** rounded-xl (12px), bg-white, border border-gray-200, shadow-sm, p-6.
-- **With title:** adds an internal header div with bottom border (border-gray-200), h3 (headline weight), optional subtitle (caption).
+- **With title:** adds an internal header div with bottom border (border-gray-200), h2 (headline weight), optional subtitle (caption).
 - **No card nesting.** If you need grouped sub-content inside a card, use form sections or dividers — never a second card inside a card.
+- **No emoji or decorative icon.** The title says what the card holds.
 
 ### Form Controls (`.input-field`)
 - **Shape:** rounded-lg (8px), bg-gray-50, border-gray-300, p-2.5 (10px), text-sm.
 - **Focus:** border-primary-500, ring-primary-500.
 - **Error state** (`aria-invalid="true"`): border-red-500, bg-red-50, text-red-900.
 - **Disabled:** border-gray-200, bg-gray-100, text-gray-500, opacity-70, cursor-not-allowed.
+- **Checked checkboxes and radios:** `accent-color` on `html`, teal-600 (teal-400 in dark mode).
 - All controls share the same shape vocabulary. Do not use different radii between select, input, and textarea.
 
 ### Form Sections (`ngx-form-section`)
-- **Shape:** rounded-lg (8px) with colored border and low-saturation tinted bg (3–10% opacity).
-- **Available tones:** blue, teal, green, purple, orange, neutral. Each has a matching floating legend label.
-- **Use tones deliberately:** pick a tone for semantic meaning (blue = account/identity, teal = library-native/financial, green = success-adjacent). Don't assign tones randomly.
+- **Shape:** rounded-lg (8px), p-6, 1px gray-200 border on white (gray-700 on gray-800 in dark mode), no shadow.
+- **Heading:** `h3`, text-sm, font-semibold, gray-700 (gray-200 in dark mode), with an optional description below it.
+- **One look for every section.** The component has no `tone` input. Add a tone only with a meaning that the user must see, such as a warning, and take its colors from the semantic states.
 
 ### Badges (`ngx-status-badge`)
 - **Shape:** rounded-full, text-xs font-medium, px-2.5 py-0.5.
@@ -248,7 +250,7 @@ When cards need internal structure (e.g. the `ngx-form-section` component), the 
 ### Navigation (Sidebar)
 - **Active state:** bg-primary-50 bg, primary-800 text, font-semibold, 2px primary-600 left indicator bar.
 - **Inactive:** text-gray-600, hover → bg-gray-100/70 text-gray-900.
-- **Category headings:** micro style (0.7rem, tracking-[0.18em], uppercase, gray-400). Not interactive.
+- **Category headings:** micro style (0.7rem, tracking-[0.18em], uppercase, gray-600, gray-400 in dark mode). Not interactive.
 - **Entrance:** `fade-in-up` stagger per category group (0.4s ease-out, 60ms per group delay). Respects `prefers-reduced-motion`.
 
 ### JSON / Code Preview
@@ -258,9 +260,9 @@ When cards need internal structure (e.g. the `ngx-form-section` component), the 
 ## 6. Do's and Don'ts
 
 ### Do's
-- **Use the teal palette for navigation state and primary actions only.** Let neutral grays carry the layout chrome.
+- **Use the teal palette for navigation state, primary actions, links and selected controls only.** Let neutral grays carry the layout chrome.
 - **Use semantic state colors (red/amber/green/blue) consistently.** The same shade for error on every input, in every form, on every page.
-- **Use form sections with tonal tinting to group related fields.** The tone is semantic (blue = account, teal = financials); assign it to match the content.
+- **Use neutral form sections to group related fields.** The section title tells the groups apart, not a color.
 - **Pair one primary button with one secondary button per form action area.** `btn-primary` for submit, `btn-secondary` for reset.
 - **Implement all five states for every interactive control:** default, hover, focus, active, disabled. Partial states ship unfinished components.
 - **Keep form control shapes uniform.** All inputs, selects, and textareas use `rounded-lg` + `border-gray-300` + `bg-gray-50`. Don't break the vocabulary for one control.
@@ -271,8 +273,11 @@ When cards need internal structure (e.g. the `ngx-form-section` component), the 
 - **Don't use `border-left` > 1px as a colored accent** on list items, callouts, or cards. Rewrite with tonal backgrounds or nothing.
 - **Don't nest cards.** No `ngx-card` inside `ngx-card`. Use form sections or dividers internally.
 - **Don't use gradient text** (`background-clip: text`). Emphasis via weight or teal color only.
-- **Don't use the micro uppercase style (tracking-[0.18em], all-caps, 0.7rem) outside the sidebar nav.** It's earned there; it reads as AI scaffolding everywhere else.
+- **Don't use the micro uppercase style or its variants outside the sidebar.** It's earned there; it reads as AI scaffolding everywhere else.
 - **Don't add shadows to form sections, inputs, or buttons.** `shadow-sm` lives on cards against the body gradient. Everywhere else is flat.
-- **Don't use teal decoratively** — no teal borders, teal section headings, or teal icon fills unless it's a primary action or active nav state.
+- **Don't use teal decoratively** — no teal borders, teal section headings, or teal icon fills unless it's a primary action, a selected option or active nav state.
+- **Don't use blue, sky or indigo as an accent.** Links, checkboxes, pickers and input actions use teal.
+- **Don't use emoji as icons.**
+- **Don't badge many nav items.** Only the Starter demo has a badge ("Start").
 - **Don't introduce a second accent color** without a deliberate semantic role. The semantic state palette (error/warning/success/info) is not a design choice to vary per component — it's a system contract.
 - **Don't use `border-radius: 24px+` on cards, sections, or inputs.** `rounded-xl` (12px) on cards and `rounded-lg` (8px) on controls are the ceiling.

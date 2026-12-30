@@ -6,24 +6,12 @@
 
     <div class="flex flex-wrap items-center gap-3">
       <label
-        class="flex cursor-pointer items-center gap-3 rounded-md border px-4 py-2 text-sm font-medium transition-colors"
-        [class.border-blue-600]="approach() === 'split-wrappers'"
-        [class.bg-blue-50]="approach() === 'split-wrappers'"
-        [class.text-blue-900]="approach() === 'split-wrappers'"
-        [class.dark:border-blue-400]="approach() === 'split-wrappers'"
-        [class.dark:bg-blue-950]="approach() === 'split-wrappers'"
-        [class.dark:text-blue-100]="approach() === 'split-wrappers'"
-        [class.border-gray-300]="approach() !== 'split-wrappers'"
-        [class.bg-white]="approach() !== 'split-wrappers'"
-        [class.text-gray-700]="approach() !== 'split-wrappers'"
-        [class.dark:border-gray-600]="approach() !== 'split-wrappers'"
-        [class.dark:bg-gray-800]="approach() !== 'split-wrappers'"
-        [class.dark:text-gray-200]="approach() !== 'split-wrappers'"
+        class="has-checked:border-primary-600 has-checked:bg-primary-50 has-checked:text-primary-900 dark:has-checked:border-primary-400 dark:has-checked:bg-primary-950 dark:has-checked:text-primary-100 flex cursor-pointer items-center gap-3 rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 transition-colors dark:border-gray-600 dark:bg-gray-800 dark:text-gray-200"
       >
         <input
           type="radio"
           name="travelFormApproach"
-          class="h-4 w-4 accent-blue-600"
+          class="h-4 w-4"
           [checked]="approach() === 'split-wrappers'"
           (change)="selectApproach('split-wrappers')"
         />
@@ -31,24 +19,12 @@
       </label>
 
       <label
-        class="flex cursor-pointer items-center gap-3 rounded-md border px-4 py-2 text-sm font-medium transition-colors"
-        [class.border-orange-600]="approach() === 'composite-adapter'"
-        [class.bg-orange-50]="approach() === 'composite-adapter'"
-        [class.text-orange-900]="approach() === 'composite-adapter'"
-        [class.dark:border-orange-400]="approach() === 'composite-adapter'"
-        [class.dark:bg-orange-950]="approach() === 'composite-adapter'"
-        [class.dark:text-orange-100]="approach() === 'composite-adapter'"
-        [class.border-gray-300]="approach() !== 'composite-adapter'"
-        [class.bg-white]="approach() !== 'composite-adapter'"
-        [class.text-gray-700]="approach() !== 'composite-adapter'"
-        [class.dark:border-gray-600]="approach() !== 'composite-adapter'"
-        [class.dark:bg-gray-800]="approach() !== 'composite-adapter'"
-        [class.dark:text-gray-200]="approach() !== 'composite-adapter'"
+        class="has-checked:border-primary-600 has-checked:bg-primary-50 has-checked:text-primary-900 dark:has-checked:border-primary-400 dark:has-checked:bg-primary-950 dark:has-checked:text-primary-100 flex cursor-pointer items-center gap-3 rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 transition-colors dark:border-gray-600 dark:bg-gray-800 dark:text-gray-200"
       >
         <input
           type="radio"
           name="travelFormApproach"
-          class="h-4 w-4 accent-orange-600"
+          class="h-4 w-4"
           [checked]="approach() === 'composite-adapter'"
           (change)="selectApproach('composite-adapter')"
         />

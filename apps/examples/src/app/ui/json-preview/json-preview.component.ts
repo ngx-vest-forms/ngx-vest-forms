@@ -6,9 +6,7 @@ import { Component, computed, input } from '@angular/core';
   imports: [JsonPipe],
   template: `
     @if (title()) {
-      <h3
-        class="text-xs font-semibold tracking-wider text-gray-500 uppercase dark:text-gray-400"
-      >
+      <h3 class="text-sm font-medium text-gray-700 dark:text-gray-300">
         {{ title() }}
       </h3>
     }

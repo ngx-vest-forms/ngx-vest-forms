@@ -11,7 +11,7 @@
   [validationOptions]="formValidationOptions"
 >
   <fieldset [disabled]="loading()" class="form-shell form-stack">
-    <ngx-form-section title="Order Details" tone="neutral">
+    <ngx-form-section title="Order Details">
       <div class="form-stack">
         <div class="form-grid">
           <ngx-control-wrapper class="form-field" ariaRequired>
@@ -65,7 +65,7 @@
 
     <div class="form-divider" aria-hidden="true"></div>
 
-    <ngx-form-section title="Personal Information" tone="neutral">
+    <ngx-form-section title="Personal Information">
       <div class="form-stack">
         @if (fetchErrorNotice(); as fetchError) {
           <!-- Async fetch failure in response to a user action: assertive is appropriate. -->
@@ -179,7 +179,7 @@
       </div>
     </ngx-form-section>
 
-    <ngx-form-section title="Contact Details" tone="neutral">
+    <ngx-form-section title="Contact Details">
       <div class="form-stack">
         <ngx-form-group-wrapper class="form-stack" ngModelGroup="phonenumbers">
           <div class="label">
@@ -262,7 +262,7 @@
       </div>
     </ngx-form-section>
 
-    <ngx-form-section title="Addresses" tone="neutral">
+    <ngx-form-section title="Addresses">
       <div class="form-stack">
         <ngx-form-group-wrapper ngModelGroup="addresses">
           <ngx-form-group-wrapper
@@ -309,7 +309,7 @@
       </div>
     </ngx-form-section>
 
-    <ngx-form-section title="Security" tone="neutral">
+    <ngx-form-section title="Security">
       <ngx-form-group-wrapper class="form-grid" ngModelGroup="passwords">
         <ngx-control-wrapper class="form-field" ariaRequired>
           <label>

@@ -2,35 +2,14 @@ import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import type { Page } from '@playwright/test';
 import { expect, test } from '../fixtures';
+import { EXAMPLE_ROUTES } from '../helpers/routes';
 
 const REPO_URL =
   'https://github.com/ngx-vest-forms/ngx-vest-forms/blob/master/';
 const MIN_TEXT_INPUT_WIDTH = 140;
 
-/** Every example page; long code names and wide groups can push one wide. */
-const routes = [
-  '/starter',
-  '/validation-config-demo',
-  '/display-modes-demo',
-  '/business-hours',
-  '/async-username',
-  '/business-policy',
-  '/conditional-structure',
-  '/native-schema-demo',
-  '/zod-schema-demo',
-  '/date-range-adapter',
-  '/complex-nested',
-  '/custom-controls',
-  '/signal-forms-interop',
-  '/accessible-wrapper',
-  '/purchase',
-  '/submission-patterns',
-  '/auto-save-demo',
-  '/wizard',
-];
-
 test.describe('Page layout', () => {
-  for (const route of routes) {
+  for (const route of EXAMPLE_ROUTES) {
     test(`${route} shows its first field on a 1280px screen, with Form State beside the form`, async ({
       page,
     }) => {

@@ -11,7 +11,6 @@ export const zodSchemaContent = defineExampleContent({
   ],
   why: 'Zod describes the structure. Vest owns the rules.',
   demonstrates: {
-    icon: '🔗',
     title: 'What this demonstrates',
     points: [
       'A Zod schema (z.object) bound through [formContract] as the Form Contract: it describes the expected structure of the Form Model, and in development it logs a warning when the value does not match',

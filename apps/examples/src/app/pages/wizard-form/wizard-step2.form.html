@@ -83,7 +83,7 @@
           id="subscribeNewsletter"
           type="checkbox"
           name="subscribeNewsletter"
-          class="mt-1 h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+          class="focus:ring-primary-500 mt-1 h-4 w-4 rounded border-gray-300"
           [ngModel]="data().subscribeNewsletter"
         />
         <div class="flex-1">
@@ -125,5 +125,6 @@
     [showSaveAndContinue]="true"
     [showSubmit]="false"
     (previous)="previous.emit()"
+    (resetRequested)="resetRequested.emit()"
   />
 </form>

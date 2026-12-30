@@ -28,7 +28,7 @@ export const EXAMPLE_CATEGORIES = [
 export type ExampleCategory = (typeof EXAMPLE_CATEGORIES)[number];
 
 /** Optional nav badge. `start-here` marks the canonical onboarding demo. */
-export type ExampleBadge = 'start-here' | 'new';
+export type ExampleBadge = 'start-here';
 
 /** One demo's placement and metadata in the shell. */
 export type ExampleRouteMeta = {
@@ -120,7 +120,6 @@ export const EXAMPLE_ROUTES: readonly ExampleRouteMeta[] = [
       'Validate a username against a mock remote endpoint with calm pending, success, and failure states.',
     category: 'Validation',
     order: 4,
-    badge: 'new',
     loadComponent: () =>
       import('../pages/async-username-form/async-username.page').then(
         (m) => m.AsyncUsernamePageComponent
@@ -134,7 +133,6 @@ export const EXAMPLE_ROUTES: readonly ExampleRouteMeta[] = [
       'Conditional rules and advisory warnings that stay native to Vest — guidance modelled separately from errors.',
     category: 'Validation',
     order: 5,
-    badge: 'new',
     loadComponent: () =>
       import('../pages/business-policy-form/business-policy.page').then(
         (m) => m.BusinessPolicyPageComponent
@@ -148,7 +146,6 @@ export const EXAMPLE_ROUTES: readonly ExampleRouteMeta[] = [
       'Keep model state and validation aligned when inputs disappear or turn into static content.',
     category: 'Validation',
     order: 6,
-    badge: 'new',
     loadComponent: () =>
       import('../pages/conditional-structure-demo/conditional-structure.page').then(
         (m) => m.ConditionalStructurePageComponent
@@ -205,7 +202,6 @@ export const EXAMPLE_ROUTES: readonly ExampleRouteMeta[] = [
       'Nested ngModelGroup sections and dynamic add/remove rows composed from reusable child components.',
     category: 'Composition',
     order: 2,
-    badge: 'new',
     loadComponent: () =>
       import('../pages/complex-nested-form/complex-nested.page').then(
         (m) => m.ComplexNestedPageComponent
@@ -221,7 +217,6 @@ export const EXAMPLE_ROUTES: readonly ExampleRouteMeta[] = [
       'A non-native control participating in validation, warnings, touched state, and submission.',
     category: 'Controls',
     order: 1,
-    badge: 'new',
     loadComponent: () =>
       import('../pages/custom-controls-form/custom-controls.page').then(
         (m) => m.CustomControlsPageComponent
@@ -235,7 +230,6 @@ export const EXAMPLE_ROUTES: readonly ExampleRouteMeta[] = [
       'Use FormValueControl and FormCheckboxControl components from Angular Signal Forms in a template-driven ngx-vest-forms form.',
     category: 'Controls',
     order: 2,
-    badge: 'new',
     loadComponent: () =>
       import('../pages/signal-forms-interop/signal-forms-interop.page').then(
         (m) => m.SignalFormsInteropPageComponent
@@ -249,7 +243,6 @@ export const EXAMPLE_ROUTES: readonly ExampleRouteMeta[] = [
       'Use directive-based ARIA wiring when the built-in wrapper markup is not the right fit.',
     category: 'Controls',
     order: 3,
-    badge: 'new',
     loadComponent: () =>
       import('../pages/accessible-wrapper-demo/accessible-wrapper.page').then(
         (m) => m.AccessibleWrapperPageComponent
@@ -278,7 +271,6 @@ export const EXAMPLE_ROUTES: readonly ExampleRouteMeta[] = [
       'Submit-time invalid handling, server-error messaging, success state, and retry — modelled distinctly.',
     category: 'Patterns',
     order: 2,
-    badge: 'new',
     loadComponent: () =>
       import('../pages/submission-patterns-form/submission-patterns.page').then(
         (m) => m.SubmissionPatternsPageComponent

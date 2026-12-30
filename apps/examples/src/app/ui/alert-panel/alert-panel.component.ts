@@ -18,6 +18,7 @@ type AlertLive = 'polite' | 'assertive' | 'off';
   template: `
     <section
       class="rounded-lg border p-4"
+      [attr.data-tone]="tone()"
       [class.border-red-200]="tone() === 'error'"
       [class.bg-red-50]="tone() === 'error'"
       [class.text-red-700]="tone() === 'error'"

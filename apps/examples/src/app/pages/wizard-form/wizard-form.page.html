@@ -65,6 +65,7 @@
         [step2ValidationConfig]="step2ValidationConfig()"
         (goToStep)="goToStep($event)"
         (previousStep)="previousStep()"
+        (resetRequested)="resetWizard()"
         (step1Submit)="onStep1Submit($event)"
         (step2Submit)="onStep2Submit($event)"
         (step3Submit)="onStep3Submit($event)"
